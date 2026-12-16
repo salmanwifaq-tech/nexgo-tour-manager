@@ -489,6 +489,191 @@ body.staff #profCard,body.staff #repCard,body.staff #trashCard,body.staff #profi
 #recCode{font-size:26px;font-weight:800;letter-spacing:3px;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:14px 8px;margin:14px 0;user-select:all}
 .bcRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .bcRow .xl{flex:1;min-width:0}
+
+/* ===== v18: সামঞ্জস্যপূর্ণ বাটন সিস্টেম (সরল, গ্র্যাডিয়েন্ট ছাড়া) ===== */
+body{background:var(--bg)}
+.bar{background:var(--bar)}
+.hero,.dash{background:var(--bar)}
+.hero::after{display:none}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled,.btn:disabled,.mini:disabled,.add:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--tea);outline-offset:2px}
+
+/* প্রধান বাটন */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--tea);color:#fff;border:1.5px solid var(--tea);
+  border-radius:12px;min-height:48px;padding:11px 16px;
+  font-size:15.5px;font-weight:700;line-height:1.35;text-align:center;
+  box-shadow:none;cursor:pointer;white-space:normal;word-break:break-word;
+  transition:background .12s,border-color .12s,transform .08s;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0e1912}}
+:root[data-theme="dark"] .btn{color:#0e1912}
+.btn:active{transform:scale(.98)}
+.btn.o{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+.btn.o:active{background:var(--tea2);border-color:var(--tea)}
+.btn.d{background:var(--card);color:var(--red);border:1.5px solid var(--red);font-weight:600}
+.btn.d:active{background:var(--amber2)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns .btn{width:100%}
+
+/* যোগ করার বাটন */
+.add{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--tea2);color:var(--tea);border:1.5px dashed var(--tea);
+  border-radius:12px;min-height:48px;padding:10px 14px;
+  font-size:15px;font-weight:700;cursor:pointer;line-height:1.35;
+  transition:transform .08s;
+}
+.add:active{transform:scale(.98)}
+
+/* ছোট বাটন */
+.mini{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:11px;min-height:42px;padding:8px 14px;
+  font-size:14px;font-weight:600;line-height:1.35;cursor:pointer;
+  white-space:normal;word-break:break-word;transition:background .12s,border-color .12s,transform .08s;
+}
+.mini:active{transform:scale(.97);background:var(--tea2);border-color:var(--tea)}
+.mini.wa{background:#e3f4ea;border-color:#1f8a52;color:#0f5a33}
+.mini.wa:active{background:#cfeedd}
+.mini.danger{color:var(--red);border-color:var(--red);background:var(--card)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mini.wa{background:#17301f;color:#8fe0b2}}
+:root[data-theme="dark"] .mini.wa{background:#17301f;color:#8fe0b2}
+
+/* বন্ধ (×) বাটন */
+.x{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:42px;height:42px;padding:0;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line);color:var(--mute);
+  font-size:21px;line-height:1;cursor:pointer;transition:color .12s,border-color .12s;
+}
+.x:active{color:var(--red);border-color:var(--red)}
+
+/* হেডারের আইকন বাটন */
+#themeBtn,#lockBtn{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+  color:inherit;border-radius:50%;font-size:18px;cursor:pointer;
+}
+#themeBtn:active,#lockBtn:active{background:rgba(255,255,255,.28)}
+
+/* নিচের ট্যাব */
+nav button{min-height:54px;border-radius:13px;transition:background .12s,color .12s}
+nav button:active{transform:none;background:var(--tea2)}
+
+/* ট্রিপ কার্ড / যাত্রী সারি */
+.trip{border-radius:14px;min-height:60px;transition:border-color .12s,background .12s}
+.trip:active{transform:none;background:var(--tea2)}
+.prow{min-height:58px;border-radius:10px;padding:10px 6px}
+.prow:active{background:var(--tea2)}
+
+/* সেগমেন্ট বাছাই */
+.seg{border-radius:13px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:10px;font-weight:600;color:var(--mute);transition:background .12s,color .12s}
+.seg button.on{background:var(--tea);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button.on{color:#0e1912}}
+:root[data-theme="dark"] .seg button.on{color:#0e1912}
+.seg3{gap:7px}
+.seg3 button{
+  min-height:46px;border:1.5px solid var(--line);background:var(--card);
+  border-radius:11px;padding:8px 6px;font-size:14.5px;font-weight:600;color:var(--ink);
+  line-height:1.3;cursor:pointer;transition:background .12s,border-color .12s;
+}
+.seg3 button.on{background:var(--tea);border-color:var(--tea);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg3 button.on{color:#0e1912}}
+:root[data-theme="dark"] .seg3 button.on{color:#0e1912}
+.seg3 .sb.on,.seg3 .sh.on,.seg3 .sc.on,.seg3 .sf.on{color:#14281c}
+
+/* দ্রুত পরিমাণ / ফিল্টার চিপ */
+.qd{gap:7px}
+.qd button{
+  min-height:42px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:99px;padding:8px 16px;font-size:14.5px;font-weight:600;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.qd button.on{background:var(--tea);border-color:var(--tea);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .qd button.on{color:#0e1912}}
+:root[data-theme="dark"] .qd button.on{color:#0e1912}
+.qc{
+  display:inline-flex;align-items:center;min-height:42px;
+  border:1.5px solid var(--tea);color:var(--tea);background:var(--tea2);
+  border-radius:99px;padding:8px 15px;font-size:14.5px;font-weight:600;cursor:pointer;
+}
+.qc:active{background:var(--tea);color:#fff}
+
+/* সিট চিপ (বাছাই করা সিট) */
+.chips{gap:7px}
+.chip{min-height:40px;padding:5px 6px 5px 13px;font-weight:600;border-width:1.5px}
+.chip button{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.chip button:active{background:rgba(0,0,0,.08)}
+
+/* ===== যাত্রী ওঠার স্টপেজ বাছাই ===== */
+.csw{display:flex;flex-wrap:wrap;gap:8px}
+.cs{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:46px;padding:9px 15px 9px 10px;
+  background:var(--card);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:99px;
+  font-size:15px;font-weight:600;line-height:1.3;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s,transform .08s;
+}
+.cs .csn{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--tea2);color:var(--tea);
+  font-size:12.5px;font-weight:700;line-height:1;
+}
+.cs:active{transform:scale(.97)}
+.cs.on{background:var(--tea);border-color:var(--tea);color:#fff}
+.cs.on .csn{background:rgba(255,255,255,.25);color:#fff}
+.cs.on::after{content:"✓";font-weight:700;font-size:15px;line-height:1}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .cs.on{color:#0e1912}
+  :root:not([data-theme="light"]) .cs.on .csn{background:rgba(14,25,18,.18);color:#0e1912}
+}
+:root[data-theme="dark"] .cs.on{color:#0e1912}
+:root[data-theme="dark"] .cs.on .csn{background:rgba(14,25,18,.18);color:#0e1912}
+.cs:disabled{opacity:.45;cursor:not-allowed}
+
+/* স্টেপার (+/−) */
+.stp button{width:48px;min-height:48px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.stp button:active{background:var(--tea2);border-color:var(--tea)}
+
+/* সিট */
+.seat{border-radius:11px;transition:transform .08s,border-color .12s}
+.seat:active{transform:scale(.95)}
+
+/* যোগাযোগের কল/WhatsApp/সম্পাদনা */
+.contact-actions{gap:8px}
+.contact-actions a,.contact-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:8px 15px;border-radius:11px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;
+}
+.contact-actions a[href^="https://wa.me"]{background:#e3f4ea;border-color:#1f8a52;color:#0f5a33}
+.contact-actions a[href^="tel:"]{background:var(--tea2);border-color:var(--tea);color:var(--tea)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .contact-actions a[href^="https://wa.me"]{background:#17301f;color:#8fe0b2}}
+:root[data-theme="dark"] .contact-actions a[href^="https://wa.me"]{background:#17301f;color:#8fe0b2}
+
+/* বিবিধ */
+.hero .cp{min-height:46px;border-radius:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);font-weight:700}
+.hero .cp:active{background:rgba(255,255,255,.28)}
+.addBar button{min-height:42px;border-radius:10px;padding:8px 16px}
+#toast button{min-height:40px;border-radius:10px;padding:8px 16px}
+.tkswbar button{min-height:44px}
+.rcpt{border-radius:11px}
+.stat{color:var(--mute);font-size:14.5px}
+details.card>summary{min-height:56px;border-radius:18px}
+.sw{min-height:44px}
+@media (prefers-reduced-motion:reduce){
+  .btn,.add,.mini,.cs,.seat,.trip,.seg button,.seg3 button,.qd button{transition:none}
+  .btn:active,.add:active,.mini:active,.cs:active,.seat:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1691,9 +1876,10 @@ function stopChips(lbl,val,stops,set){
   const txt=document.createElement("input");txt.type="text";txt.placeholder="জায়গার নাম লিখুন";txt.style.marginTop="8px";txt.disabled=RO;
   let cur=val||"",custom=!!val&&!stops.includes(val);
   const paint=()=>{[...box.children].forEach(b=>b.classList.toggle("on",b.dataset.v===(custom?"__o":cur)));txt.hidden=!custom};
-  const add=(v,t)=>{const b=document.createElement("button");b.type="button";b.className="cs";b.dataset.v=v;b.textContent=t;b.disabled=RO;
+  const add=(v,t,n)=>{const b=document.createElement("button");b.type="button";b.className="cs";b.dataset.v=v;b.disabled=RO;
+    b.innerHTML='<span class="csn">'+esc(n)+'</span>'+esc(t);
     b.onclick=()=>{if(v==="__o"){custom=true;cur="";txt.value="";set("");paint();txt.focus();return}if(!custom&&cur===v){cur="";set("")}else{custom=false;cur=v;set(v)}paint()};box.append(b)};
-  stops.forEach(x=>add(x,x));add("__o","অন্য জায়গা");
+  stops.forEach((x,i)=>add(x,x,bn(i+1)));add("__o","অন্য জায়গা","✎");
   txt.value=custom?val:"";txt.oninput=()=>{cur=txt.value;set(txt.value)};
   paint();w.append(l,box,txt);return w;
 }
