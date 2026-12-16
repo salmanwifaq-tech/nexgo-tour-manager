@@ -914,7 +914,47 @@ body.staff #profCard,body.staff #repCard,body.staff #trashCard,body.staff #profi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const blobSaver={save:async({filename,data})=>{const type=filename.endsWith(".png")?"image/png":filename.endsWith(".pdf")?"application/pdf":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}};
+/* ---- native (Capacitor APK) bridge: Android WebView-তে navigator.share({files}) ও a[download] কাজ করে না,
+   তাই APK-তে @capacitor/share + @capacitor/filesystem দিয়ে শেয়ার/সেভ হয়; ওয়েবে আগের পথই থাকে ---- */
+const capPlugin=n=>{try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins[n])||null}catch(e){return null}};
+const isNativeApp=()=>!!(window.Capacitor&&((window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||capPlugin("Share")||capPlugin("Filesystem")));
+function mimeOf(filename){return filename.endsWith(".png")?"image/png":filename.endsWith(".pdf")?"application/pdf":filename.endsWith(".json")?"application/json":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+async function dataToBase64(data){
+  let buf;
+  if(data instanceof Blob)buf=await data.arrayBuffer();
+  else if(data instanceof ArrayBuffer)buf=data;
+  else if(ArrayBuffer.isView(data))buf=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
+  else buf=await new Blob([data]).arrayBuffer();
+  const bytes=new Uint8Array(buf);let bin="";
+  for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+async function nativeWrite(filename,data,directory){
+  const FS=capPlugin("Filesystem");if(!FS)throw new Error("Filesystem plugin নেই");
+  const res=await FS.writeFile({path:filename,data:await dataToBase64(data),directory:directory,recursive:true});
+  let uri=res&&res.uri;
+  if(!uri&&FS.getUri){try{uri=(await FS.getUri({path:filename,directory:directory})).uri}catch(e){}}
+  return uri||filename;
+}
+const isShareCancel=e=>!!(e&&(/cancel/i.test(String(e.message||e))||e.name==="AbortError"));
+async function nativeShareFile(data,filename,title,text){
+  const Share=capPlugin("Share");if(!Share)throw new Error("Share plugin নেই");
+  const uri=await nativeWrite(filename,data,"CACHE");
+  try{await Share.share({title:title||filename,text:text||undefined,files:[uri],dialogTitle:title||"শেয়ার করুন"})}
+  catch(e){if(isShareCancel(e)){const err=new Error("cancelled");err.name="AbortError";throw err}throw e}
+}
+async function nativeSaveFile(data,filename){
+  try{await nativeWrite(filename,data,"DOCUMENTS");return "documents"}
+  catch(e){
+    /* Documents-এ লেখা না গেলে শেয়ার শিট খুলে দেওয়া হয় — সেখান থেকে Drive/Files-এ সেভ করা যাবে */
+    await nativeShareFile(data,filename,filename);
+    return "share";
+  }
+}
+const blobSaver={save:async({filename,data})=>{
+  if(isNativeApp()&&capPlugin("Filesystem")){await nativeSaveFile(data,filename);return}
+  const url=URL.createObjectURL(new Blob([data],{type:mimeOf(filename)}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}};
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const fmt=(n,d)=>bn(Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}));
 const fp=(n,d)=>bn(Number(n).toLocaleString("en-US",{maximumFractionDigits:d}));
@@ -2163,7 +2203,23 @@ function ownerText(p,kind,pi){
     :`✅ বুকিং কনফার্ম: ${v["নাম"]}${v["ফোন"]?" ("+v["ফোন"]+")":""}\n${v["ট্যুর"]} ${v["তারিখ"]}\nসিট: ${v["সিট"]} | উঠবেন: ${v["উঠার_জায়গা"]}\nইভেন্ট ফি ৳${v["মোট"]} | জমা ৳${v["জমা"]} | ডিউ ৳${v["বাকি"]}`;
 }
 function intlPh(v){let d=normPh(v).replace(/^\+/,"");if(d.startsWith("01"))d="88"+d;return d}
-function openLink(url){try{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove()}catch(e){toast("খোলা যায়নি; কপি করে পাঠান")}}
+function openLink(url){
+  try{
+    if(isNativeApp()){
+      if(/^(tel|sms|mailto):/i.test(url)){window.location.href=url;return}
+      const Browser=capPlugin("Browser");
+      if(Browser&&Browser.open){Browser.open({url:url}).catch(()=>{window.open(url,"_blank")});return}
+      window.open(url,"_blank");return;
+    }
+    const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove();
+  }catch(e){toast("খোলা যায়নি; কপি করে পাঠান")}
+}
+/* APK-তে target=_blank লিংক (যোগাযোগের কল/WhatsApp) WebView-তে আটকে যায় — native পথে পাঠানো হয় */
+document.addEventListener("click",e=>{
+  if(!isNativeApp())return;
+  const a=e.target&&e.target.closest?e.target.closest('a[href^="tel:"],a[href^="sms:"],a[href^="https://wa.me/"]'):null;
+  if(a){e.preventDefault();openLink(a.getAttribute("href"))}
+});
 function openMsg(p,kind,pi){
   const c=compute();if(c.err){toast(c.err);return}
   msgCtx={p,kind,pi};
@@ -2347,7 +2403,10 @@ async function fullBackupShare(){
     const filename="NexGo-Full-Backup-"+isoDate(new Date())+".json";
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
     const file=new File([blob],filename,{type:"application/json"});
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    if(isNativeApp()&&capPlugin("Share")){
+      await nativeShareFile(blob,filename,"NexGo সম্পূর্ণ ব্যাকআপ","এই ফাইলটি Google Drive অথবা Telegram Saved Messages-এ সংরক্ষণ করুন।");
+      markBackup();toast("শেয়ার মেনু খুলেছে। Drive বা Telegram বেছে নিন");
+    }else if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:"NexGo সম্পূর্ণ ব্যাকআপ",text:"এই ফাইলটি Google Drive অথবা Telegram Saved Messages-এ সংরক্ষণ করুন।"});
       markBackup();toast("শেয়ার মেনু খুলেছে। Drive বা Telegram বেছে নিন");
     }else{
@@ -2424,7 +2483,11 @@ $("mSeat").onclick=()=>{S.mode="seat";dirtyMeta();calc();toast("এখন সি
 $("msgClose").onclick=()=>{$("msgv").hidden=true};$("msgScrim").onclick=()=>{$("msgv").hidden=true};
 $("msgWa").onclick=()=>{const n=intlPh($("msgTo").value);if(!n){toast("প্রাপকের মোবাইল নম্বর দিন");return}openLink("https://wa.me/"+n+"?text="+encodeURIComponent($("msgTxt").value))};
 $("msgSms").onclick=()=>{const n=normPh($("msgTo").value);if(!n){toast("প্রাপকের মোবাইল নম্বর দিন");return}openLink("sms:"+n+(/iPhone|iPad/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent($("msgTxt").value))};
-$("msgShare").onclick=async()=>{try{if(navigator.share)await navigator.share({text:$("msgTxt").value});else toast("শেয়ার চালু নেই; কপি করুন")}catch(e){if(!e||e.name!=="AbortError")toast("শেয়ার হয়নি; কপি করুন")}};
+$("msgShare").onclick=async()=>{try{
+  const Share=capPlugin("Share");
+  if(isNativeApp()&&Share){await Share.share({text:$("msgTxt").value,dialogTitle:"শেয়ার করুন"});return}
+  if(navigator.share)await navigator.share({text:$("msgTxt").value});else toast("শেয়ার চালু নেই; কপি করুন");
+}catch(e){if(!isShareCancel(e))toast("শেয়ার হয়নি; কপি করুন")}};
 $("msgCopy").onclick=()=>copyText($("msgTxt").value,$("msgCopy"),"কপি");
 $("msgOwner").onclick=()=>{if(!msgCtx)return;const n=intlPh(PROF.ownerPh||"");if(!n){toast("প্রোফাইলের মেসেজ সেটিংয়ে আপনার মোবাইল নম্বর দিন");return}openLink("https://wa.me/"+n+"?text="+encodeURIComponent(ownerText(msgCtx.p,msgCtx.kind,msgCtx.pi)))};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("msgv").hidden)$("msgv").hidden=true});
@@ -2440,7 +2503,12 @@ $("tkSave").onclick=async()=>{if(!tkBlob)return;try{if(dl)await dl.save({filenam
 buildTkShowPanel();
 const tkShowSetAll=v=>{TK_SHOW_ITEMS.forEach(([k])=>tkShow[k]=v);tkShowSave();buildTkShowPanel();if(tkPerson)genTicket()};
 $("tkShowAll").onclick=()=>tkShowSetAll(true);$("tkShowNone").onclick=()=>tkShowSetAll(false);
-$("tkShare").onclick=async()=>{if(!tkBlob)return;const f=new File([tkBlob],tkName||"card.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:B("brand")||"কার্ড"});else toast("শেয়ার চালু নেই; সেভ করে পাঠান")}catch(e){if(!e||e.name!=="AbortError")toast("শেয়ার হয়নি; সেভ করে পাঠান")}};
+$("tkShare").onclick=async()=>{if(!tkBlob)return;const name=tkName||"card.png",title=B("brand")||"কার্ড";try{
+  if(isNativeApp()&&capPlugin("Share")){await nativeShareFile(tkBlob,name,title);return}
+  const f=new File([tkBlob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:title});
+  else toast("শেয়ার চালু নেই; সেভ করে পাঠান");
+}catch(e){if(!e||e.name!=="AbortError")toast("শেয়ার হয়নি; সেভ করে পাঠান")}};
 $("repBtn").onclick=runReport;
 $("repCopy").onclick=()=>copyText(repText(),$("repCopy"),"কপি করুন");
 $("bkBtn").onclick=()=>backupAll($("bkBtn"));
@@ -3358,7 +3426,7 @@ function initNew(){
     if(pinsRead().rec&&!confirm("নতুন রিকভারি কোড বানালে আগের কোড বাতিল হয়ে যাবে। চালিয়ে যাবেন?"))return;
     genRecovery();
   };
-  $("recCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("recCode").textContent);toast("রিকভারি কোড কপি হয়েছে")}catch(e){toast("কপি হয়নি — কোডটি হাতে লিখে রাখুন")}};
+  $("recCopy").onclick=async()=>{const t=$("recCode").textContent;try{await navigator.clipboard.writeText(t);toast("রিকভারি কোড কপি হয়েছে")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();toast(ok?"রিকভারি কোড কপি হয়েছে":"কপি হয়নি — কোডটি হাতে লিখে রাখুন")}};
   $("recOk").onclick=()=>{$("recDlg").hidden=true;$("recCode").textContent="";applyRole()};
   /* Firebase */
   const cfg=fbCfgRead();
