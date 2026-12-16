@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project if missing
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Apply app icon
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          src = Image.open("icon-512.png").convert("RGBA")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          base = "android/app/src/main/res"
+          for density, size in sizes.items():
+              folder = os.path.join(base, f"mipmap-{density}")
+              if not os.path.isdir(folder):
+                  continue
+              icon = src.resize((size, size), Image.LANCZOS)
+              icon.save(os.path.join(folder, "ic_launcher.png"))
+              icon.save(os.path.join(folder, "ic_launcher_round.png"))
+              fg_size = int(size * 108 / 48)
+              canvas = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
+              inner = int(fg_size * 0.7)
+              resized = src.resize((inner, inner), Image.LANCZOS)
+              offset = (fg_size - inner) // 2
+              canvas.paste(resized, (offset, offset), resized)
+              canvas.save(os.path.join(folder, "ic_launcher_foreground.png"))
+          print("icon applied")
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexgo-tour-manager-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
