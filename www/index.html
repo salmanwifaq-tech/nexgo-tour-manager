@@ -554,7 +554,7 @@ body.staff #profCard,body.staff #repCard,body.staff #trashCard,body.staff #profi
     </div>
   </details>
   <details class="card" id="settingsCard">
-    <summary>🔐 নিরাপত্তা ও সিঙ্ক (PIN, স্টাফ, Firebase)</summary>
+    <summary>🔐 নিরাপত্তা ও সিঙ্ক (PIN, স্টাফ, Google Sheet, Firebase)</summary>
     <div class="body">
       <h2 style="margin-top:0">PIN ও স্টাফ প্রবেশাধিকার</h2>
       <p class="note" style="margin-top:0">এডমিন PIN দিলে অ্যাপ খুলতে PIN লাগবে। স্টাফ PIN দিয়ে ঢুকলে শুধু দেখা, বোর্ডিং চেক-ইন, জমা যোগ আর মেসেজ পাঠানো যাবে — ট্রিপ/যাত্রী মোছা, খরচ, প্রোফাইল, ব্যাকআপ ও লাভের হিসাব বন্ধ থাকবে। PIN না দিলে আগের মতোই সবাই সব পারবে।</p>
@@ -564,6 +564,16 @@ body.staff #profCard,body.staff #repCard,body.staff #trashCard,body.staff #profi
       </div>
       <div class="btns"><button class="btn" id="pinSave" type="button">PIN সংরক্ষণ</button><button class="btn o" id="recGen" type="button">🗝️ রিকভারি কোড তৈরি/নতুন করুন</button><button class="btn o" id="pinClear" type="button">সব PIN তুলে দিন</button></div><p class="note">রিকভারি কোড লিখে নিরাপদ জায়গায় রাখুন — এডমিন PIN ভুলে গেলে লক স্ক্রিনের "PIN ভুলে গেছেন?" থেকে কোড দিয়ে নতুন PIN বসানো যাবে। নতুন কোড বানালে আগের কোড বাতিল হয়ে যাবে।</p>
       <p class="note" id="pinState"></p>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+        <h2>📗 Google Sheet সিঙ্ক</h2>
+        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। Sheet-এ হাতে কিছু বদলালে তা অ্যাপে ফিরবে না; Sheet শুধু দেখার জন্য। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
+        <label for="gsUrl">Web App URL</label>
+        <input id="gsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <label for="gsSecret" style="margin-top:8px">গোপন কোড (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)</label>
+        <input id="gsSecret" type="password" autocomplete="off" placeholder="আপনার গোপন কোড">
+        <div class="btns"><button class="btn" id="gsSave" type="button">সিঙ্ক চালু করুন</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
+        <p class="note" id="gsState">সিঙ্ক বন্ধ আছে।</p>
+      </div>
       <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>☁️ Firebase ক্লাউড সিঙ্ক (ঐচ্ছিক)</h2>
         <p class="note" style="margin-top:0">একই ডেটা একাধিক ফোনে রাখতে নিজের Firebase প্রজেক্ট লাগবে: <b>১)</b> console.firebase.google.com-এ প্রজেক্ট বানান, <b>২)</b> Firestore Database চালু করুন (test mode), <b>৩)</b> Project settings → Your apps → Web app যোগ করে <b>firebaseConfig</b> অংশটা কপি করে নিচে বসান, <b>৪)</b> সব ফোনে একই <b>সিঙ্ক কোড</b> দিন (গোপন রাখুন — যার কাছে কোড ও কনফিগ আছে সে ডেটা দেখতে পারবে)।</p>
@@ -3081,6 +3091,203 @@ async function fbInit(){
   }catch(e){fbState("Firebase লোড হয়নি: "+(e&&e.message?e.message:"ইন্টারনেট/config পরীক্ষা করুন"))}
 }
 
+/* 15c. Google Sheet sync (Apps Script bridge) */
+const GS_KEY="nexgo-gsheet-v1",GS_TS_KEY="nexgo-gsheet-ts";
+let gsCfg=null,gsLastSig="",gsApplying=false,gsBusy=false,gsTimers=[],gsVisBound=false,gsKnownTs=0;
+function gsCfgRead(){try{return JSON.parse(localStorage.getItem(GS_KEY)||"null")}catch(e){return null}}
+function gsState(t){const e=$("gsState");if(e)e.textContent=t}
+function gsStable(v){
+  if(Array.isArray(v))return "["+v.map(gsStable).join(",")+"]";
+  if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+gsStable(v[k])).join(",")+"}";
+  return JSON.stringify(v);
+}
+function gsStripValue(v){
+  if(typeof v==="string")return (v.indexOf("data:")===0&&v.length>200)?"":v;
+  if(Array.isArray(v))return v.map(gsStripValue);
+  if(v&&typeof v==="object"){const o={};Object.keys(v).forEach(k=>{o[k]=gsStripValue(v[k])});return o}
+  return v;
+}
+function gsStripStorage(storage){
+  const out={};
+  Object.keys(storage||{}).forEach(k=>{
+    const raw=storage[k];
+    try{out[k]=JSON.stringify(gsStripValue(JSON.parse(raw)))}catch(e){out[k]=raw}
+  });
+  return out;
+}
+function gsPayload(){
+  const storage={};
+  ["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
+  return gsStripStorage(storage);
+}
+function gsSig(storage){
+  const o={};
+  Object.keys(storage||{}).sort().forEach(k=>{try{o[k]=JSON.parse(storage[k])}catch(e){o[k]=storage[k]}});
+  return gsStable(o);
+}
+function gsHasData(storage){
+  if(!storage)return false;
+  try{const m=JSON.parse(storage["trip-hisab-v5"]||"{}");if(m&&m.trips&&Object.keys(m.trips).length)return true}catch(e){}
+  try{const c=JSON.parse(storage["nexgo-contacts-v1"]||"[]");if(Array.isArray(c)&&c.length)return true}catch(e){}
+  try{const t=JSON.parse(storage[TPL_KEY]||"[]");if(Array.isArray(t)&&t.length)return true}catch(e){}
+  try{const p=JSON.parse(storage["trip-prof"]||"{}");if(p&&(p.brand||p.contact))return true}catch(e){}
+  return false;
+}
+function gsCollectPhotos(){
+  const photos={people:{},receipts:{},logo:""};
+  try{
+    const m=JSON.parse(localStorage.getItem("trip-hisab-v5")||"{}");
+    Object.keys((m&&m.trips)||{}).forEach(tid=>{
+      const t=m.trips[tid]||{};
+      Object.keys(t.people||{}).forEach(pid=>{const ph=t.people[pid]&&t.people[pid].photo;if(typeof ph==="string"&&ph.indexOf("data:")===0)photos.people[tid+"|"+pid]=ph});
+      const items=(t.meta&&t.meta.items)||[];
+      if(Array.isArray(items))items.forEach((it,i)=>{const r=Array.isArray(it)?it[2]:(it&&it.r);if(typeof r==="string"&&r.indexOf("data:")===0)photos.receipts[tid+"|"+i]=r});
+    });
+  }catch(e){}
+  try{const p=JSON.parse(localStorage.getItem("trip-prof")||"{}");if(p&&typeof p.logo==="string"&&p.logo.indexOf("data:")===0)photos.logo=p.logo}catch(e){}
+  return photos;
+}
+function gsRestorePhotos(storage){
+  const photos=gsCollectPhotos(),out={...storage};
+  try{
+    const m=JSON.parse(out["trip-hisab-v5"]||"null");
+    if(m&&m.trips){
+      Object.keys(m.trips).forEach(tid=>{
+        const t=m.trips[tid]||{};
+        Object.keys(t.people||{}).forEach(pid=>{
+          const p=t.people[pid];
+          if(p&&!p.photo&&photos.people[tid+"|"+pid])p.photo=photos.people[tid+"|"+pid];
+        });
+        const items=(t.meta&&t.meta.items)||[];
+        if(Array.isArray(items))items.forEach((it,i)=>{
+          const r=photos.receipts[tid+"|"+i];if(!r)return;
+          if(Array.isArray(it)){if(!it[2])it[2]=r}else if(it&&!it.r)it.r=r;
+        });
+      });
+      out["trip-hisab-v5"]=JSON.stringify(m);
+    }
+  }catch(e){}
+  try{
+    const p=JSON.parse(out["trip-prof"]||"null");
+    if(p&&!p.logo&&photos.logo){p.logo=photos.logo;out["trip-prof"]=JSON.stringify(p)}
+  }catch(e){}
+  return out;
+}
+function gsLocalTs(){try{return num(localStorage.getItem(GS_TS_KEY))}catch(e){return 0}}
+function gsSetTs(ts){gsKnownTs=Math.max(gsKnownTs,ts||0);try{localStorage.setItem(GS_TS_KEY,String(ts))}catch(e){}}
+function gsErrText(e){
+  const m=String(e&&e.message?e.message:e||"");
+  if(/secret|unauthorized/i.test(m))return "গোপন কোড মিলছে না — Apps Script-এর SECRET আর অ্যাপের কোড একই কিনা দেখুন।";
+  if(/failed to fetch|network|load failed|abort/i.test(m))return "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না, অথবা URL ভুল। ইন্টারনেট চালু করে আবার চেষ্টা করুন।";
+  if(/html response|unexpected|json/i.test(m))return "URL ঠিক নয় মনে হচ্ছে — Web App URL (…/exec) বসিয়েছেন কিনা এবং Deploy-এ “Who has access: Anyone” করেছেন কিনা দেখুন।";
+  return m||"অজানা ত্রুটি";
+}
+async function gsFetchJson(url,opts){
+  const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),25000):null;
+  try{
+    const res=await fetch(url,{...(opts||{}),signal:ctl?ctl.signal:undefined,redirect:"follow"});
+    const txt=await res.text();
+    let data=null;
+    try{data=JSON.parse(txt)}catch(e){throw new Error("html response")}
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"সার্ভার ত্রুটি");
+    return data;
+  }finally{if(timer)clearTimeout(timer)}
+}
+function gsUrlWith(action){
+  const sep=gsCfg.url.indexOf("?")>=0?"&":"?";
+  return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
+}
+async function gsPull(){
+  const data=await gsFetchJson(gsUrlWith("pull"));
+  if(data.ts)gsKnownTs=Math.max(gsKnownTs,data.ts);
+  return data;
+}
+async function gsPush(force){
+  if(!gsCfg||gsApplying||gsBusy)return false;
+  const storage=gsPayload(),sig=gsSig(storage);
+  if(!force&&sig===gsLastSig)return false;
+  gsBusy=true;
+  try{
+    const ts=Math.max(Date.now(),gsKnownTs+1,gsLocalTs()+1);
+    const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({secret:gsCfg.secret,ts:ts,storage:storage})});
+    if(data.ignored){
+      gsState("Sheet-এ আরও নতুন তথ্য আছে — সেটাই আনা হচ্ছে…");
+      gsBusy=false;
+      const remote=await gsPull();
+      if(!gsApplyRemote(remote))gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
+      return false;
+    }
+    gsLastSig=sig;gsSetTs(ts);
+    gsState("সিঙ্ক চালু ✓ · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
+    return true;
+  }catch(e){
+    gsState("সিঙ্কে ত্রুটি: "+gsErrText(e));
+    return false;
+  }finally{gsBusy=false}
+}
+function gsApplyRemote(data){
+  if(!data||!data.storage||!data.ts)return false;
+  if(data.ts<=gsLocalTs())return false;
+  const remote=gsStripStorage(data.storage);
+  if(gsSig(remote)===gsSig(gsPayload())){gsSetTs(data.ts);gsLastSig=gsSig(remote);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
+  gsApplying=true;
+  const withPhotos=gsRestorePhotos(remote);
+  Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
+  gsSetTs(data.ts);gsLastSig=gsSig(remote);
+  gsState("অন্য ফোন থেকে নতুন তথ্য এসেছে — রিফ্রেশ হচ্ছে…");
+  setTimeout(()=>location.reload(),600);
+  return true;
+}
+async function gsSyncNow(manual){
+  if(!gsCfg){if(manual)toast("আগে Web App URL ও গোপন কোড দিয়ে সিঙ্ক চালু করুন");return}
+  if(gsBusy||gsApplying)return;
+  if(manual)gsState("সিঙ্ক হচ্ছে…");
+  try{
+    const remote=await gsPull();
+    if(remote.ts&&remote.ts>gsLocalTs()&&gsHasData(remote.storage)){
+      if(gsApplyRemote(remote))return;
+    }
+    const pushed=await gsPush(!!manual);
+    if(manual&&!pushed&&!gsApplying)gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
+  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
+}
+async function gsFirstSync(){
+  try{
+    gsState("Google Sheet-এর সঙ্গে সংযোগ হচ্ছে…");
+    const remote=await gsPull();
+    const remoteHas=!!(remote.ts&&gsHasData(remote.storage));
+    const local=gsPayload(),localHas=gsHasData(local);
+    const remoteSig=remoteHas?gsSig(gsStripStorage(remote.storage)):"";
+    if(remoteHas&&localHas&&remoteSig!==gsSig(local)&&!gsLocalTs()){
+      const useSheet=confirm("Google Sheet-এ আগের তথ্য আছে, আবার এই ফোনেও আলাদা তথ্য আছে।\n\nOK চাপলে Sheet-এর তথ্য এই ফোনে আসবে (এই ফোনের বর্তমান তথ্য বদলে যাবে)।\nCancel চাপলে এই ফোনের তথ্য Sheet-এ পাঠানো হবে (Sheet-এর আগের তথ্য বদলে যাবে)।\n\nকোনটা রাখবেন?");
+      if(useSheet){gsApplyRemote(remote);return}
+      gsKnownTs=Math.max(gsKnownTs,remote.ts||0);
+      await gsPush(true);
+      return;
+    }
+    if(remoteHas&&remote.ts>gsLocalTs()){
+      if(gsApplyRemote(remote))return;
+    }
+    if(gsSig(gsPayload())!==remoteSig)await gsPush(true);
+    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
+  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
+}
+function gsStopTimers(){gsTimers.forEach(t=>clearInterval(t));gsTimers=[]}
+function gsInit(){
+  gsCfg=gsCfgRead();
+  gsStopTimers();
+  if(!gsCfg||!gsCfg.url||!gsCfg.secret){gsState("সিঙ্ক বন্ধ আছে।");return}
+  if(window.claude){gsState("এই শেয়ার্ড সংস্করণে ডেটা এমনিতেই লাইভ শেয়ার হয়; Google Sheet সিঙ্ক দরকার নেই।");return}
+  gsLastSig=gsSig(gsPayload());
+  gsKnownTs=gsLocalTs();
+  gsFirstSync();
+  gsTimers.push(setInterval(()=>{gsPush(false)},6000));
+  gsTimers.push(setInterval(()=>{gsSyncNow(false)},15000));
+  if(!gsVisBound){gsVisBound=true;document.addEventListener("visibilitychange",()=>{if(document.hidden)gsPush(false)})}
+}
+
 function initNew(){
   /* broadcast templates */
   const bcTpls={
@@ -3171,8 +3378,28 @@ function initNew(){
     fbDb=null;fbState("সিঙ্ক বন্ধ করা হয়েছে। (পেজ রিফ্রেশ করলে পুরোপুরি বন্ধ হবে)");
     toast("সিঙ্ক বন্ধ হয়েছে");
   };
+  /* Google Sheet sync */
+  const gcfg=gsCfgRead();
+  if(gcfg){$("gsUrl").value=gcfg.url||"";$("gsSecret").value=gcfg.secret||""}
+  $("gsSave").onclick=()=>{
+    const url=($("gsUrl").value||"").trim(),secret=($("gsSecret").value||"").trim();
+    if(url.indexOf("script.google.com")<0||url.indexOf("/exec")<0){toast("Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান");return}
+    if(secret.length<6){toast("গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)");return}
+    const prev=gsCfgRead();
+    try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}))}catch(e){}
+    if(!prev||prev.url!==url||prev.secret!==secret){try{localStorage.removeItem(GS_TS_KEY)}catch(e){}gsKnownTs=0;gsLastSig=""}
+    toast(fbCfgRead()?"সতর্কতা: Firebase সিঙ্কও চালু আছে — দুটো একসঙ্গে চালাবেন না, একটা বন্ধ করুন":"Google Sheet সিঙ্ক সেটিং সংরক্ষণ হয়েছে — সংযোগ হচ্ছে");
+    gsInit();
+  };
+  $("gsSyncNow").onclick=()=>{gsSyncNow(true)};
+  $("gsOff").onclick=()=>{
+    try{localStorage.removeItem(GS_KEY);localStorage.removeItem(GS_TS_KEY)}catch(e){}
+    gsCfg=null;gsStopTimers();gsState("সিঙ্ক বন্ধ করা হয়েছে। Sheet-এর তথ্য Sheet-এই থাকবে।");
+    toast("Google Sheet সিঙ্ক বন্ধ হয়েছে");
+  };
   applyRole();
   fbInit();
+  gsInit();
 }
 
 initNew();
