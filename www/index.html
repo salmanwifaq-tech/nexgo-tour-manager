@@ -955,6 +955,31 @@ const blobSaver={save:async({filename,data})=>{
   if(isNativeApp()&&capPlugin("Filesystem")){await nativeSaveFile(data,filename);return}
   const url=URL.createObjectURL(new Blob([data],{type:mimeOf(filename)}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }};
+/* ---- Android ব্যাক বাটন (@capacitor/app): overlay বন্ধ → আগের ধাপ → মূল পর্দায় দুবার ব্যাকে minimize।
+   listener থাকলে Capacitor নিজে থেকে অ্যাপ বন্ধ করে না; ওয়েবে App plugin নেই বলে কোনো প্রভাব নেই ---- */
+let lastBackAt=0;
+function handleBackButton(){
+  const AppP=capPlugin("App");
+  const minimize=()=>{try{if(AppP&&AppP.minimizeApp)AppP.minimizeApp();else if(AppP&&AppP.exitApp)AppP.exitApp()}catch(e){}};
+  /* PIN লক: ব্যাকে লক বাইপাস হবে না — রিকভারি অংশে থাকলে PIN অংশে ফিরবে, নাহলে minimize */
+  if(!$("pinLock").hidden){
+    if(!$("pinRec").hidden){$("pinRec").hidden=true;$("pinMain").hidden=false;return}
+    minimize();return;
+  }
+  /* রিকভারি কোড ডায়ালগ: কোড না দেখে বন্ধ হবে না, minimize হবে */
+  if(!$("recDlg").hidden){minimize();return}
+  if(!$("tkv").hidden){$("tkv").hidden=true;return}
+  if(!$("msgv").hidden){$("msgv").hidden=true;return}
+  if(sheetId){closeSheet();return}
+  if(moveFrom){moveFrom=null;calc();toast("সিট বদল বাতিল");return}
+  if(addTo){addTo=null;calc();return}
+  const on=document.querySelector(".view.on"),tab=on?on.id.replace(/^v-/,""):"trips";
+  if(tab!=="trips"){go("trips");return}
+  const now=Date.now();
+  if(now-lastBackAt<2000){lastBackAt=0;minimize();return}
+  lastBackAt=now;toast("বের হতে আবার ব্যাক চাপুন");
+}
+try{const AppP=capPlugin("App");if(AppP&&AppP.addListener)AppP.addListener("backButton",handleBackButton)}catch(e){}
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const fmt=(n,d)=>bn(Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}));
 const fp=(n,d)=>bn(Number(n).toLocaleString("en-US",{maximumFractionDigits:d}));
