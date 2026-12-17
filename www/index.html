@@ -870,15 +870,21 @@ small{line-height:1.45}
     <button class="btn" id="hostGo" type="button">লগইন</button>
     <div class="loginLinks"><a href="#" id="loginForgot">পাসওয়ার্ড ভুলে গেছেন?</a></div>
     <div class="loginAlt">
-      <button class="btn o" id="hostSyncBtn" type="button" hidden>Google Sheet থেকে হালনাগাদ আনুন</button>
       <button class="btn o" id="legacyPinToggle" type="button" hidden>PIN দিয়ে ঢুকুন</button>
       <div class="loginLinks" style="margin-top:14px"><button class="loginLink" id="loginToSetup" type="button" hidden style="font-size:13px;color:var(--mute);font-weight:400">প্রথম সেটআপ (শুধু মালিকের জন্য)</button></div>
       <div class="loginLinks" style="margin-top:10px"><button class="loginLink" id="loginSyncToggle" type="button" style="font-size:13px;color:var(--mute);font-weight:400">সিঙ্ক সেটিং (এডমিনের জন্য)</button></div>
       <div id="loginSyncBox" hidden>
-        <p class="note">নতুন ফোনে প্রথমবার সুপার অ্যাডমিন সিঙ্ক বসিয়ে দেবেন। সিঙ্ক হলেই লগইনের তথ্য এই ফোনে আসবে। URL ও গোপন কোড হোস্টকে দেবেন না।</p>
-        <label for="loginGsUrl">Web App URL</label><input id="loginGsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
-        <label for="loginGsSecret">গোপন কোড</label><input id="loginGsSecret" type="password" autocomplete="off" placeholder="গোপন কোড">
-        <button class="btn o" id="loginGsSave" type="button">সিঙ্ক চালু করে তথ্য আনুন</button>
+        <p class="note" id="loginSyncState" style="margin:8px 0 2px"></p>
+        <div class="loginLinks" style="margin-top:4px">
+          <button class="loginLink" id="hostSyncBtn" type="button" hidden style="font-size:13px;color:var(--mute);font-weight:400">Google Sheet থেকে হালনাগাদ আনুন</button>
+          <button class="loginLink" id="loginSyncEdit" type="button" style="font-size:13px;color:var(--mute);font-weight:400">সিঙ্ক সেটিং বদলান</button>
+        </div>
+        <div id="loginSyncEditBox" hidden>
+          <p class="note">নতুন ফোনে প্রথমবার সুপার অ্যাডমিন সিঙ্ক বসিয়ে দেবেন। সিঙ্ক হলেই লগইনের তথ্য এই ফোনে আসবে। URL ও গোপন কোড হোস্টকে দেবেন না। সংরক্ষিত URL ও কোড নিরাপত্তার জন্য এখানে দেখানো হয় না — বদলাতে চাইলে নতুন করে লিখুন, ফাঁকা রাখলে আগেরটাই থাকবে।</p>
+          <label for="loginGsUrl">Web App URL</label><input id="loginGsUrl" type="url" inputmode="url" autocomplete="off" placeholder="নতুন Web App URL (বদলাতে চাইলে)">
+          <label for="loginGsSecret">গোপন কোড</label><input id="loginGsSecret" type="password" autocomplete="off" placeholder="নতুন গোপন কোড (বদলাতে চাইলে)">
+          <button class="btn o" id="loginGsSave" type="button">সিঙ্ক চালু করে তথ্য আনুন</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1049,11 +1055,16 @@ small{line-height:1.45}
       <div id="gsBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>Google Sheet সিঙ্ক</h2>
         <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, নতুন পাসওয়ার্ড, অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
-        <label for="gsUrl">Web App URL</label>
-        <input id="gsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
-        <label for="gsSecret" style="margin-top:8px">গোপন কোড (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)</label>
-        <input id="gsSecret" type="password" autocomplete="off" placeholder="আপনার গোপন কোড">
-        <div class="btns"><button class="btn" id="gsSave" type="button">সিঙ্ক চালু করুন</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
+        <p class="note" id="gsCfgState" style="margin:8px 0 2px"></p>
+        <div class="btns"><button class="btn o" id="gsEdit" type="button">সিঙ্ক সেটিং বদলান</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
+        <div id="gsEditBox" hidden>
+          <p class="note">সংরক্ষিত URL ও গোপন কোড নিরাপত্তার জন্য দেখানো হয় না। বদলাতে চাইলে নতুন করে লিখুন — ফাঁকা রাখলে আগেরটাই থাকবে।</p>
+          <label for="gsUrl">Web App URL</label>
+          <input id="gsUrl" type="url" inputmode="url" autocomplete="off" placeholder="নতুন Web App URL (বদলাতে চাইলে)">
+          <label for="gsSecret" style="margin-top:8px">গোপন কোড (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)</label>
+          <input id="gsSecret" type="password" autocomplete="off" placeholder="নতুন গোপন কোড (বদলাতে চাইলে)">
+          <div class="btns"><button class="btn" id="gsSave" type="button">সিঙ্ক চালু করুন</button></div>
+        </div>
         <p class="note" id="gsState">সিঙ্ক বন্ধ আছে।</p>
       </div>
       <div id="fbBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
@@ -4366,8 +4377,32 @@ function loginBrandRender(){
   if(logo){const im=document.createElement("img");im.src=safeImgSrc(logo);im.alt="লোগো";lg.append(im)}
   else lg.textContent=initial(brand||"ট্যুর হিসাব");
 }
+function maskSheetUrl(u){try{const t=String(u||"");return t.length>18?"…"+t.slice(-14):"…"}catch(e){return "…"}}
+function loginSyncRender(){
+  let c=null;try{c=gsCfgRead()}catch(e){}
+  const st=$("loginSyncState");if(st)st.textContent=c?"সিঙ্ক চালু আছে ✓":"সিঙ্ক বসানো নেই।";
+  const ed=$("loginSyncEdit");if(ed)ed.textContent=c?"সিঙ্ক সেটিং বদলান":"সিঙ্ক বসান";
+  const hb=$("hostSyncBtn");if(hb)hb.hidden=!c;
+}
+function loginSyncReset(){
+  const b=$("loginSyncBox");if(b)b.hidden=true;
+  const e=$("loginSyncEditBox");if(e)e.hidden=true;
+  const u=$("loginGsUrl");if(u)u.value="";
+  const sc=$("loginGsSecret");if(sc)sc.value="";
+  loginSyncRender();
+}
+function gsCfgRender(){
+  let c=null;try{c=gsCfgRead()}catch(e){}
+  const st=$("gsCfgState");
+  if(st)st.textContent=c?("সিঙ্ক চালু আছে ✓ · Web App URL: "+maskSheetUrl(c.url)+" · গোপন কোড সংরক্ষিত আছে (দেখানো হয় না)"):"সিঙ্ক বসানো নেই।";
+  const ed=$("gsEdit");if(ed)ed.textContent=c?"সিঙ্ক সেটিং বদলান":"সিঙ্ক বসান";
+  const u=$("gsUrl");if(u)u.value="";
+  const sc=$("gsSecret");if(sc)sc.value="";
+  const eb=$("gsEditBox");if(eb)eb.hidden=true;
+}
 function showAuthSection(name){
   ["loginMain","pinMain","setupMain","hostPassMain","pinRec"].forEach(id=>{const e=$(id);if(e)e.hidden=id!==name});
+  if(name==="loginMain")loginSyncReset();
   loginBrandRender();
 }
 function showSetupStep(n){
@@ -4713,8 +4748,8 @@ function renderSuperAcct(){
   if(!sup){
     box.innerHTML='<h3>সুপার অ্যাডমিন লগইন সেট করুন</h3>'+
       '<p class="note" style="margin:0 0 8px">সুপার অ্যাডমিন তৈরি শুধু Google Sheet-এর গোপন কোড দিয়েই হবে — Sheet-এ আগেই সুপার অ্যাডমিন থাকলে নতুন তৈরি হবে না। ইমেইল ও পাসওয়ার্ড সেট করলে এরপর লগইন পেজে ইমেইল + পাসওয়ার্ড + PIN দিয়ে ঢুকতে হবে। আপনার বর্তমান ডেটা অক্ষত থাকবে।</p>'+
-      '<div class="grid"><div><label>Google Sheet Web App URL</label><input id="migGsUrl" type="url" inputmode="url" value="'+esc((gsCfgRead()||{}).url||"")+'" placeholder="https://script.google.com/macros/s/…/exec"></div>'+
-      '<div><label>গোপন কোড (Apps Script-এর SECRET)</label><input id="migGsSecret" type="password" autocomplete="off" value="'+esc((gsCfgRead()||{}).secret||"")+'" placeholder="গোপন কোড"></div></div>'+
+      '<div class="grid"><div><label>Google Sheet Web App URL</label><input id="migGsUrl" type="url" inputmode="url" autocomplete="off" placeholder="সংরক্ষিত URL ব্যবহার হবে — বদলাতে চাইলে নতুন লিখুন"></div>'+
+      '<div><label>গোপন কোড (Apps Script-এর SECRET)</label><input id="migGsSecret" type="password" autocomplete="off" placeholder="সংরক্ষিত কোড ব্যবহার হবে — বদলাতে চাইলে নতুন লিখুন"></div></div>'+
       '<div class="grid"><div><label>সুপার অ্যাডমিনের নাম</label><input id="migName" type="text" value="'+esc(pr.superName||"")+'" placeholder="আপনার নাম"></div>'+
       '<div><label>ইমেইল</label><input id="migEmail" type="email" inputmode="email" value="'+esc(pr.superEmail||"")+'" placeholder="admin@example.com"></div>'+
       '<div><label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="migPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div>'+
@@ -4732,7 +4767,7 @@ function renderSuperAcct(){
       if(p1!==p2){toast("দুইবারের পাসওয়ার্ড মিলছে না");return}
       if(!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
       if(pinsRead().admin&&pinHash(pin)!==pinsRead().admin){toast("বর্তমান PIN মিলছে না — ঠিক PIN দিন");return}
-      const url=($("migGsUrl").value||"").trim(),secret=($("migGsSecret").value||"").trim();
+      const migPrev=gsCfgRead();const url=($("migGsUrl").value||"").trim()||(migPrev?migPrev.url:""),secret=($("migGsSecret").value||"").trim()||(migPrev?migPrev.secret:"");
       const urlErr=validSheetUrlSecret(url,secret);
       if(urlErr){toast(urlErr);return}
       const btn=$("migSave");btn.disabled=true;btn.textContent="যাচাই হচ্ছে…";
@@ -4826,13 +4861,14 @@ async function finishSetup(){
   }finally{btn.disabled=false;btn.textContent="সেটআপ শেষ করুন"}
 }
 function saveLoginSync(){
-  const url=($("loginGsUrl").value||"").trim(),secret=($("loginGsSecret").value||"").trim(),err=$("hostErr");
+  const prev0=gsCfgRead();
+  const url=($("loginGsUrl").value||"").trim()||(prev0?prev0.url:""),secret=($("loginGsSecret").value||"").trim()||(prev0?prev0.secret:""),err=$("hostErr");
   if(!validSheetUrl(url)){err.textContent="Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান।";return}
   if(secret.length<6){err.textContent="গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)।";return}
   const prev=gsCfgRead();
   try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}))}catch(e){}
   if(!prev||prev.url!==url||prev.secret!==secret){try{localStorage.removeItem(GS_TS_KEY)}catch(e){}gsKnownTs=0;gsLastSig=""}
-  err.textContent="";setupForce=false;
+  err.textContent="";setupForce=false;loginSyncReset();
   toast("সিঙ্ক চালু হচ্ছে — তথ্য এলে লগইন করুন");
   gsInit();applyRole();
 }
@@ -4864,8 +4900,7 @@ function applyRole(){
     $("pinLock").hidden=false;showAuthSection("hostPassMain");
   }else if(!role&&(hasLock||setupForce||setupNeeded()||hasExistingData())){
     $("pinLock").hidden=false;
-    let gsOn=false;try{gsOn=!!gsCfgRead()}catch(e){}
-    $("hostSyncBtn").hidden=!gsOn;
+    loginSyncRender();
     $("legacyPinToggle").hidden=!((pins.admin&&!sup)||pins.staff);
     $("loginToSetup").hidden=!!(sup||hosts.length);
     if(setupForce&&!sup){
@@ -5292,11 +5327,12 @@ function initNew(){
   $("hostCode").addEventListener("keydown",e=>{if(e.key==="Enter")tryHostLogin()});
   $("hostEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("hostCode").focus()});
   $("loginForgot").onclick=e=>{e.preventDefault();toast("পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন অ্যাডমিন প্যানেল বা Google Sheet থেকে reset করে নতুন পাসওয়ার্ড দেবেন।")};
-  $("loginSyncToggle").onclick=()=>{const b=$("loginSyncBox");b.hidden=!b.hidden;if(!b.hidden){const c=gsCfgRead();if(c){$("loginGsUrl").value=c.url||"";$("loginGsSecret").value=c.secret||""}setTimeout(()=>{try{$("loginGsUrl").focus()}catch(e){}},60)}};
+  $("loginSyncToggle").onclick=()=>{const b=$("loginSyncBox");const open=b.hidden;loginSyncReset();b.hidden=!open};
+  $("loginSyncEdit").onclick=()=>{const e=$("loginSyncEditBox");e.hidden=!e.hidden;$("loginGsUrl").value="";$("loginGsSecret").value="";if(!e.hidden)setTimeout(()=>{try{$("loginGsUrl").focus()}catch(x){}},60)};
   $("loginGsSave").onclick=saveLoginSync;
   $("legacyPinToggle").onclick=()=>{pinMode="legacy";pendingSuperId="";$("pinTitle").textContent="PIN দিয়ে ঢুকুন";$("pinLead").textContent=pinsRead().staff&&!pinsRead().admin?"স্টাফ PIN দিন।":"এডমিন বা স্টাফ PIN দিন।";$("pinWho").hidden=true;showAuthSection("pinMain");setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80)};
   $("switchUser").onclick=()=>{rememberClear();pendingSuperId="";pinMode="legacy";$("pinIn").value="";$("pinErr").textContent="";showAuthSection("loginMain");applyRole();setTimeout(()=>{try{$("hostEmail").focus()}catch(e){}},80)};
-  $("loginToSetup").onclick=()=>{if(superRecord()){toast("সুপার অ্যাডমিন আগেই আছে — লগইন করুন");return}setupForce=true;setupDismissed=false;const c=gsCfgRead();if(c){$("suGsUrl").value=c.url||"";$("suGsSecret").value=c.secret||""}showAuthSection("setupMain");showSetupStep(1);applyRole()};
+  $("loginToSetup").onclick=()=>{if(superRecord()){toast("সুপার অ্যাডমিন আগেই আছে — লগইন করুন");return}setupForce=true;setupDismissed=false;$("suGsUrl").value="";$("suGsSecret").value="";showAuthSection("setupMain");showSetupStep(1);applyRole()};
   $("setupToLogin").onclick=()=>{setupForce=false;setupDismissed=true;showAuthSection("loginMain");applyRole()};
   $("setupNext1").onclick=()=>{if(setupValidate1())showSetupStep(2)};
   $("setupBack2").onclick=()=>showSetupStep(1);
@@ -5327,24 +5363,25 @@ function initNew(){
     toast("সিঙ্ক বন্ধ হয়েছে");
   };
   /* Google Sheet sync */
-  const gcfg=gsCfgRead();
-  if(gcfg){$("gsUrl").value=gcfg.url||"";$("gsSecret").value=gcfg.secret||""}
+  gsCfgRender();
+  $("gsEdit").onclick=()=>{const e=$("gsEditBox");e.hidden=!e.hidden;$("gsUrl").value="";$("gsSecret").value="";if(!e.hidden)setTimeout(()=>{try{$("gsUrl").focus()}catch(x){}},60)};
   $("gsSave").onclick=()=>{
     if(!permGuard("settings","সিঙ্ক সেটিং বদলানোর"))return;
-    const url=($("gsUrl").value||"").trim(),secret=($("gsSecret").value||"").trim();
+    const prevCfg=gsCfgRead();
+    const url=($("gsUrl").value||"").trim()||(prevCfg?prevCfg.url:""),secret=($("gsSecret").value||"").trim()||(prevCfg?prevCfg.secret:"");
     if(!validSheetUrl(url)){toast("Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান");return}
     if(secret.length<6){toast("গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)");return}
     const prev=gsCfgRead();
     try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}))}catch(e){}
     if(!prev||prev.url!==url||prev.secret!==secret){try{localStorage.removeItem(GS_TS_KEY)}catch(e){}gsKnownTs=0;gsLastSig=""}
     toast(fbCfgRead()?"সতর্কতা: Firebase সিঙ্কও চালু আছে — দুটো একসঙ্গে চালাবেন না, একটা বন্ধ করুন":"Google Sheet সিঙ্ক সেটিং সংরক্ষণ হয়েছে — সংযোগ হচ্ছে");
-    gsInit();
+    gsCfgRender();gsInit();
   };
   $("gsSyncNow").onclick=()=>{gsSyncNow(true)};
   $("gsOff").onclick=()=>{
     if(!permGuard("settings","সিঙ্ক সেটিং বদলানোর"))return;
     try{localStorage.removeItem(GS_KEY);localStorage.removeItem(GS_TS_KEY)}catch(e){}
-    gsCfg=null;gsStopTimers();gsState("সিঙ্ক বন্ধ করা হয়েছে। Sheet-এর তথ্য Sheet-এই থাকবে।");
+    gsCfg=null;gsStopTimers();gsCfgRender();gsState("সিঙ্ক বন্ধ করা হয়েছে। Sheet-এর তথ্য Sheet-এই থাকবে।");
     toast("Google Sheet সিঙ্ক বন্ধ হয়েছে");
   };
   applyRole();
