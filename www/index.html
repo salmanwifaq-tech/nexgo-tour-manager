@@ -693,9 +693,21 @@ details.card>summary{min-height:56px;border-radius:18px}
 .ditem small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:1px}
 body.staff .staffHide{display:none!important}
 body.host #hostCard{display:none!important}
-.permGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0}
-.permGrid label{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--ink);margin:0}
-.permGrid input{width:auto;margin:0}
+.permGrid{display:block;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.permRow{display:flex;gap:12px;align-items:center;padding:11px 12px;margin:0;cursor:pointer;background:var(--card,#fff)}
+.permRow+.permRow{border-top:1px solid var(--line)}
+.permRow .pt{flex:1;min-width:0}
+.permRow .pt b{display:block;font-size:15.5px;color:var(--ink)}
+.permRow .pt small{display:block;font-size:13px;color:var(--mute);margin-top:1px;line-height:1.45}
+.permRow .pstate{flex:none;font-size:12.5px;font-weight:700;color:var(--mute);min-width:34px;text-align:right}
+.permRow input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;margin:0;border-radius:999px;background:#c9c9c9;border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
+.permRow input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.permRow input[type=checkbox]:checked{background:var(--tea,#1d7a4f)}
+.permRow input[type=checkbox]:checked::after{left:25px}
+.permRow input[type=checkbox]:checked~.pstate{color:var(--tea,#1d7a4f)}
+.permRow input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+.permHead{margin:14px 0 2px;font-size:16px}
+.permNote{margin:2px 0 6px;font-size:13px;color:var(--mute)}
 .hostRow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .hostRow.off{opacity:.55}
 .hostEdit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hostEdit label{font-size:13px}.hostEdit input{width:100%}@media(max-width:480px){.hostEdit{grid-template-columns:1fr}}
@@ -861,7 +873,7 @@ small{line-height:1.45}
         <div><label for="hPass">হোস্টের পাসওয়ার্ড (ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hPass" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
         <div><label for="hPhone">হোস্টের মোবাইল / WhatsApp নম্বর (ঐচ্ছিক)</label><input id="hPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
       </div>
-      <label style="margin-top:10px">এই হোস্ট কী কী করতে পারবে</label>
+      <h3 class="permHead">অনুমতি — টগল অন/অফ করুন</h3><p class="permNote">যে টগল চালু থাকবে, এই হোস্ট শুধু সেই কাজগুলোই করতে পারবে।</p>
       <div class="permGrid" id="hPerms"></div>
       <div class="btns"><button class="btn" id="hAdd" type="button">হোস্ট যোগ করুন ও আমন্ত্রণ বানান</button></div>
       <div id="hInvite" hidden style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px">
@@ -3586,7 +3598,7 @@ function isHost(){return roleNow()==="host"}
    মুছে ফেলা হোস্ট tombstone (deleted:true) হিসেবে থাকে যাতে পুরনো ফোন থেকে
    আবার ফিরে না আসে। সুপার অ্যাডমিন/স্টাফ PIN আগের মতোই শুধু এই ফোনে। */
 const HOST_KEY="nexgo-hosts-v1";
-const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা"],["pay","পেমেন্ট (জমা) নেওয়া"],["expense","খরচ দেখা / যোগ"],["delPax","যাত্রী মুছে ফেলা"],["ticket","টিকিট / রসিদ পাঠানো"],["msg","বার্তা পাঠানো"],["report","রিপোর্ট / লাভ দেখা"],["backup","ব্যাকআপ"],["settings","সেটিংস / প্রোফাইল"]];
+const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা","নতুন যাত্রী যোগ ও তথ্য বদলাতে পারবে"],["pay","পেমেন্ট নেওয়া","যাত্রীর টাকা জমা নিতে পারবে"],["expense","খরচ দেখা / যোগ","ট্রিপের খরচ দেখতে ও যোগ করতে পারবে"],["delPax","যাত্রী মুছে ফেলা","যাত্রী ও ট্র্যাশ থেকে মুছতে পারবে"],["ticket","টিকিট / রসিদ পাঠানো","টিকিট ও মানি রসিদ বানিয়ে পাঠাতে পারবে"],["msg","বার্তা পাঠানো","WhatsApp/SMS বার্তা পাঠাতে পারবে"],["report","রিপোর্ট / লাভ দেখা","সাপ্তাহিক রিপোর্ট ও লাভের হিসাব দেখতে পারবে"],["backup","ব্যাকআপ","ডেটার ব্যাকআপ নিতে ও ফিরিয়ে আনতে পারবে"],["settings","সেটিংস / প্রোফাইল","প্রতিষ্ঠানের প্রোফাইল ও সিঙ্ক সেটিং বদলাতে পারবে"]];
 const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:true,report:false,backup:false,settings:false};
 function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&(h.email||h.deleted)):[]}catch(e){return[]}}
 function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
@@ -3640,7 +3652,7 @@ function showInvite(h,password){
   box.hidden=false;box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function permChecksHTML(perms){
-  return PERMS.map(([k,lbl])=>'<label><input type="checkbox" data-perm="'+k+'" '+(perms&&perms[k]?"checked":"")+'> '+esc(lbl)+'</label>').join("");
+  return PERMS.map(([k,lbl,desc])=>'<label class="permRow"><span class="pt"><b>'+esc(lbl)+'</b><small>'+esc(desc||"")+'</small></span><input type="checkbox" role="switch" aria-label="'+esc(lbl)+'" data-perm="'+k+'" '+(perms&&perms[k]?"checked":"")+'><span class="pstate">'+(perms&&perms[k]?"চালু":"বন্ধ")+'</span></label>').join("");
 }
 function renderHosts(){
   const form=$("hPerms");
@@ -3663,6 +3675,8 @@ function renderHosts(){
       '<div><label>নতুন পাসওয়ার্ড (reset করতে লিখুন)</label><input type="text" autocomplete="off" data-hf="pass" placeholder="ফাঁকা = আগেরটাই থাকবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
     row.append(ed);
+    const ph=document.createElement("h3");ph.className="permHead";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
+    const pn=document.createElement("p");pn.className="permNote";pn.textContent="টগল বদলালেই সঙ্গে সঙ্গে সেভ হবে এবং সিঙ্কে Google Sheet-এও যাবে।";row.append(pn);
     const pg=document.createElement("div");pg.className="permGrid";pg.innerHTML=permChecksHTML(h.perms||{});
     pg.querySelectorAll("input[data-perm]").forEach(cb=>{
       cb.disabled=!isSuper()||h.active===false;
@@ -3670,7 +3684,8 @@ function renderHosts(){
         if(!isSuper()){cb.checked=!cb.checked;toast("শুধু সুপার অ্যাডমিন অনুমতি বদলাতে পারবেন");return}
         const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
         t.perms=t.perms||{};t.perms[cb.dataset.perm]=cb.checked;hostTouch(t);hostsWrite(a);
-        toast((h.name||h.email)+"-এর অনুমতি হালনাগাদ হয়েছে — সিঙ্কে Sheet-এও যাবে");
+        const lbl=(PERMS.find(x=>x[0]===cb.dataset.perm)||[])[1]||"অনুমতি";
+        toast("অনুমতি বদলে গেছে: "+lbl+" "+(cb.checked?"চালু":"বন্ধ")+" ("+(h.name||h.email)+")");
       };
     });
     row.append(pg);
