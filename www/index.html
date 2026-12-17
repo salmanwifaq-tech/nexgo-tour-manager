@@ -698,6 +698,7 @@ body.host #hostCard{display:none!important}
 .permGrid input{width:auto;margin:0}
 .hostRow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .hostRow.off{opacity:.55}
+.hostEdit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hostEdit label{font-size:13px}.hostEdit input{width:100%}@media(max-width:480px){.hostEdit{grid-template-columns:1fr}}
 .who{flex:1}.brand{flex:1;min-width:0}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.role{flex:none}
 #pinLock .box{max-height:92dvh;overflow-y:auto}
 #pinLock input#hostEmail{font-size:16px;letter-spacing:0;text-transform:none;text-align:left;margin:6px 0}
@@ -783,7 +784,7 @@ small{line-height:1.45}
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="profCard" data-dscroll="pSw"><span class="di">থ</span><span>থিমের রঙ<small>অ্যাপের রঙ বদলান</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard"><span class="di">P</span><span>PIN ও স্টাফ<small>কে কী করতে পারবে</small></span></button>
     <button class="ditem staffHide" id="drawerHost" type="button" data-dgo="more" data-dtarget="hostCard"><span class="di">হ</span><span>হোস্ট ও অ্যাক্সেস<small>হোস্ট যোগ, অনুমতি, বাদ দেওয়া</small></span></button>
-    <button class="ditem" id="drawerHostCode" type="button" hidden><span class="di">ক</span><span>আমার কোড বদলান<small>হোস্ট লগইনের কোড</small></span></button>
+    <button class="ditem" id="drawerHostCode" type="button" hidden><span class="di">প</span><span>পাসওয়ার্ড ভুলে গেলে<small>সুপার অ্যাডমিন reset করে দেবেন</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard" data-dscroll="gsBox"><span class="di">G</span><span>Google Sheet সিঙ্ক<small>সব ফোনে একই ডেটা</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard" data-dscroll="fbBox"><span class="di">F</span><span>Firebase সিঙ্ক<small>ঐচ্ছিক ক্লাউড সিঙ্ক</small></span></button>
     <button class="ditem" type="button" data-dgo="more" data-dtarget="helpShare"><span class="di">স</span><span>সাহায্য<small>শেয়ার ও ফোনে অ্যাপ</small></span></button>
@@ -793,11 +794,11 @@ small{line-height:1.45}
 <div class="roBanner" id="roBan" hidden>আপনি শুধু দেখতে পারবেন; সম্পাদনার অনুমতি নেই।</div>
 <div id="pinLock" hidden><div class="box"><h2 style="margin:6px 0 2px">NexGo Tour Manager</h2><p class="note" style="margin:0">PIN দিন — এডমিন বা স্টাফ PIN অনুযায়ী প্রবেশাধিকার মিলবে।</p><div id="pinMain"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"><div class="err" id="pinErr"></div><button class="btn" id="pinGo" type="button">খুলুন</button><p style="margin:14px 0 0"><a href="#" id="pinForgot" style="color:var(--mute);font-size:14px">PIN ভুলে গেছেন?</a></p>
 <div id="hostLogin" hidden style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px;text-align:left">
-<p class="note" style="margin:0 0 8px"><b>হোস্ট লগইন</b> — সুপার অ্যাডমিন যে ইমেইলে অ্যাক্সেস দিয়েছেন সেই ইমেইল ও আপনার কোড দিন।</p>
+<p class="note" style="margin:0 0 8px"><b>হোস্ট লগইন</b> — সুপার অ্যাডমিন যে ইমেইলে অ্যাক্সেস দিয়েছেন সেই ইমেইল ও আপনার পাসওয়ার্ড দিন। ইমেইল বদলানো যাবে না; পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।</p>
 <label for="hostEmail">হোস্টের ইমেইল</label><input id="hostEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="host@example.com">
-<label for="hostCode" style="margin-top:8px">হোস্ট কোড (৪-৮ সংখ্যা)</label><input id="hostCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
+<label for="hostCode" style="margin-top:8px">হোস্ট পাসওয়ার্ড</label><input id="hostCode" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড">
 <div class="err" id="hostErr"></div>
-<button class="btn o" id="hostGo" type="button" style="width:100%">হোস্ট হিসেবে ঢুকুন</button>
+<button class="btn o" id="hostGo" type="button" style="width:100%">হোস্ট হিসেবে ঢুকুন</button><button class="btn o" id="hostSyncBtn" type="button" style="width:100%;margin-top:8px" hidden>Google Sheet থেকে হালনাগাদ আনুন</button><p class="note" style="margin:8px 0 0">নতুন ফোনে প্রথমবার সুপার অ্যাডমিন Google Sheet সিঙ্ক বসিয়ে দেবেন; সিঙ্ক হলেই আপনার ইমেইল/পাসওয়ার্ড এই ফোনে আসবে। ইন্টারনেট না থাকলে শেষ সিঙ্কের তথ্য দিয়েই লগইন চলবে।</p>
 </div></div><div id="pinRec" hidden><p class="note" style="margin-top:10px">রিকভারি কোড দিন এবং নতুন এডমিন PIN বসান।</p><input id="recIn" class="txt" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX"><input id="recNewPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN (৪-৮ সংখ্যা)" style="font-size:18px;letter-spacing:4px"><label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin:4px 0 10px"><input type="checkbox" id="recClearStaff" style="width:auto;margin:0"> স্টাফ PIN-ও তুলে দিন</label><div class="err" id="recErr"></div><button class="btn" id="recGo" type="button">PIN রিসেট করে খুলুন</button><p style="margin:14px 0 0"><a href="#" id="recBack" style="color:var(--mute);font-size:14px">← PIN দিয়ে ঢুকুন</a></p></div></div></div>
 <div id="recDlg" hidden><div class="box"><h2 style="margin:6px 0 2px">রিকভারি কোড</h2><p class="note" style="margin:0">এই কোডটি লিখে নিরাপদ জায়গায় রাখুন — PIN ভুলে গেলে এটাই উদ্ধারের উপায়। কোডটি আর দেখানো হবে না।</p><div id="recCode"></div><div class="btns" style="justify-content:center"><button class="btn o" id="recCopy" type="button">কোড কপি করুন</button><button class="btn" id="recOk" type="button">লিখে রেখেছি</button></div></div></div>
 <main>
@@ -853,11 +854,12 @@ small{line-height:1.45}
   <details class="card" id="hostCard">
     <summary>হোস্ট ও অ্যাক্সেস (শুধু সুপার অ্যাডমিন)</summary>
     <div class="body">
-      <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন। বাকিরা হোস্ট — ইমেইল দিয়ে হোস্ট যোগ করুন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে নিজের ইমেইল ও কোড দিয়ে (প্রথমবার অস্থায়ী কোড যাবে আমন্ত্রণ বার্তায়, পরে হোস্ট নিজে বদলে নিতে পারবে)। Google Sheet সিঙ্ক চালু থাকলে হোস্টের তালিকা ও অনুমতি অন্য ফোনেও যাবে।</p>
+      <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন। বাকিরা হোস্ট/মডারেটর — ইমেইল দিয়ে হোস্ট যোগ করুন, পাসওয়ার্ড দিন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে তার ইমেইল ও পাসওয়ার্ড দিয়ে; <b>ইমেইল হোস্ট নিজে বদলাতে পারবে না</b> — ইমেইল বা পাসওয়ার্ড বদলাতে হলে এখান থেকে (অ্যাডমিন প্যানেল) অথবা Google Sheet-এর <b>“হোস্ট লগইন”</b> শিট থেকে বদলান, সিঙ্ক হলেই হোস্টের ফোনে পৌঁছে যাবে। হোস্টের ফোনে Google Sheet সিঙ্ক আপনিই বসিয়ে দেবেন (URL ও গোপন কোড হোস্টকে দেবেন না)।</p>
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
         <div><label for="hEmail">হোস্টের ইমেইল *</label><input id="hEmail" type="email" inputmode="email" placeholder="host@example.com"></div>
-        <div class="span"><label for="hPhone">হোস্টের মোবাইল / WhatsApp নম্বর (ঐচ্ছিক, আমন্ত্রণ পাঠাতে)</label><input id="hPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div><label for="hPass">হোস্টের পাসওয়ার্ড (ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hPass" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
+        <div><label for="hPhone">হোস্টের মোবাইল / WhatsApp নম্বর (ঐচ্ছিক)</label><input id="hPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
       </div>
       <label style="margin-top:10px">এই হোস্ট কী কী করতে পারবে</label>
       <div class="permGrid" id="hPerms"></div>
@@ -869,7 +871,7 @@ small{line-height:1.45}
       </div>
       <h3 style="margin:18px 0 8px">হোস্টের তালিকা</h3>
       <div id="hostList"></div>
-      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর কোড হলো চাবি। কোড শুধু ওই হোস্টকেই দিন। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক বসাতে হলে নিজে বসিয়ে দিন।</p>
+      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর পাসওয়ার্ড হলো চাবি। পাসওয়ার্ড Google Sheet-এ খোলা লেখা হিসেবে থাকে না (একমুখী যাচাই-মান থাকে); Sheet-এর “হোস্ট লগইন” শিটে নতুন পাসওয়ার্ড লিখলেই সিঙ্কের সময় তা কার্যকর হয়ে ঘরটি খালি হয়ে যাবে। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
     </div>
   </details>
   <details class="card" id="settingsCard">
@@ -885,7 +887,7 @@ small{line-height:1.45}
       <p class="note" id="pinState"></p>
       <div id="gsBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>Google Sheet সিঙ্ক</h2>
-        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। Sheet-এ হাতে কিছু বদলালে তা অ্যাপে ফিরবে না; Sheet শুধু দেখার জন্য। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
+        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, নতুন পাসওয়ার্ড, অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
         <label for="gsUrl">Web App URL</label>
         <input id="gsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
         <label for="gsSecret" style="margin-top:8px">গোপন কোড (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)</label>
@@ -3571,18 +3573,27 @@ function tryRecover(){
 function roleNow(){try{return sessionStorage.getItem("nexgo-role")||""}catch(e){return""}}
 function isStaff(){return roleNow()==="staff"}
 function isHost(){return roleNow()==="host"}
-/* ---------- সুপার অ্যাডমিন ও হোস্ট অ্যাক্সেস ----------
-   একজন সুপার অ্যাডমিন (এডমিন PIN)। হোস্টেরা ইমেইল (পরিচয়) + নিজের কোড (চাবি) দিয়ে ঢোকে।
-   হোস্টের তালিকা/অনুমতি "nexgo-hosts-v1"-এ থাকে এবং Sheet/Firebase সিঙ্ক ও ব্যাকআপে যায়,
-   যাতে অন্য ফোনেও একই হোস্ট কাজ করে। কোড নিজে কোথাও রাখা হয় না — শুধু লবণসহ (salt)
-   একমুখী যাচাই-মান (verifier) থাকে; সুপার অ্যাডমিন/স্টাফ PIN-এর হ্যাশ আগের মতোই শুধু এই ফোনে। */
+/* ---------- সুপার অ্যাডমিন ও হোস্ট লগইন ----------
+   একজন সুপার অ্যাডমিন (এডমিন PIN)। হোস্ট/মডারেটর লগইন করে তার ইমেইল (পরিচয়,
+   হোস্ট নিজে বদলাতে পারে না) + পাসওয়ার্ড দিয়ে। হোস্টের তথ্য "nexgo-hosts-v1"-এ
+   থাকে এবং Google Sheet সিঙ্কে যায় — Sheet-এর "হোস্ট লগইন" শিট থেকে সুপার
+   অ্যাডমিন ইমেইল/পাসওয়ার্ড/অনুমতি/অবস্থা বদলাতে পারেন, অ্যাপ (অ্যাডমিন প্যানেল)
+   থেকে বদলালেও Sheet-এ যায়। দ্বন্দ্বে প্রতি হোস্টের সর্বশেষ বদল (updatedAt) জেতে।
+   পাসওয়ার্ড খোলা অবস্থায় কোথাও থাকে না — শুধু লবণসহ একমুখী যাচাই-মান (verifier)।
+   নতুন যাচাই-মান ইমেইলের ওপর নির্ভর করে না, তাই ইমেইল বদলালেও পাসওয়ার্ড একই
+   থাকে। পুরনো (ইমেইল-নির্ভর) যাচাই-মান লগইনের সময় নিজে থেকে নতুন রূপে বদলে যায়।
+   অফলাইনে শেষ সিঙ্কের তথ্যে লগইন চলে; reset করা পাসওয়ার্ড সিঙ্কের পর থেকে কার্যকর।
+   মুছে ফেলা হোস্ট tombstone (deleted:true) হিসেবে থাকে যাতে পুরনো ফোন থেকে
+   আবার ফিরে না আসে। সুপার অ্যাডমিন/স্টাফ PIN আগের মতোই শুধু এই ফোনে। */
 const HOST_KEY="nexgo-hosts-v1";
 const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা"],["pay","পেমেন্ট (জমা) নেওয়া"],["expense","খরচ দেখা / যোগ"],["delPax","যাত্রী মুছে ফেলা"],["ticket","টিকিট / রসিদ পাঠানো"],["msg","বার্তা পাঠানো"],["report","রিপোর্ট / লাভ দেখা"],["backup","ব্যাকআপ"],["settings","সেটিংস / প্রোফাইল"]];
 const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:true,report:false,backup:false,settings:false};
-function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&h.email):[]}catch(e){return[]}}
-function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole()}
-function activeHosts(){return hostsRead().filter(h=>h.active!==false)}
-function currentHost(){if(!isHost())return null;let id="";try{id=sessionStorage.getItem("nexgo-host-id")||""}catch(e){}return hostsRead().find(h=>h.id===id&&h.active!==false)||null}
+function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&(h.email||h.deleted)):[]}catch(e){return[]}}
+function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
+function visibleHosts(){return hostsRead().filter(h=>!h.deleted)}
+function activeHosts(){return visibleHosts().filter(h=>h.active!==false)}
+function currentHost(){if(!isHost())return null;let id="";try{id=sessionStorage.getItem("nexgo-host-id")||""}catch(e){}return visibleHosts().find(h=>h.id===id&&h.active!==false)||null}
+function hostTouch(t){t.updatedAt=Math.max(Date.now(),(Number(t.updatedAt)||0)+1)}
 function isSuper(){const r=roleNow();if(r==="admin")return true;if(r==="staff"||r==="host")return false;return !pinsRead().admin}
 function can(k){
   if(isSuper())return true;
@@ -3594,79 +3605,120 @@ function can(k){
 function canTripCreate(){return isSuper()||can("pax")||can("expense")}
 function permGuard(k,what){if(can(k))return true;toast((what||"এই কাজের")+" অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return false}
 function hostSalt(){try{const b=new Uint8Array(9);crypto.getRandomValues(b);return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return Math.random().toString(36).slice(2,14)}}
-async function hostVerifier(salt,email,code){
-  const t="nexgo-host::"+salt+"::"+String(email||"").trim().toLowerCase()+"::"+String(code||"").trim();
+async function hostHash(text,prefix){
   try{
     if(crypto&&crypto.subtle&&crypto.subtle.digest){
-      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
-      return "s256:"+[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+      return prefix+[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
     }
   }catch(e){}
-  let h1=5381,h2=52711;for(let i=0;i<t.length;i++){h1=((h1<<5)+h1+t.charCodeAt(i))>>>0;h2=((h2<<5)+h2+t.charCodeAt(i)*7)>>>0}
-  return "h:"+h1.toString(36)+"."+h2.toString(36);
+  let h1=5381,h2=52711;for(let i=0;i<text.length;i++){h1=((h1<<5)+h1+text.charCodeAt(i))>>>0;h2=((h2<<5)+h2+text.charCodeAt(i)*7)>>>0}
+  return (prefix==="s256v2:"?"h2:":"h:")+h1.toString(36)+"."+h2.toString(36);
 }
-function genHostCode(){try{const b=new Uint8Array(3);crypto.getRandomValues(b);return String(100000+((b[0]<<16|b[1]<<8|b[2])%900000))}catch(e){return String(100000+Math.floor(Math.random()*900000))}}
+/* নতুন যাচাই-মান: ইমেইল-নিরপেক্ষ (Sheet/প্যানেল থেকে ইমেইল বদলালেও পাসওয়ার্ড থাকে)।
+   Apps Script-ও ঠিক এই সূত্রেই হ্যাশ করে: "nexgo-host2::salt::password" */
+function hostVerifier(salt,password){return hostHash("nexgo-host2::"+salt+"::"+String(password||"").trim(),"s256v2:")}
+/* পুরনো যাচাই-মান (আগের সংস্করণ): ইমেইল-নির্ভর — শুধু লগইন যাচাইয়ে ব্যবহার হয় */
+function hostVerifierLegacy(salt,email,password){return hostHash("nexgo-host::"+salt+"::"+String(email||"").trim().toLowerCase()+"::"+String(password||"").trim(),"s256:")}
+async function verifyHostPassword(h,email,password){
+  if(!h||!h.verifier)return "";
+  if(await hostVerifier(h.salt||"",password)===h.verifier)return "v2";
+  if(await hostVerifierLegacy(h.salt||"",email,password)===h.verifier)return "legacy";
+  return "";
+}
+function genHostPassword(){try{const b=new Uint8Array(3);crypto.getRandomValues(b);return String(100000+((b[0]<<16|b[1]<<8|b[2])%900000))}catch(e){return String(100000+Math.floor(Math.random()*900000))}}
+function validHostPassword(pw){return typeof pw==="string"&&pw.trim().length>=4&&pw.trim().length<=20}
 let lastInvite=null;
-function inviteText(h,code){
+function inviteText(h,password){
   const brand=(PROF&&PROF.brand)||"NexGo Tour Manager";
-  return "আসসালামু আলাইকুম "+(h.name||"")+",\n"+brand+" অ্যাপে আপনাকে হোস্ট হিসেবে অ্যাক্সেস দেওয়া হয়েছে।\n\nলগইন ইমেইল: "+h.email+"\nঅস্থায়ী কোড: "+code+"\n\nকী করবেন:\n১) NexGo Tour Manager অ্যাপ খুলুন\n২) লক পর্দায় \"হোস্ট লগইন\"-এ উপরের ইমেইল ও অস্থায়ী কোড দিন\n৩) ঢোকার পর মেনু (☰) থেকে \"আমার কোড বদলান\" দিয়ে নিজের কোড বসিয়ে নিন\n\nকোডটি কারও সঙ্গে ভাগ করবেন না।";
+  return "আসসালামু আলাইকুম "+(h.name||"")+",\n"+brand+" অ্যাপে আপনাকে হোস্ট হিসেবে অ্যাক্সেস দেওয়া হয়েছে।\n\nলগইন ইমেইল: "+h.email+"\nপাসওয়ার্ড: "+password+"\n\nকী করবেন:\n১) আপনার ফোনে Google Sheet সিঙ্ক সুপার অ্যাডমিন বসিয়ে দেবেন — সিঙ্ক হয়ে ডেটা এলে অ্যাপ আবার খুলুন\n২) লক পর্দায় \"হোস্ট লগইন\"-এ উপরের ইমেইল ও পাসওয়ার্ড দিন\n৩) ইমেইল বদলানো যাবে না। পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিনকে বলুন, তিনি reset করে নতুন পাসওয়ার্ড দেবেন\n\nপাসওয়ার্ড কারও সঙ্গে ভাগ করবেন না।";
 }
-function showInvite(h,code){
-  lastInvite={host:h,code};
+function showInvite(h,password){
+  lastInvite={host:h,code:password};
   const box=$("hInvite");if(!box)return;
-  $("hInviteTxt").textContent=inviteText(h,code);
+  $("hInviteTxt").textContent=inviteText(h,password);
   box.hidden=false;box.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function permChecksHTML(perms,prefix){
+function permChecksHTML(perms){
   return PERMS.map(([k,lbl])=>'<label><input type="checkbox" data-perm="'+k+'" '+(perms&&perms[k]?"checked":"")+'> '+esc(lbl)+'</label>').join("");
 }
 function renderHosts(){
   const form=$("hPerms");
   if(form&&!form.children.length)form.innerHTML=permChecksHTML(PERM_DEF);
   const box=$("hostList");if(!box)return;
-  const list=hostsRead();
-  if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম ও ইমেইল দিয়ে হোস্ট যোগ করুন।</p>';return}
+  const list=visibleHosts();
+  if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম, ইমেইল ও পাসওয়ার্ড দিয়ে হোস্ট যোগ করুন।</p>';return}
   box.innerHTML="";
   list.forEach(h=>{
     const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");
     const head=document.createElement("div");
     head.innerHTML="<b>"+esc(h.name||"নামহীন হোস্ট")+"</b> <small style='color:var(--mute)'>"+esc(h.email)+"</small> "+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
     row.append(head);
+    /* অ্যাডমিন প্যানেল থেকে নাম/ইমেইল/মোবাইল/পাসওয়ার্ড বদল (হোস্ট নিজে পারে না) */
+    const ed=document.createElement("div");ed.className="hostEdit";
+    ed.innerHTML=
+      '<div><label>নাম</label><input type="text" data-hf="name" value="'+esc(h.name||"")+'"></div>'+
+      '<div><label>লগইন ইমেইল</label><input type="email" inputmode="email" data-hf="email" value="'+esc(h.email||"")+'"></div>'+
+      '<div><label>মোবাইল / WhatsApp</label><input type="tel" inputmode="tel" data-hf="phone" value="'+esc(h.phone||"")+'"></div>'+
+      '<div><label>নতুন পাসওয়ার্ড (reset করতে লিখুন)</label><input type="text" autocomplete="off" data-hf="pass" placeholder="ফাঁকা = আগেরটাই থাকবে"></div>';
+    ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
+    row.append(ed);
     const pg=document.createElement("div");pg.className="permGrid";pg.innerHTML=permChecksHTML(h.perms||{});
     pg.querySelectorAll("input[data-perm]").forEach(cb=>{
       cb.disabled=!isSuper()||h.active===false;
       cb.onchange=()=>{
         if(!isSuper()){cb.checked=!cb.checked;toast("শুধু সুপার অ্যাডমিন অনুমতি বদলাতে পারবেন");return}
         const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-        t.perms=t.perms||{};t.perms[cb.dataset.perm]=cb.checked;hostsWrite(a);
-        toast((h.name||h.email)+"-এর অনুমতি হালনাগাদ হয়েছে");
+        t.perms=t.perms||{};t.perms[cb.dataset.perm]=cb.checked;hostTouch(t);hostsWrite(a);
+        toast((h.name||h.email)+"-এর অনুমতি হালনাগাদ হয়েছে — সিঙ্কে Sheet-এও যাবে");
       };
     });
     row.append(pg);
     const btns=document.createElement("div");btns.className="btns";btns.style.marginTop="4px";
     const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=txt;b.onclick=fn;btns.append(b);return b};
-    if(h.active!==false)mk("নতুন অস্থায়ী কোড ও আমন্ত্রণ",async()=>{
+    mk("তথ্য সংরক্ষণ করুন",async()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
-      if(!confirm((h.name||h.email)+"-এর পুরনো কোড বাতিল হয়ে নতুন অস্থায়ী কোড তৈরি হবে। চালিয়ে যাবেন?"))return;
-      const code=genHostCode(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,t.email,code);hostsWrite(a);showInvite(t,code);
-      toast("নতুন অস্থায়ী কোড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
+      const get=k=>{const el=ed.querySelector('[data-hf="'+k+'"]');return el?(el.value||"").trim():""};
+      const name=get("name"),email=get("email").toLowerCase(),phone=get("phone"),pass=get("pass");
+      if(!name){toast("হোস্টের নাম লিখুন");return}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
+      if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
+      if(visibleHosts().some(x=>x.id!==h.id&&x.email===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
+      if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৪-২০ অক্ষরের হতে হবে");return}
+      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      const emailChanged=email!==t.email;
+      const legacy=t.verifier&&t.verifier.indexOf("s256v2:")!==0&&t.verifier.indexOf("h2:")!==0;
+      if(emailChanged&&legacy&&!pass){toast("এই হোস্টের পাসওয়ার্ড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন পাসওয়ার্ডও দিন।");return}
+      t.name=name;t.email=email;t.phone=phone;
+      if(pass){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass)}
+      hostTouch(t);hostsWrite(a);
+      toast("হোস্টের তথ্য সংরক্ষণ হয়েছে — সিঙ্কে Google Sheet-এও যাবে");
+      if(pass)showInvite(t,pass);
+    });
+    if(h.active!==false)mk("নতুন পাসওয়ার্ড বানিয়ে আমন্ত্রণ",async()=>{
+      if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
+      if(!confirm((h.name||h.email)+"-এর পুরনো পাসওয়ার্ড বাতিল হয়ে নতুন পাসওয়ার্ড তৈরি হবে। চালিয়ে যাবেন?"))return;
+      const pass=genHostPassword(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a);showInvite(t,pass);
+      toast("নতুন পাসওয়ার্ড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
     });
     if(h.active!==false)mk("বাদ দিন",()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
       if(!confirm((h.name||h.email)+"-কে বাদ দিলে তিনি আর লগইন করতে পারবেন না। চালিয়ে যাবেন?"))return;
-      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;t.active=false;hostsWrite(a);
+      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;t.active=false;hostTouch(t);hostsWrite(a);
       toast("হোস্ট বাদ দেওয়া হয়েছে — আর লগইন করতে পারবেন না");
     },"danger");
     else mk("ফেরত আনুন",()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
-      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;t.active=true;hostsWrite(a);
+      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;t.active=true;hostTouch(t);hostsWrite(a);
       toast("হোস্ট আবার চালু হয়েছে");
     });
     mk("স্থায়ীভাবে মুছুন",()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
       if(!confirm((h.name||h.email)+"-কে স্থায়ীভাবে মুছে ফেলবেন?"))return;
-      hostsWrite(hostsRead().filter(x=>x.id!==h.id));toast("হোস্ট মুছে ফেলা হয়েছে");
+      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      t.deleted=true;t.active=false;hostTouch(t);hostsWrite(a);
+      toast("হোস্ট মুছে ফেলা হয়েছে");
     });
     row.append(btns);box.append(row);
   });
@@ -3675,39 +3727,41 @@ async function addHost(){
   if(!isSuper()){toast("শুধু সুপার অ্যাডমিন হোস্ট যোগ করতে পারবেন");return}
   if(!pinsRead().admin){toast("আগে সুপার অ্যাডমিন PIN বসান (নিরাপত্তা ও সিঙ্ক অংশে) — তারপর হোস্ট যোগ করুন।");const sc=$("settingsCard");if(sc){sc.open=true;sc.scrollIntoView({behavior:"smooth"})}return}
   const name=($("hName").value||"").trim(),email=($("hEmail").value||"").trim().toLowerCase(),phone=($("hPhone").value||"").trim();
+  let pass=($("hPass")?$("hPass").value:""||"").trim();
   if(!name){toast("হোস্টের নাম লিখুন");$("hName").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");$("hEmail").focus();return}
   if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
   const a=hostsRead();
-  if(a.some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে অনুমতি বদলান বা নতুন কোড দিন");return}
+  if(a.some(h=>!h.deleted&&h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/পাসওয়ার্ড বদলান");return}
+  if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৪-২০ অক্ষরের হতে হবে");$("hPass").focus();return}
+  if(!pass)pass=genHostPassword();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
-  const code=genHostCode(),salt=hostSalt();
-  const h={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,salt,verifier:await hostVerifier(salt,email,code),createdAt:Date.now()};
+  const salt=hostSalt(),now=Date.now();
+  const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,salt,verifier:await hostVerifier(salt,pass),createdAt:now,updatedAt:now};
   a.push(h);hostsWrite(a);
-  $("hName").value="";$("hEmail").value="";$("hPhone").value="";
-  showInvite(h,code);
-  toast("হোস্ট যোগ হয়েছে — আমন্ত্রণ বার্তাটা পাঠিয়ে দিন");
+  $("hName").value="";$("hEmail").value="";$("hPhone").value="";if($("hPass"))$("hPass").value="";
+  showInvite(h,pass);
+  toast("হোস্ট যোগ হয়েছে — আমন্ত্রণ বার্তাটা পাঠিয়ে দিন, সিঙ্কে Sheet-এর “হোস্ট লগইন” শিটেও যাবে");
 }
 async function tryHostLogin(){
-  const email=($("hostEmail").value||"").trim().toLowerCase(),code=($("hostCode").value||"").trim(),err=$("hostErr");
-  const h=hostsRead().find(x=>x.email===email);
+  const email=($("hostEmail").value||"").trim().toLowerCase(),pass=($("hostCode").value||"").trim(),err=$("hostErr");
+  const h=visibleHosts().find(x=>x.email===email);
   if(!h||h.active===false){err.textContent="এই ইমেইলে চালু হোস্ট অ্যাক্সেস নেই। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return}
-  const v=await hostVerifier(h.salt||"",email,code);
-  if(v!==h.verifier){err.textContent="কোড সঠিক নয়, আবার চেষ্টা করুন।";$("hostCode").value="";return}
+  const how=await verifyHostPassword(h,email,pass);
+  if(!how){err.textContent="পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।";$("hostCode").value="";return}
   try{sessionStorage.setItem("nexgo-role","host");sessionStorage.setItem("nexgo-host-id",h.id)}catch(e){}
   $("hostCode").value="";err.textContent="";
+  if(how==="legacy"){
+    /* পুরনো যাচাই-মান নতুন রূপে বদলে নেওয়া — এরপর ইমেইল বদলালেও পাসওয়ার্ড থাকবে */
+    const a=hostsRead(),t=a.find(x=>x.id===h.id);
+    if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a)}
+  }
   applyRole();renderAll();renderTemplates();
   toast("হোস্ট হিসেবে প্রবেশ করেছেন: "+(h.name||h.email));
 }
-async function changeHostCode(){
-  const h=currentHost();if(!h){toast("আগে হোস্ট হিসেবে লগইন করুন");return}
-  const cur=prompt("বর্তমান কোড দিন");if(cur===null)return;
-  if(await hostVerifier(h.salt||"",h.email,cur.trim())!==h.verifier){toast("বর্তমান কোড সঠিক নয়");return}
-  const np=prompt("নতুন কোড দিন (৪-৮ সংখ্যা)");if(np===null)return;
-  if(!/^\d{4,8}$/.test(np.trim())){toast("কোড ৪-৮ সংখ্যার হতে হবে");return}
-  const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-  t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,t.email,np.trim());hostsWrite(a);
-  toast("আপনার কোড বদলে গেছে — নতুন কোড মনে রাখুন");
+function hostPasswordHelp(){
+  const h=currentHost();
+  toast(h?("আপনার লগইন ইমেইল: "+h.email+" — ইমেইল বদলানো যাবে না। পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন অ্যাডমিন প্যানেল বা Google Sheet থেকে reset করে দেবেন।"):"পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
 }
 function applyRole(){
   const pins=pinsRead(),role=roleNow(),hosts=activeHosts();
@@ -3748,7 +3802,7 @@ function applyRole(){
   const ap=$("addP");if(ap)ap.disabled=RO||!can("pax");
   if(hasLock&&!role){
     $("pinLock").hidden=false;
-    const hl=$("hostLogin");if(hl)hl.hidden=!hosts.length;
+    const hl=$("hostLogin");let gsOn=false;try{gsOn=!!gsCfgRead()}catch(e){}if(hl)hl.hidden=!(hosts.length||gsOn);const hsb=$("hostSyncBtn");if(hsb)hsb.hidden=!gsOn;
     setTimeout(()=>{try{$(hosts.length&&!pins.admin?"hostEmail":"pinIn").focus()}catch(e){}},80);
   }
   else $("pinLock").hidden=true;
@@ -4079,7 +4133,7 @@ function initNew(){
   };
   $("pinClear").onclick=()=>{
     if(!isSuper()){toast("শুধু সুপার অ্যাডমিন PIN তুলতে পারবেন");return}
-    if(activeHosts().length&&!confirm("সুপার অ্যাডমিন PIN তুলে দিলে হোস্টেরা তবু নিজের কোডে ঢুকতে পারবে, কিন্তু অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
+    if(activeHosts().length&&!confirm("সুপার অ্যাডমিন PIN তুলে দিলে হোস্টেরা তবু নিজের ইমেইল ও পাসওয়ার্ডে ঢুকতে পারবে, কিন্তু অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
     if(!confirm("সব PIN তুলে দিলে অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
     try{localStorage.removeItem(PIN_KEY);sessionStorage.removeItem("nexgo-role")}catch(e){}
     applyRole();renderAll();toast("PIN তুলে দেওয়া হয়েছে");
@@ -4100,6 +4154,7 @@ function initNew(){
   renderHosts();
   $("hAdd").onclick=addHost;
   $("hostGo").onclick=tryHostLogin;
+  const hsb2=$("hostSyncBtn");if(hsb2)hsb2.onclick=()=>{gsSyncNow(true)};
   $("hostCode").addEventListener("keydown",e=>{if(e.key==="Enter")tryHostLogin()});
   $("hInviteCopy").onclick=()=>{if(lastInvite)copyText(inviteText(lastInvite.host,lastInvite.code),$("hInviteCopy"),"কপি করুন")};
   $("hInviteWa").onclick=()=>{if(!lastInvite)return;const n=intlPh(lastInvite.host.phone||"");const t=encodeURIComponent(inviteText(lastInvite.host,lastInvite.code));openLink(n?"https://wa.me/"+n+"?text="+t:"https://wa.me/?text="+t)};
@@ -4168,7 +4223,7 @@ document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{
   const sc=b.dataset.dscroll?$(b.dataset.dscroll):t;
   if(sc)setTimeout(()=>sc.scrollIntoView({behavior:"smooth",block:"start"}),80);
 });
-$("drawerHostCode").onclick=()=>{closeDrawer();changeHostCode()};
+$("drawerHostCode").onclick=()=>{closeDrawer();hostPasswordHelp()};
 $("qNew").onclick=()=>{const c=$("nbCard");c.open=true;setTimeout(()=>c.scrollIntoView({behavior:"smooth"}),60)};
 $("qSearch").onclick=()=>{const c=$("searchCard");c.open=true;setTimeout(()=>{c.scrollIntoView({behavior:"smooth"});try{$("gq").focus()}catch(e){}},80)};
 (function arrangeMore(){
