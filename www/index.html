@@ -476,7 +476,7 @@ button:focus-visible,summary:focus-visible{
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}.pbar i,.prog i{transition:none}}
 .warnbox{background:var(--amber2);border:1px solid var(--amber);color:var(--ink);border-radius:13px;padding:11px 13px;font-size:14px;margin-bottom:12px}
 @media (max-width:420px){.dash .dc b{font-size:15px}.dash .dt{font-size:19px}}
-body.staff #profCard,body.staff #repCard,body.staff #trashCard,body.staff #profitCard,body.staff #settingsCard,body.staff #commCard,body.staff #delBtn,body.staff nav button[data-t="cost"]{display:none!important}
+body.role-staff #profCard,body.role-staff #repCard,body.role-staff #trashCard,body.role-staff #profitCard,body.role-staff #settingsCard,body.role-staff #commCard,body.role-staff #delBtn,body.role-staff nav button[data-t="cost"]{display:none!important}
 #pinLock{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 #pinLock[hidden]{display:none}
 #pinLock .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.14)}
@@ -691,8 +691,8 @@ details.card>summary{min-height:56px;border-radius:18px}
 .ditem:active{background:var(--tea2)}
 .ditem .di{width:34px;height:34px;border-radius:10px;background:var(--tea2);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .ditem small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:1px}
-body.staff .staffHide{display:none!important}
-body.host #hostCard{display:none!important}
+body.role-staff .staffHide{display:none!important}
+body.role-host #hostCard{display:none!important}
 .permGrid{display:block;margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .permRow{display:flex;gap:12px;align-items:center;padding:11px 12px;margin:0;cursor:pointer;background:var(--card,#fff)}
 .permRow+.permRow{border-top:1px solid var(--line)}
@@ -769,7 +769,7 @@ small{line-height:1.45}
 :root[data-theme="dark"] .loginLogo{color:#0e1912}
 .loginBrand h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:27px;line-height:1.25;margin:0;color:var(--ink)}
 .loginBrand p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
-.loginBox h2{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:21px;margin:0 0 6px}
+.loginBox h2{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:21px;margin:0 0 6px;color:var(--ink)}
 .loginBox .lead{color:var(--mute);font-size:14.5px;margin:0 0 16px;line-height:1.55}
 .loginBox label{font-size:14px;font-weight:600;color:var(--ink);margin:12px 0 5px}
 #pinLock .loginBox input{font-size:16.5px;letter-spacing:0;text-align:left;margin:0;padding:13px 14px;border-radius:12px;background:var(--card);min-height:52px}
@@ -858,15 +858,15 @@ small{line-height:1.45}
     <div class="loginLinks"><a href="#" id="loginForgot">পাসওয়ার্ড ভুলে গেছেন?</a></div>
     <div class="loginAlt">
       <button class="btn o" id="hostSyncBtn" type="button" hidden>Google Sheet থেকে হালনাগাদ আনুন</button>
-      <button class="btn o" id="loginSyncToggle" type="button">Google Sheet সিঙ্ক বসান</button>
+      <button class="btn o" id="legacyPinToggle" type="button" hidden>PIN দিয়ে ঢুকুন</button>
+      <button class="btn o" id="loginToSetup" type="button" hidden>প্রথম সেটআপ করুন</button>
+      <div class="loginLinks" style="margin-top:10px"><button class="loginLink" id="loginSyncToggle" type="button" style="font-size:13px;color:var(--mute);font-weight:400">সিঙ্ক সেটিং (এডমিনের জন্য)</button></div>
       <div id="loginSyncBox" hidden>
         <p class="note">নতুন ফোনে প্রথমবার সুপার অ্যাডমিন সিঙ্ক বসিয়ে দেবেন। সিঙ্ক হলেই লগইনের তথ্য এই ফোনে আসবে। URL ও গোপন কোড হোস্টকে দেবেন না।</p>
         <label for="loginGsUrl">Web App URL</label><input id="loginGsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
         <label for="loginGsSecret">গোপন কোড</label><input id="loginGsSecret" type="password" autocomplete="off" placeholder="গোপন কোড">
         <button class="btn o" id="loginGsSave" type="button">সিঙ্ক চালু করে তথ্য আনুন</button>
       </div>
-      <button class="btn o" id="legacyPinToggle" type="button" hidden>PIN দিয়ে ঢুকুন</button>
-      <button class="btn o" id="loginToSetup" type="button" hidden>প্রথম সেটআপ করুন</button>
     </div>
   </div>
 
@@ -882,9 +882,9 @@ small{line-height:1.45}
   </div>
 
   <div id="setupMain" hidden>
-    <div class="setupSteps" aria-hidden="true"><span id="setupDot1" class="on"></span><span id="setupDot2"></span><span id="setupDot3"></span></div>
+    <div class="setupSteps" aria-hidden="true"><span id="setupDot1" class="on"></span><span id="setupDot2"></span></div>
     <div id="setupStep1">
-      <div class="setupStepNo">ধাপ ১ / ৩</div><h2>প্রথম সেটআপ</h2>
+      <div class="setupStepNo">ধাপ ১ / ২</div><h2>প্রথম সেটআপ</h2>
       <p class="lead">আপনিই সুপার অ্যাডমিন। আপনার নাম, ইমেইল, পাসওয়ার্ড ও PIN ঠিক করুন — এরপর এই ইমেইল দিয়েই লগইন হবে।</p>
       <label for="suName">সুপার অ্যাডমিনের নাম</label><input id="suName" type="text" autocomplete="name" placeholder="আপনার নাম">
       <label for="suEmail">ইমেইল</label><input id="suEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com">
@@ -896,21 +896,13 @@ small{line-height:1.45}
       <button class="btn" id="setupNext1" type="button">পরের ধাপ</button>
     </div>
     <div id="setupStep2" hidden>
-      <div class="setupStepNo">ধাপ ২ / ৩</div><h2>প্রতিষ্ঠানের তথ্য</h2>
+      <div class="setupStepNo">ধাপ ২ / ২</div><h2>প্রতিষ্ঠানের তথ্য</h2>
       <p class="lead">এই ধাপ ঐচ্ছিক — পরে প্রোফাইল থেকেও বসাতে পারবেন।</p>
       <label for="suBrand">প্রতিষ্ঠান / গ্রুপের নাম</label><input id="suBrand" type="text" placeholder="যেমন: সাদা পাথর ট্যুরস">
       <label for="suMobile">মোবাইল নম্বর</label><input id="suMobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX">
-      <button class="btn" id="setupNext2" type="button">পরের ধাপ</button>
-      <div class="loginLinks"><button class="loginLink" id="setupBack2" type="button">← আগের ধাপ</button></div>
-    </div>
-    <div id="setupStep3" hidden>
-      <div class="setupStepNo">ধাপ ৩ / ৩</div><h2>Google Sheet সিঙ্ক</h2>
-      <p class="lead">সিঙ্ক বসালে সুপার অ্যাডমিনের লগইন ও সব ডেটা Google Sheet-এ যাবে — অন্য ফোনেও একই ইমেইল, পাসওয়ার্ড ও PIN দিয়ে ঢুকতে পারবেন। এখন না বসালে পরে সেটিংস থেকে বসানো যাবে।</p>
-      <label for="suGsUrl">Web App URL (ঐচ্ছিক)</label><input id="suGsUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
-      <label for="suGsSecret">গোপন কোড</label><input id="suGsSecret" type="password" autocomplete="off" placeholder="Apps Script-এর SECRET">
-      <div class="err" id="setupErr3" role="alert"></div>
+      <p class="note">Google Sheet সিঙ্ক পরে অ্যাপের ভেতর থেকে বসানো যাবে — সাইডবার (☰) → Google Sheet সিঙ্ক।</p>
       <button class="btn" id="setupFinish" type="button">সেটআপ শেষ করুন</button>
-      <div class="loginLinks"><button class="loginLink" id="setupBack3" type="button">← আগের ধাপ</button></div>
+      <div class="loginLinks"><button class="loginLink" id="setupBack2" type="button">← আগের ধাপ</button></div>
     </div>
     <div class="loginAlt"><button class="btn o" id="setupToLogin" type="button">আমার অ্যাক্সেস আছে — লগইন করুন</button></div>
   </div>
@@ -1551,7 +1543,7 @@ function fillProf(){
   $("pLogoDel").hidden=!PROF.logo;
   [...PF.map(x=>x[0]),"pLogoBtn","pLogoDel","pTplCR","pTplPR"].forEach(id=>{$(id).disabled=RO||!OWNER||!can("settings")});
   $("profNote").hidden=!(RO||!OWNER);
-  if(!PROF.brand&&OWNER&&!RO&&!fillProf.o&&!(typeof superRecord==="function"&&superRecord())){let saved="";try{saved=(JSON.parse(localStorage.getItem("trip-prof")||"{}")||{}).brand||""}catch(e){}if(!saved){fillProf.o=1;$("profCard").open=true;go("more")}}
+  if(!PROF.brand&&OWNER&&!RO&&!fillProf.o&&!(typeof superRecord==="function"&&(superRecord()||hasAnyLock()||setupNeeded()))){let saved="";try{saved=(JSON.parse(localStorage.getItem("trip-prof")||"{}")||{}).brand||""}catch(e){}if(!saved){fillProf.o=1;$("profCard").open=true;go("more")}}
   setAv();
 }
 function dirtyProf(){if(!can("settings"))return;clearTimeout(pend.prof);pend.prof=setTimeout(()=>{delete pend.prof;if(store&&!RO&&OWNER)store.setProf({...PROF}).catch(werr)},600)}
@@ -3936,7 +3928,7 @@ function showAuthSection(name){
 }
 function showSetupStep(n){
   setupStep=n;
-  [1,2,3].forEach(i=>{$("setupStep"+i).hidden=i!==n;$("setupDot"+i).classList.toggle("on",i<=n)});
+  [1,2].forEach(i=>{$("setupStep"+i).hidden=i!==n;$("setupDot"+i).classList.toggle("on",i<=n)});
 }
 /* ভুল চেষ্টার সীমা: ৫ বার ভুল হলে ১ মিনিট অপেক্ষা */
 function authTryState(kind){try{return JSON.parse(sessionStorage.getItem("nexgo-try-"+kind)||"{}")}catch(e){return{}}}
@@ -3980,11 +3972,22 @@ async function upsertSuperRecord(name,email,password,pin,phone){
   hostTouch(rec);
   return {rec,list:a};
 }
+/* লগইনের পর সবাই সরাসরি মূল পর্দায় (ট্রিপ) পৌঁছাবে — আগের ট্যাব
+   (যেমন সেটিংস/অ্যাডমিন প্যানেল) যেন ফাঁকা পর্দা না দেখায়। render-এ
+   কোথাও ত্রুটি হলেও লগইন পর্দা সরে মূল পর্দা দেখাবে। */
+function landHome(){
+  authOverlay="";pendingSuperId="";
+  try{applyRole()}catch(e){}
+  $("pinLock").hidden=true;
+  try{go("trips")}catch(e){}
+  try{renderAll()}catch(e){}
+  try{renderTemplates()}catch(e){}
+  try{window.scrollTo(0,0)}catch(e){}
+}
 function finishLogin(role,id,msg){
   try{sessionStorage.setItem("nexgo-role",role);if(id&&role==="host")sessionStorage.setItem("nexgo-host-id",id);else sessionStorage.removeItem("nexgo-host-id")}catch(e){}
-  authOverlay="";pendingSuperId="";
   $("hostCode").value="";$("pinIn").value="";$("hostErr").textContent="";$("pinErr").textContent="";
-  applyRole();renderAll();renderTemplates();
+  landHome();
   if(msg)toast(msg);
   const rec=role==="admin"?superRecord():role==="host"?currentHost():null;
   if(rec&&rec.mustChange)setTimeout(()=>openPasswordChange(true),350);
@@ -4086,9 +4089,8 @@ async function saveOwnPassword(){
   if(!cur){err.textContent="লগইনের তথ্য পাওয়া যায়নি।";return}
   const a=hostsRead(),t=a.find(x=>x.id===cur.id);if(!t)return;
   t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,p1);t.mustChange=false;hostTouch(t);
-  authOverlay="";
   hostsWrite(a);
-  applyRole();
+  landHome();
   toast("পাসওয়ার্ড বদলে গেছে — সিঙ্কে Google Sheet-এও যাবে");
 }
 function hostPasswordHelp(){openPasswordChange(false)}
@@ -4165,12 +4167,6 @@ function setupValidate1(){
 }
 async function finishSetup(){
   if(!setupValidate1()){showSetupStep(1);return}
-  const url=($("suGsUrl").value||"").trim(),secret=($("suGsSecret").value||"").trim(),err=$("setupErr3");
-  if(url||secret){
-    if(url.indexOf("script.google.com")<0||url.indexOf("/exec")<0){err.textContent="Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান, অথবা দুটো ঘরই ফাঁকা রাখুন।";return}
-    if(secret.length<6){err.textContent="গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)।";return}
-  }
-  err.textContent="";
   const name=($("suName").value||"").trim(),email=($("suEmail").value||"").trim().toLowerCase();
   const brand=($("suBrand").value||"").trim(),mobile=($("suMobile").value||"").trim();
   const {rec,list}=await upsertSuperRecord(name,email,($("suPass").value||"").trim(),($("suPin").value||"").trim(),mobile);
@@ -4179,12 +4175,8 @@ async function finishSetup(){
   saveProfilePatch({superName:name,superEmail:email,...(brand?{brand}:{}),...(mobile?{contact:mobile}:{})});
   setupForce=false;setupDismissed=false;
   hostsWrite(list);
-  applyRole();renderAll();renderTemplates();
-  toast("সেটআপ শেষ — সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
-  if(url&&secret){
-    try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}));localStorage.removeItem(GS_TS_KEY)}catch(e){}
-    gsKnownTs=0;gsLastSig="";gsInit();
-  }
+  landHome();
+  toast("সেটআপ শেষ — সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন। Google Sheet সিঙ্ক পরে সাইডবার (☰) থেকে বসাতে পারবেন।");
   if(!pinsRead().rec)setTimeout(()=>genRecovery(),600);
 }
 function saveLoginSync(){
@@ -4213,8 +4205,8 @@ function applyRole(){
     else rememberClear();
   }
   const hasLock=hasAnyLock();
-  document.body.classList.toggle("staff",role==="staff");
-  document.body.classList.toggle("host",role==="host");
+  document.body.classList.toggle("role-staff",role==="staff");
+  document.body.classList.toggle("role-host",role==="host");
   $("lockBtn").hidden=!(hasLock&&role);
   const h=currentHost();
   $("role").hidden=!(RO||role);
@@ -4463,10 +4455,26 @@ async function gsPush(force){
     return false;
   }finally{gsBusy=false}
 }
+function mergeHostsStorage(remote){
+  try{
+    const local=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]");
+    const rem=JSON.parse(remote["nexgo-hosts-v1"]||"[]");
+    if(!Array.isArray(local)||!local.length)return remote;
+    const byId={};
+    (Array.isArray(rem)?rem:[]).forEach(h=>{if(h&&h.id)byId[h.id]=h});
+    local.forEach(h=>{
+      if(!h||!h.id)return;
+      const r=byId[h.id];
+      if(!r||(Number(h.updatedAt)||0)>(Number(r.updatedAt)||0))byId[h.id]=h;
+    });
+    remote={...remote,"nexgo-hosts-v1":JSON.stringify(Object.values(byId))};
+  }catch(e){}
+  return remote;
+}
 function gsApplyRemote(data){
   if(!data||!data.storage||!data.ts)return false;
   if(data.ts<=gsLocalTs())return false;
-  const remote=gsStripStorage(data.storage);
+  const remote=mergeHostsStorage(gsStripStorage(data.storage));
   if(gsSig(remote)===gsSig(gsPayload())){gsSetTs(data.ts);gsLastSig=gsSig(remote);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
   const withPhotos=gsRestorePhotos(remote);
@@ -4601,7 +4609,7 @@ function initNew(){
     genRecovery();
   };
   $("recCopy").onclick=async()=>{const t=$("recCode").textContent;try{await navigator.clipboard.writeText(t);toast("রিকভারি কোড কপি হয়েছে")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();toast(ok?"রিকভারি কোড কপি হয়েছে":"কপি হয়নি — কোডটি হাতে লিখে রাখুন")}};
-  $("recOk").onclick=()=>{$("recDlg").hidden=true;$("recCode").textContent="";applyRole()};
+  $("recOk").onclick=()=>{$("recDlg").hidden=true;$("recCode").textContent="";if(roleNow())landHome();else applyRole()};
   /* হোস্ট ও অ্যাক্সেস */
   renderHosts();
   $("hAdd").onclick=addHost;
@@ -4618,11 +4626,9 @@ function initNew(){
   $("setupToLogin").onclick=()=>{setupForce=false;setupDismissed=true;showAuthSection("loginMain");applyRole()};
   $("setupNext1").onclick=()=>{if(setupValidate1())showSetupStep(2)};
   $("setupBack2").onclick=()=>showSetupStep(1);
-  $("setupNext2").onclick=()=>showSetupStep(3);
-  $("setupBack3").onclick=()=>showSetupStep(2);
   $("setupFinish").onclick=finishSetup;
   $("hpSave").onclick=saveOwnPassword;
-  $("hpSkip").onclick=()=>{authOverlay="";applyRole()};
+  $("hpSkip").onclick=()=>{landHome()};
   $("hInviteCopy").onclick=()=>{if(lastInvite)copyText(inviteText(lastInvite.host,lastInvite.code),$("hInviteCopy"),"কপি করুন")};
   $("hInviteWa").onclick=()=>{if(!lastInvite)return;const n=intlPh(lastInvite.host.phone||"");const t=encodeURIComponent(inviteText(lastInvite.host,lastInvite.code));openLink(n?"https://wa.me/"+n+"?text="+t:"https://wa.me/?text="+t)};
   $("hInviteMail").onclick=()=>{if(!lastInvite)return;openLink("mailto:"+lastInvite.host.email+"?subject="+encodeURIComponent("NexGo Tour Manager — হোস্ট অ্যাক্সেস")+"&body="+encodeURIComponent(inviteText(lastInvite.host,lastInvite.code)))};
