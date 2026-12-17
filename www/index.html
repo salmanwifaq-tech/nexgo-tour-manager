@@ -943,6 +943,7 @@ small{line-height:1.45}
 
     <div class="card">
       <h2>২. যাত্রী ও ছাড়</h2>
+      <div id="fareWarn" hidden style="background:#fdf3e3;border:1px solid #e3c98a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14.5px">এই ট্রিপে <b>ইভেন্ট ফি</b> বসানো নেই। ফি ছাড়া যাত্রীর বাকি (due) আর গাড়ি থেকে উত্তোলনের হিসাব ঠিক পাওয়া যাবে না। <button type="button" class="mini" id="fareWarnBtn">ইভেন্ট ফি বসান</button></div>
       <div class="seg"><button type="button" id="mSeat">সিট থেকে অটো (আলাদা ছাড় সহ)</button><button type="button" id="mSimple">হাতে সংখ্যা দিয়ে</button></div>
       <div class="grid" id="simpleBox">
         <div><label for="pax">মোট যাত্রী (জন)</label><div class="stp"><button type="button" data-k="pax" data-d="-1" aria-label="কমান">−</button><input id="pax" type="text" inputmode="numeric"><button type="button" data-k="pax" data-d="1" aria-label="বাড়ান">+</button></div></div>
@@ -966,7 +967,7 @@ small{line-height:1.45}
           <div><label for="ebAmt">আর্লি বার্ড ছাড় (টাকা; % এর বদলে)</label><input id="ebAmt" type="text" inputmode="decimal"></div>
           <div><label for="agentComm">এজেন্ট কমিশন (টাকা/জন, ডিফল্ট)</label><input id="agentComm" type="text" inputmode="decimal"></div>
         </div>
-        <p class="note">আর্লি বার্ড: শেষ তারিখের মধ্যে বুকিং করা যাত্রী ছাড় পাবেন (টাকা দিলে টাকাই প্রযোজ্য, নইলে %)। পুরোনো যাত্রীর ক্ষেত্রে যাত্রীর তথ্যে "আর্লি বার্ড প্রযোজ্য" টিক দিতে হবে।</p>
+        <p class="note">আর্লি বার্ড মানে: নির্দিষ্ট শেষ তারিখের আগে বুকিং করলেই যাত্রী ছাড় পাবেন। ছাড় টাকায় দিলে তত টাকা, নইলে শতকরা (%) হিসেবে কাটবে। যাত্রীর তথ্যে ছাড়ের টাকার পরিমাণ স্পষ্ট দেখাবে। পুরোনো যাত্রীর ক্ষেত্রে যাত্রীর তথ্যে আর্লি বার্ডের টিক দিতে হবে।</p>
         <div style="margin-top:10px"><b>কুপন কোড</b>
           <div class="grid" style="margin-top:6px">
             <div><label for="cpnCode">কোড</label><input id="cpnCode" type="text" placeholder="যেমন: EID500"></div>
@@ -980,7 +981,7 @@ small{line-height:1.45}
     </div>
 
     <details class="card">
-      <summary>বাসের তথ্য ও রুট (সময়, কোচ, কাউন্টার, স্টপেজ)</summary>
+      <summary>বাসের তথ্য ও রুট (ইভেন্ট ফি, সময়, গাড়ির নম্বর, স্টপেজ)</summary>
       <div class="body"><div id="ebForm"></div><div id="ebStops" style="margin-top:10px"></div><div id="ebTimes" style="margin-top:12px"></div></div>
     </details>
 
@@ -1046,7 +1047,8 @@ small{line-height:1.45}
       <div id="dueList"></div>
     </div>
     <div class="card" id="bcCard">
-      <h2>সব যাত্রীকে ঘোষণা</h2>
+      <h2>সব যাত্রীকে বার্তা পাঠান</h2>
+      <p class="note" style="margin-top:0">বার্তা লিখুন, তারপর নিচের তালিকা থেকে এক ট্যাপে প্রতিজনকে WhatsApp-এ পাঠান।</p>
       <div class="btns" style="margin:0 0 8px">
         <button class="btn o" type="button" data-bctpl="delay">গাড়ি দেরি</button>
         <button class="btn o" type="button" data-bctpl="report">রিপোর্টিং সময় বদল</button>
@@ -1278,7 +1280,9 @@ const LAYOUTS={k45:{label:"৪৪ সিট + হোস্ট (A–K)",rows:k45}
 LAYOUTS.k45.short="৪৪ সিট + হোস্ট";LAYOUTS.slp43.short="স্লিপার ৪৩";LAYOUTS.sl36.short="স্লিপার ৩৬";
 let LROWS=k45,ALL=[];
 const seatsOf=rows=>rows.flatMap(r=>Array.isArray(r)?r.filter(x=>x&&x!=="HOST"):[]);
-function setLayout(key){const L=LAYOUTS[key]||LAYOUTS.k45;LROWS=L.rows;ALL=seatsOf(L.rows)}
+function hostSeatOf(o){const hs=o&&o.hostSeat;if(hs==="none")return "";if(hs)return hs;return (o&&o.layout)==="k45"||!(o&&o.layout)?"K-3":""}
+function layoutRows(key,hostSeat){const L=LAYOUTS[key]||LAYOUTS.k45;let hs=hostSeat;if(hs===undefined){try{hs=S?hostSeatOf(S):"K-3"}catch(e){hs="K-3"}};return L.rows.map(r=>Array.isArray(r)?r.map(c=>c==="HOST"?(hs==="K-3"?"HOST":"K-3"):(hs&&c===hs?"HOST":c)):r)}
+function setLayout(key,hostSeat){LROWS=layoutRows(key,hostSeat);ALL=seatsOf(LROWS)}
 setLayout("k45");
 const ROUTES={
   sylhet:{label:"ঢাকা → সিলেট রোড",from:"ঢাকা",to:"সিলেট",
@@ -1289,10 +1293,10 @@ const ROUTES={
     dests:["রাঙামাটি","সীতাকুণ্ড","বান্দরবান","খাগড়াছড়ি","সাজেক ভ্যালি","মারায়ংতং","মেরিঞ্জা ভ্যালি","তমাতঙ্গি","কক্সবাজার","সেন্টমার্টিন","সোনাদিয়া দ্বীপ","দেবতাখুম","আমিয়াখুম","নাফাখুম"]},
   custom:{label:"অন্য রুট",from:"",to:"",stops:[],dests:[]}
 };
-const ROUTE_KEYS=["sylhet","ctg","custom"];const META=["title","date","items","pax","lastN","disc","dec","lastRows","brand","tag","contact","color","mode","serial","time","coach","reg","route","from","to","startC","endC","fare","btype","layout","stops","sold","dest","stimes","childPct","grpPct","log","tourType","ebDate","ebPct","ebAmt","coupons","agentComm","commPaid","mealAdj"];
-const DEFM={title:"",date:"",items:[],pax:44,lastN:4,disc:0,dec:0,lastRows:"K",brand:"",tag:"",contact:"",color:"green",mode:"simple",serial:0,time:"",coach:"",reg:"",route:"",from:"",to:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",stops:[],sold:0,dest:"",stimes:{},childPct:50,grpPct:0,log:[],tourType:"",ebDate:"",ebPct:0,ebAmt:0,coupons:[],agentComm:0,commPaid:{},mealAdj:0};
+const ROUTE_KEYS=["sylhet","ctg","custom"];const META=["title","date","items","pax","lastN","disc","dec","lastRows","brand","tag","contact","color","mode","serial","time","coach","reg","route","from","to","startC","endC","fare","btype","layout","gadi","hostSeat","stops","sold","dest","stimes","childPct","grpPct","log","tourType","ebDate","ebPct","ebAmt","coupons","agentComm","commPaid","mealAdj"];
+const DEFM={title:"",date:"",items:[],pax:44,lastN:4,disc:0,dec:0,lastRows:"K",brand:"",tag:"",contact:"",color:"green",mode:"simple",serial:0,time:"",coach:"",reg:"",route:"",from:"",to:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",stops:[],sold:0,dest:"",stimes:{},childPct:50,grpPct:0,log:[],tourType:"",ebDate:"",ebPct:0,ebAmt:0,coupons:[],agentComm:0,commPaid:{},mealAdj:0};
 const dfl=k=>{const v=DEFM[k];return(v&&typeof v==="object")?JSON.parse(JSON.stringify(v)):v};
-function readMeta(m){const o={};META.forEach(k=>{let v=m?m[k]:undefined;if(v===undefined||v===null)v=dfl(k);if(k==="items")v=Array.isArray(v)?unpackItems(v):[];o[k]=v});return o}
+function readMeta(m){const o={};META.forEach(k=>{let v=m?m[k]:undefined;if(v===undefined||v===null)v=dfl(k);if(k==="items")v=Array.isArray(v)?unpackItems(v):[];o[k]=v});if(!o.gadi)o.gadi=o.reg||o.coach||"";return o}
 function newMeta(o){const m=readMeta({...o});if(!o.items)m.items=DEFITEMS.map(x=>[x[0],0]);if(o.disc===undefined)m.disc=200;return{...m,items:packItems(m.items),ts:Date.now()}}
 const THEMES={green:["#174d33","#e4f0e7"],blue:["#10416e","#e3eefa"],maroon:["#7a1f3d","#f8e6ec"],orange:["#a24a0a","#fcebdc"],slate:["#2a3340","#e9edf1"]};
 const TABS=["trips","cost","seats","people","summary","contacts","more"];
@@ -1596,10 +1600,12 @@ function discGroups(c){
 function compute(){
   const d=Math.min(2,Math.max(0,Math.round(num(S.dec))));
   const total=S.items.reduce((s,i)=>s+num(i[1]),0);
+  const evFee=num(S.fare);
   if(S.mode==="seat"){
     const uniq=bookedSeats(),N=uniq.length;
-    if(N<1)return{err:"আগে সিটে যাত্রী বসান; তারপর হিসাব আসবে।",total,d,mode:"seat"};
     const ds=uniq.map(id=>discOf(id)),K=ds.filter(x=>x>0).length,D=ds.reduce((a,b)=>a+b,0);
+    if(evFee>0)return{err:"",total,d,mode:"seat",pax:N,K,F:N-K,L:K,D,base:evFee,p0:evFee,pf:evFee,pl:Math.max(0,evFee-num(S.disc)),disc:num(S.disc),evFee};
+    if(N<1)return{err:"আগে সিটে যাত্রী বসান; তারপর হিসাব আসবে।",total,d,mode:"seat"};
     if(K===N)return{err:"সব সিটেই ছাড় আছে; ছাড় ভাগ করার মতো সাধারণ সিট নেই।",total,d,mode:"seat"};
     const base=total/N,p0=base+D/(N-K);
     return{err:"",total,d,mode:"seat",pax:N,K,F:N-K,L:K,D,base,p0:rd(p0,d),pf:rd(p0,d),pl:rd(base,d),disc:num(S.disc)};
@@ -1609,7 +1615,7 @@ function compute(){
   if(pax<1)err="মোট যাত্রী ১ বা তার বেশি দিন।";
   else if(L<0||L>pax)err="লাস্ট সিট যাত্রী মোট যাত্রীর চেয়ে বেশি হতে পারে না।";
   if(err)return{err,total,d};
-  const F=pax-L,base=total/pax,last=base-disc,first=F>0?base+(L*disc)/F:0;
+  const F=pax-L,base=evFee>0?evFee:total/pax,last=base-disc,first=evFee>0?evFee:(F>0?base+(L*disc)/F:0);
   const k=Math.pow(10,d),r=x=>Math.round(x*k)/k;
   return{err,total,d,mode:"simple",pax,L,F,disc,base,first,last,pf:r(first),pl:r(last)};
 }
@@ -1624,19 +1630,25 @@ function couponOf(p){
   return (Array.isArray(S.coupons)?S.coupons:[]).find(x=>String(x.code||"").trim().toUpperCase()===code)||null;
 }
 function adjFare(p,fare){
-  let tot=fare;const notes=[];
+  let tot=fare;const notes=[];let ebAmt=0,cpnAmt=0;
   if(p.fareType==="child"){const pct=Math.min(100,Math.max(0,num(S.childPct==null?50:S.childPct)));tot=tot*pct/100;notes.push("শিশু ভাড়া "+bn(pct)+"%")}
   if(p.grp&&num(S.grpPct)>0){tot=tot*(1-Math.min(100,num(S.grpPct))/100);notes.push("গ্রুপ ছাড় "+bn(num(S.grpPct))+"%")}
   if(ebEligible(p)){
-    if(num(S.ebAmt)>0){tot-=num(S.ebAmt);notes.push("আর্লি বার্ড ছাড় ৳"+fp(num(S.ebAmt),0))}
-    else{tot=tot*(1-Math.min(100,num(S.ebPct))/100);notes.push("আর্লি বার্ড ছাড় "+bn(num(S.ebPct))+"%")}
+    const before=tot;
+    if(num(S.ebAmt)>0)tot-=num(S.ebAmt);
+    else tot=tot*(1-Math.min(100,num(S.ebPct))/100);
+    ebAmt=Math.max(0,before-Math.max(0,tot));
+    notes.push("আর্লি বার্ড ছাড়: ৳"+fp(ebAmt,0)+(num(S.ebAmt)>0?"":" ("+bn(num(S.ebPct))+"%)"));
   }
   const cpn=couponOf(p);
   if(cpn){
-    if(num(cpn.amt)>0){tot-=num(cpn.amt);notes.push("কুপন "+String(cpn.code).toUpperCase()+" ছাড় ৳"+fp(num(cpn.amt),0))}
-    else if(num(cpn.pct)>0){tot=tot*(1-Math.min(100,num(cpn.pct))/100);notes.push("কুপন "+String(cpn.code).toUpperCase()+" ছাড় "+bn(num(cpn.pct))+"%")}
+    const before=tot;
+    if(num(cpn.amt)>0)tot-=num(cpn.amt);
+    else if(num(cpn.pct)>0)tot=tot*(1-Math.min(100,num(cpn.pct))/100);
+    cpnAmt=Math.max(0,before-Math.max(0,tot));
+    if(cpnAmt>0)notes.push("কুপন "+String(cpn.code).toUpperCase()+" ছাড়: ৳"+fp(cpnAmt,0)+(num(cpn.amt)>0?"":" ("+bn(num(cpn.pct))+"%)"));
   }
-  return{tot:Math.max(0,tot),notes};
+  return{tot:Math.max(0,tot),notes,ebAmt,cpnAmt};
 }
 function rowOf(p,c){
   if(stOf(p)==="cancel"){const fee=num(p.cancelFee),paid=paidOf(p),kept=Math.max(0,paid-num(p.refund));return{p,items:[],f:0,l:0,cnt:0,tot:fee,bus:num(p.bus),host:fee-num(p.bus),paid,due:Math.max(0,fee-kept),overpaid:Math.max(0,kept-fee),refund:num(p.refund),cancelFee:fee}}
@@ -1644,10 +1656,10 @@ function rowOf(p,c){
   if(c.mode==="seat"){
     const its=p.seats.map(id=>{const d=discOf(id);return{id,d,price:d>0?rd(c.base-d,c.d):c.p0}});
     const fare=its.reduce((a,x)=>a+x.price,0),adj=adjFare(p,fare),tot=(p.eventFee!==undefined&&p.eventFee!==null&&p.eventFee!=="")?Math.max(0,num(p.eventFee)):adj.tot,bus=num(p.bus),dn=its.filter(x=>x.d>0).length,paid=paidOf(p);
-    return{p,items:its,f:its.length-dn,l:dn,cnt:its.length,tot,fare,adjNotes:adj.notes,bus,host:tot-bus,paid,due:Math.max(0,tot-paid),overpaid:Math.max(0,paid-tot)};
+    return{p,items:its,f:its.length-dn,l:dn,cnt:its.length,tot,fare,adjNotes:adj.notes,ebAmt:adj.ebAmt,cpnAmt:adj.cpnAmt,bus,host:tot-bus,paid,due:Math.max(0,tot-paid),overpaid:Math.max(0,paid-tot)};
   }
   const f=p.seats.filter(n=>typeOf(n)==="f").length,l=p.seats.length-f,fare=f*c.pf+l*c.pl,adj=adjFare(p,fare),tot=(p.eventFee!==undefined&&p.eventFee!==null&&p.eventFee!=="")?Math.max(0,num(p.eventFee)):adj.tot,bus=num(p.bus),paid=paidOf(p);
-  return{p,f,l,cnt:f+l,tot,fare,adjNotes:adj.notes,bus,host:tot-bus,paid,due:Math.max(0,tot-paid),overpaid:Math.max(0,paid-tot)};
+  return{p,f,l,cnt:f+l,tot,fare,adjNotes:adj.notes,ebAmt:adj.ebAmt,cpnAmt:adj.cpnAmt,bus,host:tot-bus,paid,due:Math.max(0,tot-paid),overpaid:Math.max(0,paid-tot)};
 }
 const personRows=c=>S.people.map(p=>rowOf(p,c));
 function personText(r,c){
@@ -1678,11 +1690,11 @@ function personText(r,c){
 /* ---------- rendering ---------- */
 const timeBn=t=>{if(!t)return"";const m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return t;let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return bn(h+":"+m[2])+" "+ap};
 const routeLabel=t=>{const r=ROUTES[t.route],cu=!r||t.route==="custom";if(t.dest)return(cu?(t.from||"ঢাকা"):(r.from||"ঢাকা"))+" → "+t.dest;if(!cu)return r.label;return(t.from&&t.to)?t.from+" → "+t.to:""};
-const busLine=()=>S?[S.time?timeBn(S.time):"",S.coach,routeLabel(S),S.reg].filter(Boolean).join(" · "):"";
+const busLine=()=>S?[S.time?timeBn(S.time):"",S.gadi||S.reg||S.coach||"",routeLabel(S)].filter(Boolean).join(" · "):"";
 const TA="font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%";
-const blankBus=()=>({dest:"",route:"",date:"",time:"",serial:0,coach:"",reg:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",from:"",to:"",stops:[],tourType:"day"});
+const blankBus=()=>({dest:"",route:"",date:"",time:"",serial:0,coach:"",reg:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",from:"",to:"",stops:[],tourType:"day"});
 let NB=blankBus();
-const BUSF=[["route","রুট","route"],["dest","গন্তব্য","dest"],["date","তারিখ","date"],["layout","সিট প্ল্যান","layout"],["tourType","ট্যুরের ধরন","tour"],["time","ছাড়ার সময়","time"],["coach","কোচ নম্বর","text"],["btype","বাসের ধরন / ক্লাস","text"],["reg","রেজিস্ট্রেশন নম্বর","text"]];
+const BUSF=[["route","রুট","route"],["dest","গন্তব্য","dest"],["date","তারিখ","date"],["fare","ইভেন্ট ফি (জনপ্রতি টাকা) *","num"],["layout","সিট প্ল্যান","layout"],["tourType","ট্যুরের ধরন","tour"],["time","ছাড়ার সময়","time"],["gadi","গাড়ির নম্বর","text"],["hostSeat","হোস্টের সিট (চাইলে বদলান)","host"]];
 function busForm(host,o,onchg){
   host.innerHTML="";
   const g=document.createElement("div");g.className="grid";
@@ -1700,12 +1712,18 @@ function busForm(host,o,onchg){
     }else if(type==="tour"){
       el=document.createElement("select");el.innerHTML='<option value="day">ডে ট্যুর (রুম সেটাপ ছাড়া)</option><option value="relax">রিল্যাক্স ট্যুর (রুম সেটাপ সহ)</option>';el.value=tourTypeOf(o);
       el.onchange=()=>{o.tourType=el.value;onchg(true)};
+    }else if(type==="host"){
+      el=document.createElement("select");
+      const all=seatsOf(layoutRows(o.layout,"none"));
+      el.innerHTML='<option value="none">হোস্টের নির্দিষ্ট সিট নেই</option>'+all.map(x=>`<option value="${x}">${x}</option>`).join("");
+      el.value=hostSeatOf(o)||"none";
+      el.onchange=()=>{o.hostSeat=el.value;onchg(true)};
     }else if(type==="layout"){
       el=document.createElement("select");el.innerHTML=Object.entries(LAYOUTS).map(([x,v])=>`<option value="${x}">${esc(v.label)}</option>`).join("");el.value=o.layout||"k45";
       el.onchange=()=>{o.layout=el.value;onchg(true)};
     }else{
       el=document.createElement("input");el.type=type==="date"?"date":type==="time"?"time":"text";if(type==="num")el.inputMode="decimal";
-      el.value=(type==="num"&&!o[k])?"":(o[k]||"");
+      el.value=(type==="num"&&!o[k])?"":(o[k]||"");el.dataset.k=k;if(k==="fare")el.placeholder="যেমন: ৩০০০ (অবশ্যই দিতে হবে)";if(k==="gadi")el.placeholder="যেমন: ঢাকা মেট্রো-ব ১১-২২৩৩";
       el.oninput=()=>{o[k]=type==="num"?num(el.value):el.value;onchg(false)};
     }
     if(RO)el.disabled=true;
@@ -1748,7 +1766,7 @@ function tripCard(t){
   const s2=document.createElement("small");s2.textContent=[routeLabel(t)!==(t.title||"")?routeLabel(t):"",tourTypeLbl(t),(LAYOUTS[t.layout]||LAYOUTS.k45).short].filter(Boolean).join(" · ")||"বিস্তারিত নেই";
   l.append(a,s2);
   const r=document.createElement("div");r.className="pr";
-  const total=seatsOf((LAYOUTS[t.layout]||LAYOUTS.k45).rows).length,sold=t.sold||0;
+  const total=seatsOf(layoutRows(t.layout,hostSeatOf(t))).length,sold=t.sold||0;
   const q=document.createElement("b");q.textContent="বিক্রি "+bn(sold)+"/"+bn(total);
   const q2=document.createElement("small");q2.textContent="খালি "+bn(Math.max(0,total-sold));
   r.append(q,q2);b.append(sn,l,r);
@@ -1800,7 +1818,7 @@ function renderBus(){
     b.setAttribute("aria-label","সিট "+id+(typeOf(id)==="l"?" লাস্ট":" ফাস্ট")+(o?" - "+(o.n||"নামহীন"):" - খালি"));
     b.onclick=()=>seatTap(id);return b;
   };
-  setLayout(S.layout);
+  setLayout(S.layout,hostSeatOf(S));
   LROWS.forEach(r=>{
     if(typeof r==="string"){const sp=document.createElement("div");sp.className="sep";sp.textContent=r;box.append(sp);return}
     const row=document.createElement("div");row.className="srow";
@@ -1847,9 +1865,10 @@ function renderAll(){
 }
 function calc(){
   if(!S)return;
-  setLayout(S.layout);
+  setLayout(S.layout,hostSeatOf(S));
   if(cur&&S.loaded&&S.pLoaded&&!RO){const sn=bookedSeats().length;if(S.sold!==sn){S.sold=sn;dirtyMeta()}}
   const c=compute();renderHead();renderBus();renderList(c);fillPk();
+  {const fw=$("fareWarn");if(fw)fw.hidden=!(cur&&!(num(S.fare)>0))}
   $("hTotal").textContent="৳"+fmt(c.total,0);
   $("total").textContent=fmt(c.total,0)+" টাকা";
   $("err").textContent=c.err;
@@ -1873,8 +1892,8 @@ function calc(){
     $("first").textContent=c.F>0?"৳"+fmt(c.p0,c.d):"–";
     const g=discGroups(c);
     $("last").textContent=g.length?(g.length===1?"৳"+fmt(g[0].price,c.d):"৳"+fmt(g[g.length-1].price,c.d)+"–"+fmt(g[0].price,c.d)):"–";
-    $("seatInfo").textContent="মোট যাত্রী = সিটে বসানো "+bn(c.pax)+" জন (আলাদা লিখতে হবে না)। ছাড় সিট ধরে যাত্রীর তথ্যে দিন।";
-    $("note").textContent=g.length&&c.F>0?`ছাড় মোট ${fmt(c.D,0)} টাকা; ছাড় ছাড়া ${bn(c.F)} জনে ভাগ হয়ে জনপ্রতি ${fmt(c.D/c.F,c.d)} টাকা করে বেশি পড়েছে।`:"";
+    $("seatInfo").textContent="মোট যাত্রী = সিটে বসানো "+bn(c.pax)+" জন (আলাদা লিখতে হবে না)।"+(c.evFee?" ইভেন্ট ফি জনপ্রতি ৳"+fmt(c.evFee,0)+".":"")+" ছাড় সিট ধরে যাত্রীর তথ্যে দিন।";
+    $("note").textContent=c.evFee?("ইভেন্ট ফি জনপ্রতি ৳"+fmt(c.evFee,0)+" ধরে হিসাব হচ্ছে; ছাড়ের সিটে সেই অনুযায়ী কমবে।"):(g.length&&c.F>0?`ছাড় মোট ${fmt(c.D,0)} টাকা; ছাড় ছাড়া ${bn(c.F)} জনে ভাগ হয়ে জনপ্রতি ${fmt(c.D/c.F,c.d)} টাকা করে বেশি পড়েছে।`:"");
   }else{
   $("fN").textContent=bn(c.F);$("lN").textContent=bn(c.L);
   $("first").textContent=c.F>0?"৳"+fmt(c.pf,c.d):"–";
@@ -1978,9 +1997,10 @@ function stopChips(lbl,val,stops,set){
   let cur=val||"",custom=!!val&&!stops.includes(val);
   const paint=()=>{[...box.children].forEach(b=>b.classList.toggle("on",b.dataset.v===(custom?"__o":cur)));txt.hidden=!custom};
   const add=(v,t,n)=>{const b=document.createElement("button");b.type="button";b.className="cs";b.dataset.v=v;b.disabled=RO;
-    b.innerHTML='<span class="csn">'+esc(n)+'</span>'+esc(t);
+    b.innerHTML='<span class="csn" aria-hidden="true">'+n+'</span>'+esc(t);
     b.onclick=()=>{if(v==="__o"){custom=true;cur="";txt.value="";set("");paint();txt.focus();return}if(!custom&&cur===v){cur="";set("")}else{custom=false;cur=v;set(v)}paint()};box.append(b)};
-  stops.forEach((x,i)=>add(x,x,bn(i+1)));add("__o","অন্য জায়গা","✎");
+  const pin='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/></svg>';
+  stops.forEach(x=>add(x,x,pin));add("__o","অন্য জায়গা","✎");
   txt.value=custom?val:"";txt.oninput=()=>{cur=txt.value;set(txt.value)};
   paint();w.append(l,box,txt);return w;
 }
@@ -1989,7 +2009,7 @@ function stopPicker(lbl,val,stops,set,nonum){
   const l=document.createElement("label");l.textContent=lbl;
   const sel=document.createElement("select");sel.disabled=RO;
   const txt=document.createElement("input");txt.type="text";txt.placeholder="জায়গার নাম লিখুন";txt.style.marginTop="6px";txt.disabled=RO;
-  [["","— বেছে নিন —"],...stops.map((x,i)=>[x,(nonum?"":bn(i+1)+". ")+x]),["__o","অন্য জায়গা (নিজে লিখুন)"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
+  [["","— বেছে নিন —"],...stops.map(x=>[x,x]),["__o","অন্য জায়গা (নিজে লিখুন)"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
   const known=stops.includes(val);
   sel.value=val?(known?val:"__o"):"";txt.value=(val&&!known)?val:"";txt.hidden=sel.value!=="__o";
   sel.onchange=()=>{if(sel.value==="__o"){txt.hidden=false;txt.focus();set(txt.value)}else{txt.hidden=true;set(sel.value)}};
@@ -2080,13 +2100,14 @@ function buildSheet(p){
   ex.append(agG);
   const cpI=document.createElement("input");cpI.type="text";cpI.value=p.coupon||"";cpI.placeholder="কুপন কোড থাকলে লিখুন";cpI.disabled=RO;
   const cpHint=document.createElement("div");cpHint.className="hint";
-  const cpChk=()=>{const code=String(p.coupon||"").trim();if(!code){cpHint.textContent="";return}const cpn=couponOf(p);cpHint.className="hint "+(cpn?"ok":"bad");cpHint.textContent=cpn?"কুপন প্রযোজ্য ✓":"এই কোডের কুপন নেই (হিসাব → আরও সেটিংয়ে কুপন বানান)"};
+  const cpChk=()=>{const code=String(p.coupon||"").trim();if(!code){cpHint.textContent="";return}const cpn=couponOf(p);cpHint.className="hint "+(cpn?"ok":"bad");if(!cpn){cpHint.textContent="এই কোডের কুপন নেই (হিসাব → আরও সেটিংয়ে কুপন বানান)";return}const rr=rowOf(p,compute());cpHint.textContent="কুপন প্রযোজ্য ✓ — কুপনে ছাড় পাচ্ছেন ৳"+fp(rr.cpnAmt||0,0)};
   cpI.oninput=()=>{p.coupon=cpI.value.trim().toUpperCase();if(couponOf(p))p.eventFee=null;dirtyPerson(p);calc();cpChk()};cpChk();
   const cpW=mkl("কুপন কোড",cpI);cpW.append(cpHint);ex.append(cpW);
   const ebL=document.createElement("label");ebL.className="sw";ebL.style.color="var(--ink)";
   const ebC=document.createElement("input");ebC.type="checkbox";ebC.checked=!!p.ebMark;ebC.disabled=RO;
   ebC.onchange=()=>{p.ebMark=ebC.checked;if(ebC.checked)p.eventFee=null;dirtyPerson(p);calc()};
-  ebL.append(ebC,document.createTextNode("আর্লি বার্ড প্রযোজ্য (এডমিন চিহ্নিত)"+(ebEligible(p)&&!p.ebMark?" — তারিখ অনুযায়ী এমনিতেই প্রযোজ্য ✓":"")));ex.append(ebL);
+  const ebTxt=document.createElement("span");ebL.append(ebC,ebTxt);ex.append(ebL);
+  const ebPaint=()=>{const rr=rowOf(p,compute());const amt=rr.ebAmt||0;ebTxt.textContent="আর্লি বার্ড ছাড়"+(amt>0?": ৳"+fp(amt,0)+" ছাড় পাচ্ছেন ✓":(ebEligible(p)?" প্রযোজ্য ✓":" (এডমিন টিক দিলে প্রযোজ্য)"))};ebPaint();p._ebPaint=ebPaint;
   const fdG=document.createElement("div");fdG.className="grid";
   const mkSw=(lbl,key)=>{const l=document.createElement("label");l.className="sw";l.style.color="var(--ink)";const c=document.createElement("input");c.type="checkbox";c.checked=!!p[key];c.disabled=RO;c.onchange=()=>{p[key]=c.checked;dirtyPerson(p);calc()};l.append(c,document.createTextNode(lbl));return l};
   const tsI=document.createElement("input");tsI.type="text";tsI.value=p.tsize||"";tsI.placeholder="M / L / XL";tsI.disabled=RO;
@@ -2128,7 +2149,13 @@ function buildSheet(p){
   const dbs=document.createElement("summary");dbs.textContent="হিসাবের লেখা দেখুন ও কপি করুন";db.append(dbs);
   const pre=document.createElement("pre");db.append(pre);
   const cp=document.createElement("button");cp.type="button";cp.className="btn o";cp.textContent="এই হিসাব কপি করুন";
-  cp.onclick=()=>copyText(pre.textContent,cp,"এই হিসাব কপি করুন");db.append(cp);pn.append(db);
+  cp.onclick=()=>copyText(pre.textContent,cp,"এই হিসাব কপি করুন");db.append(cp);
+  const snd=document.createElement("div");snd.className="btns";snd.style.marginTop="8px";
+  const waB=document.createElement("button");waB.type="button";waB.className="btn";waB.textContent="WhatsApp-এ পাঠান";
+  waB.onclick=()=>{const n=intlPh(p.ph||"");if(!n){toast("আগে যাত্রীর ফোন নম্বর দিন");return}openLink("https://wa.me/"+n+"?text="+encodeURIComponent(pre.textContent))};
+  const smsB=document.createElement("button");smsB.type="button";smsB.className="btn o";smsB.textContent="SMS-এ পাঠান";
+  smsB.onclick=()=>{const n=normPh(p.ph||"");if(!n){toast("আগে যাত্রীর ফোন নম্বর দিন");return}openLink("sms:"+n+(/iPhone|iPad/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(pre.textContent))};
+  snd.append(waB,smsB);db.append(snd);pn.append(db);
   const tr2=document.createElement("div");tr2.className="btns";tr2.style.marginTop="14px";
   const tkb=document.createElement("button");tkb.type="button";tkb.className="btn o";tkb.textContent="টিকিট কার্ড (ছবি)";tkb.onclick=()=>openTicket(p);
   const msb=document.createElement("button");msb.type="button";msb.className="btn o";msb.style.gridColumn="1/-1";msb.textContent="গেস্টকে মেসেজ পাঠান (কনফার্ম)";msb.onclick=()=>{if(!p.ph){toast("আগে ফোন নম্বর দিন");return}openMsg(p,"confirm")};
@@ -2193,6 +2220,7 @@ function updSheet(){
       });
     }
   }
+  if(p._ebPaint)p._ebPaint();
   sh.pre.textContent=c.err?c.err:personText(rowOf(p,c),c);
   if(c.err){sh.due1.textContent="";sh.due2.textContent="";sh.due3.textContent=""}else{const r=rowOf(p,c);sh.due1.textContent="ইভেন্ট ফি: ৳"+fp(r.tot,c.d);sh.due2.textContent="জমা / বুকিং: ৳"+fp(r.paid,c.d)+(r.overpaid>0?" (অতিরিক্ত ৳"+fp(r.overpaid,c.d)+")":"");sh.due3.textContent="ডিউ: ৳"+fp(r.due,c.d)}
 }
@@ -2312,7 +2340,7 @@ function pdfHtml(c){
   if(dr.length)h+=`<h4>যাত্রী তালিকা (সিট অনুযায়ী)</h4><table><tr><th>সিট</th><th>নাম</th><th>ফোন</th><th>কোথা থেকে উঠবে</th><th>বিশেষ সুবিধা</th><th>অবস্থা</th></tr>`+dr.map(r=>`<tr><td>${r.id}</td><td>${esc(r.n)}</td><td>${esc(r.ph)}</td><td>${esc(r.pk)}</td><td>${esc(r.note)}</td><td>${esc(r.st)}</td></tr>`).join("")+`</table>`;
   const cell=id=>{const o=seatOwner(id);return `<td class="${o?(stOf(o)==="booked"?(seatInfo(id).g==="f"?"sf":"sb"):stOf(o)==="hold"?"sh":"sc"):""}">${id}<br>${o?esc(o.n||"নামহীন"):"খালি"}${o&&discOf(id)>0?"<br>−"+fp(discOf(id),0):""}</td>`};
   h+=`<h4>বাসের সিট ম্যাপ (সবুজ বুকিং, হলুদ ক্যান্সেল, লাল হোল্ড, গোলাপি মহিলা)</h4><table class="m">`;
-  setLayout(S.layout);
+  setLayout(S.layout,hostSeatOf(S));
   LROWS.forEach(r=>{if(typeof r==="string"){h+=`<tr><td colspan="9" style="border:0;text-align:center;color:#666;font-size:12px">${esc(r)}</td></tr>`;return}h+="<tr>"+r.map(x=>x===null?'<td class="g"></td>':x==="HOST"?'<td style="background:#fde2e2">হোস্ট</td>':cell(x)).join("")+"</tr>"});
   h+=`</table>`;
   h+=`<p style="margin-top:18px;font-size:14px;line-height:1.7">${[B("addr")?"📍 "+esc(B("addr")).replace(/\n/g,"<br>"):"",B("contact")?"📞 "+esc(B("contact")):"",B("hotline")?"☎️ হটলাইন: "+esc(B("hotline")):"",B("email")?"✉️ "+esc(B("email")):"",B("web")?"🌐 "+esc(B("web")):"",B("lic")?"ট্রেড লাইসেন্স: "+esc(B("lic")):""].filter(Boolean).join("<br>")}</p>`;
@@ -2383,7 +2411,7 @@ function dueText(){
 /* ---- ticket card (image) ---- */
 /* ---- passenger ticket (Bengal Paribahan style) ---- */
 let tkPerson=null;
-const TK_SHOW_ITEMS=[["map","সিটের নমুনা (সিট ম্যাপ)"],["mobile","যাত্রীর মোবাইল নম্বর"],["address","যাত্রীর ঠিকানা"],["gender","লিঙ্গ (Gender)"],["age","বয়স (Age)"],["photo","যাত্রীর ছবি"],["note","বিশেষ নোট"],["boarding","উঠার জায়গা (Boarding Point)"],["route","রুট (From / To)"],["reporting","রিপোর্টিং টাইম"],["departure","ছাড়ার সময় (Departure)"],["coach","কোচ নম্বর"],["fare","ভাড়ার হিসাব (Seat/Total Fare)"],["discount","ডিসকাউন্ট"],["paidDue","জমা/বাকি (Paid/Due)"],["status","বুকিং অবস্থা (Status)"],["issue","ইস্যুর তারিখ (Issue Dt)"],["web","ওয়েবসাইট/ট্যাগলাইন"],["issuedBy","Issued by লাইন"],["footer","প্রতিষ্ঠানের যোগাযোগ/ফুটার"]];
+const TK_SHOW_ITEMS=[["map","সিটের নমুনা (সিট ম্যাপ)"],["mobile","যাত্রীর মোবাইল নম্বর"],["address","যাত্রীর ঠিকানা"],["gender","লিঙ্গ (Gender)"],["age","বয়স (Age)"],["photo","যাত্রীর ছবি"],["note","বিশেষ নোট"],["boarding","উঠার জায়গা (Boarding Point)"],["route","রুট (From / To)"],["reporting","রিপোর্টিং টাইম"],["departure","ছাড়ার সময় (Departure)"],["coach","গাড়ির নম্বর"],["fare","ভাড়ার হিসাব (Seat/Total Fare)"],["discount","ডিসকাউন্ট"],["paidDue","জমা/বাকি (Paid/Due)"],["status","বুকিং অবস্থা (Status)"],["issue","ইস্যুর তারিখ (Issue Dt)"],["web","ওয়েবসাইট/ট্যাগলাইন"],["issuedBy","Issued by লাইন"],["footer","প্রতিষ্ঠানের যোগাযোগ/ফুটার"]];
 let tkShow={};TK_SHOW_ITEMS.forEach(([k])=>tkShow[k]=true);
 try{const saved=JSON.parse(localStorage.getItem("nexgo-ticket-show-v1")||"null");if(saved&&typeof saved==="object")TK_SHOW_ITEMS.forEach(([k])=>{if(k in saved)tkShow[k]=!!saved[k]});else if(localStorage.getItem("nexgo-ticket-seatmap")==="0")tkShow.map=false}catch(e){}
 function tkShowSave(){try{localStorage.setItem("nexgo-ticket-show-v1",JSON.stringify(tkShow))}catch(e){}}
@@ -2402,7 +2430,7 @@ const enDate=d=>{if(!d)return"";const x=new Date(d+"T00:00:00");if(isNaN(x))retu
 const enTime=t=>{if(!t)return"";const m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return t;let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m[2]+ap};
 const minus15=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");if(!m)return"";let mins=(+m[1])*60+(+m[2])-15;if(mins<0)mins+=1440;return enTime(String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"))};
 function ticketSeatMap(p){
-  setLayout(S.layout);
+  setLayout(S.layout,hostSeatOf(S));
   const mine=new Set(p.seats||[]);
   const cell=id=>{
     if(id===null)return `<div style="width:62px;flex:none"></div>`;
@@ -2429,7 +2457,7 @@ function ticketHtml(p,c,show){
   const regFare=st==="booked"&&r.cnt>0?(c.mode==="seat"?r.cnt*c.p0:r.cnt*c.pf):0;
   const discAmt=Math.max(0,regFare-r.tot);
   const seatFare=r.cnt>0?r.tot/r.cnt:r.tot;
-  const coach=[S.coach||S.reg||"",S.btype?"("+String(S.btype).toUpperCase()+")":""].filter(Boolean).join(" ");
+  const coach=S.gadi||S.reg||S.coach||"";
   const now=new Date(),p2=v=>String(v).padStart(2,"0");
   const issueDt=p2(now.getDate())+"/"+p2(now.getMonth()+1)+"/"+String(now.getFullYear()).slice(-2);
   const issueTm=enTime(p2(now.getHours())+":"+p2(now.getMinutes()));
@@ -2466,7 +2494,7 @@ function ticketHtml(p,c,show){
        on("paidDue")?F("Paid(Tk)",enMoney(r.paid)):"",
        on("paidDue")?F("Due(Tk)",enMoney(Math.max(0,r.due))):"",
        F("Seat No",esc(seats)),
-       on("coach")?F("Coach No",esc(coach)):"",
+       on("coach")&&coach?F("গাড়ির নম্বর",esc(coach)):"",
        on("note")&&p.note?`<div style="grid-column:1/-1">${F("Note",esc(p.note))}</div>`:""
      ].filter(Boolean).join("")}
    </div>
@@ -2624,7 +2652,7 @@ async function openReceipt(p){
 }
 /* ---- report / backup / copy ---- */
 async function loadAllTrips(){const out=[];for(const t of TRIPS){const ps=await store.loadPeople(t.id);out.push({id:t.id,...readMeta(t),people:ps,loaded:true})}return out}
-function withTrip(T,fn){const keep=S;S=T;setLayout(S.layout);try{return fn()}finally{S=keep;setLayout(S?S.layout:"k45")}}
+function withTrip(T,fn){const keep=S;S=T;setLayout(S.layout,hostSeatOf(S));try{return fn()}finally{S=keep;setLayout(S?S.layout:"k45",S?hostSeatOf(S):undefined)}}
 function tripStats(T){
   return withTrip(T,()=>{
     const c=compute(),host=T.items.filter(i=>/হোস্টিং/.test(i[0])).reduce((a,i)=>a+num(i[1]),0),sold=bookedSeats().length;
@@ -2648,7 +2676,7 @@ function repText(){
   const h=[];if(B("brand"))h.push("🌿 "+B("brand"));
   h.push("📊 সাপ্তাহিক রিপোর্ট"+(REP.from||REP.to?" ("+fullDate(REP.from)+" – "+fullDate(REP.to)+")":""),"");
   const t={sold:0,seats:0,income:0,paid:0,due:0,cost:0,host:0};
-  REP.st.forEach(s=>{const d=s.c?s.c.d:0,seats=seatsOf((LAYOUTS[s.T.layout]||LAYOUTS.k45).rows).length;
+  REP.st.forEach(s=>{const d=s.c?s.c.d:0,seats=seatsOf(layoutRows(s.T.layout,hostSeatOf(s.T))).length;
     t.sold+=s.sold;t.seats+=seats;t.income+=s.income;t.paid+=s.paid;t.due+=s.due;t.cost+=s.cost;t.host+=s.host;
     h.push(`• ${s.T.date?fullDate(s.T.date)+" · ":""}${s.T.title||"বাস"}: বিক্রি ${bn(s.sold)}/${bn(seats)}, আদায়যোগ্য ৳${fp(s.income,d)}, জমা ৳${fp(s.paid,d)}, বাকি ৳${fp(s.due,d)}`)});
   h.push("",`মোট বিক্রি: ${bn(t.sold)}/${bn(t.seats)} সিট`,`মোট আদায়যোগ্য: ৳${fp(t.income,0)}`,`মোট জমা: ৳${fp(t.paid,0)}`,`মোট বাকি: ৳${fp(t.due,0)}`,`মোট খরচ (তালিকা): ৳${fp(t.cost,0)}`);
@@ -2660,7 +2688,7 @@ function renderRep(){
   if(!REP||!REP.st.length){const e=document.createElement("div");e.className="empty";e.textContent="এই সময়ে কোনো বাস নেই";box.append(e);return}
   const t={sold:0,seats:0,income:0,paid:0,due:0,cost:0,host:0};
   REP.st.forEach(s=>{
-    const d=s.c?s.c.d:0,seats=seatsOf((LAYOUTS[s.T.layout]||LAYOUTS.k45).rows).length;
+    const d=s.c?s.c.d:0,seats=seatsOf(layoutRows(s.T.layout,hostSeatOf(s.T))).length;
     t.sold+=s.sold;t.seats+=seats;t.income+=s.income;t.paid+=s.paid;t.due+=s.due;t.cost+=s.cost;t.host+=s.host;
     const el=document.createElement("div");el.className="rc";
     const a=document.createElement("b");a.textContent=(s.T.date?fullDate(s.T.date)+" · ":"")+(s.T.title||"বাস");
@@ -2683,7 +2711,7 @@ async function backupAll(btn){
     const t3=[["তারিখ","ট্রিপ","যাত্রী","জমার তারিখ","মাধ্যম","টাকা","রেফারেন্স"]];
     const sl={booked:"বুকিং",hold:"হোল্ড",cancel:"ক্যান্সেল"};
     all.forEach(T=>{
-      const s=tripStats(T),seats=seatsOf((LAYOUTS[T.layout]||LAYOUTS.k45).rows).length;
+      const s=tripStats(T),seats=seatsOf(layoutRows(T.layout,hostSeatOf(T))).length;
       t1.push([T.date||"",T.title,routeLabel(T),s.sold,seats,s.cost,s.income,s.paid,s.due]);
       withTrip(T,()=>{
         const c=compute();
@@ -2822,6 +2850,7 @@ $("tkShare").onclick=async()=>{if(!tkBlob)return;const name=tkName||"card.png",t
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:title});
   else toast("শেয়ার চালু নেই; সেভ করে পাঠান");
 }catch(e){if(!e||e.name!=="AbortError")toast("শেয়ার হয়নি; সেভ করে পাঠান")}};
+$("fareWarnBtn").onclick=()=>{const d=$("ebForm").closest("details");if(d)d.open=true;const fi=document.querySelector('#ebForm [data-k="fare"]');if(fi){fi.focus();fi.scrollIntoView({behavior:"smooth",block:"center"})}};
 $("repBtn").onclick=runReport;
 $("repCopy").onclick=()=>copyText(repText(),$("repCopy"),"কপি করুন");
 $("bkBtn").onclick=()=>backupAll($("bkBtn"));
@@ -2855,14 +2884,15 @@ $("pd").onclick=()=>doSave("pdf",$("pd"));
 $("nbCopy").onclick=()=>{
   const t=[...TRIPS].sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(!t){toast("আগে কোনো বাস নেই");return}
-  NB={...blankBus(),stimes:{...(t.stimes||{})},route:t.route||"",startC:t.startC||"",endC:t.endC||"",fare:t.fare||0,btype:t.btype||"",layout:t.layout||"k45",tourType:t.tourType||"day",from:t.from||"",to:t.to||"",stops:[...(t.stops||[])],date:t.date||""};
+  NB={...blankBus(),stimes:{...(t.stimes||{})},route:t.route||"",startC:t.startC||"",endC:t.endC||"",fare:t.fare||0,layout:t.layout||"k45",gadi:t.gadi||t.reg||t.coach||"",hostSeat:t.hostSeat||"",tourType:t.tourType||"day",from:t.from||"",to:t.to||"",stops:[...(t.stops||[])],date:t.date||""};
   renderNB();toast("আগের বাসের তথ্য বসানো হয়েছে");
 };
 $("nbAdd").onclick=async()=>{
   if(!store||RO)return;
+  if(!(num(NB.fare)>0)){toast("ইভেন্ট ফি (জনপ্রতি টাকা) না দিলে ট্রিপ তৈরি হবে না — ফি ছাড়া বাকি (due) আর উত্তোলনের হিসাব পাওয়া যাবে না।");const fi=document.querySelector('#nbForm [data-k="fare"]');if(fi){fi.focus();fi.scrollIntoView({behavior:"smooth",block:"center"})}return}
   const o={...NB};o.mode="seat";o.title=$("nbTitle").value.trim()||routeLabel(o)||"নতুন বাস";
   if(!o.serial){o.serial=TRIPS.filter(t=>(t.date||"")===(o.date||"")).reduce((m,t)=>Math.max(m,t.serial||0),0)+1}
-  try{const id=await store.newTrip(newMeta(o));$("nbTitle").value="";NB={...blankBus(),route:o.route,startC:o.startC,endC:o.endC,fare:o.fare,btype:o.btype,layout:o.layout,tourType:o.tourType||"day",from:o.from,to:o.to,stops:[...(o.stops||[])],date:o.date};renderNB();openTrip(id);go("seats");toast("বাস যোগ হয়েছে")}catch(e){werr(e)}
+  try{const id=await store.newTrip(newMeta(o));$("nbTitle").value="";NB={...blankBus(),route:o.route,startC:o.startC,endC:o.endC,fare:o.fare,layout:o.layout,gadi:o.gadi||"",hostSeat:o.hostSeat||"",tourType:o.tourType||"day",from:o.from,to:o.to,stops:[...(o.stops||[])],date:o.date};renderNB();openTrip(id);go("seats");toast("ট্রিপ তৈরি হয়েছে")}catch(e){werr(e)}
 };
 $("delBtn").onclick=async()=>{
   if(isStaff()){toast("স্টাফ মোডে ট্রিপ মোছা যাবে না");return}
@@ -2988,7 +3018,7 @@ function renderDash(){
   }else t.textContent=TRIPS.length?"আসন্ন ট্রিপ নেই — নতুন বাস যোগ করুন":"স্বাগতম! প্রথম বাস যোগ করে শুরু করুন";
   box.append(l,t);
   if(nx){
-    const total=seatsOf((LAYOUTS[nx.layout]||LAYOUTS.k45).rows).length,sold=nx.sold||0;
+    const total=seatsOf(layoutRows(nx.layout,hostSeatOf(nx))).length,sold=nx.sold||0;
     const bar=document.createElement("div");bar.className="pbar";
     const fill=document.createElement("i");fill.style.width=Math.min(100,total?sold/total*100:0)+"%";bar.append(fill);
     const bl=document.createElement("div");bl.className="pbarlbl";
