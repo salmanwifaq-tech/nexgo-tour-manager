@@ -120,6 +120,9 @@ details.card .body{padding:0 16px 16px}
 .seat.s-hold{background:#ffd0cc;border-color:#d93a2b;color:#14281c}
 .seat.s-cancel{background:#fff1a8;border-color:#c9a400;color:#14281c}
 .seat.dis::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.seat.pay-full::before{content:"✓";position:absolute;top:1px;left:4px;font-size:11px;font-weight:800;color:#0d7a3e}
+.seat.pay-part::before{content:"◐";position:absolute;top:1px;left:4px;font-size:11px;font-weight:800;color:#b26a00}
+.paySum{background:#eef7f0;border:1px solid #b9d8c2;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14.5px}
 .seat.mine{box-shadow:0 0 0 3px var(--tea)}
 .host{width:54px;height:52px;border-radius:10px;background:#d93a2b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .addBar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--tea2);color:var(--ink);border:1px solid var(--tea);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
@@ -2108,11 +2111,12 @@ function renderItems(){
 }
 function renderBus(){
   const box=$("bus");box.innerHTML="";if(!S)return;
+  const cB=compute();const payCls=o=>{if(!o||stOf(o)!=="booked"||cB.err)return"";const r=rowOf(o,cB);return r.paid>0?(r.due>0?" pay-part":" pay-full"):""};
   const mk=id=>{
     const o=seatOwner(id),b=document.createElement("button");b.type="button";
-    b.className="seat "+typeOf(id)+(o?" s-"+stOf(o)+(stOf(o)==="booked"&&seatInfo(id).g==="f"?" fem":""):"")+((o&&o.id===addTo)||(moveFrom&&moveFrom.id===id)?" mine":"")+(o&&stOf(o)==="booked"&&discOf(id)>0?" dis":"");
+    b.className="seat "+typeOf(id)+(o?" s-"+stOf(o)+(stOf(o)==="booked"&&seatInfo(id).g==="f"?" fem":""):"")+((o&&o.id===addTo)||(moveFrom&&moveFrom.id===id)?" mine":"")+(o&&stOf(o)==="booked"&&discOf(id)>0?" dis":"")+payCls(o);
     b.innerHTML="<b>"+id+"</b><span>"+(o?(qd!==null&&stOf(o)==="booked"?(discOf(id)>0?"−"+fp(discOf(id),0):""):esc(short(seatInfo(id).n))):"")+"</span>";
-    b.setAttribute("aria-label","সিট "+id+(typeOf(id)==="l"?" লাস্ট":" ফাস্ট")+(o?" - "+(o.n||"নামহীন"):" - খালি"));
+    b.setAttribute("aria-label","সিট "+id+(typeOf(id)==="l"?" লাস্ট":" ফাস্ট")+(o?" - "+(o.n||"নামহীন")+(paidOf(o)>0?", জমা ৳"+fp(paidOf(o),0):", জমা নেই"):" - খালি"));
     b.onclick=()=>seatTap(id);return b;
   };
   setLayout(S.layout,hostSeatOf(S));
@@ -2144,7 +2148,7 @@ function renderList(c){
     else if(stOf(p)==="wait"){a.textContent="অপেক্ষমাণ";h.textContent=paidOf(p)>0?"জমা ৳"+fp(paidOf(p),c.d):""}
     else if(stOf(p)==="cancel"){const o=rowOf(p,c);a.textContent="ক্যান্সেল";h.textContent="চার্জ ৳"+fp(o.cancelFee,c.d)+" · ফেরত ৳"+fp(o.refund,c.d)}
     else if(stOf(p)!=="booked"){a.textContent="—";h.textContent=""}
-    else{const o=rowOf(p,c);a.textContent="৳ "+fp(o.tot,c.d);h.textContent=o.due>0?"বাকি ৳"+fp(o.due,c.d):(o.due<0?"ফেরত ৳"+fp(-o.due,c.d):"পরিশোধিত ✓")}
+    else{const o=rowOf(p,c);a.textContent="৳ "+fp(o.tot,c.d);h.textContent=(o.paid>0?"জমা ৳"+fp(o.paid,c.d):"জমা নেই")+" • "+(o.due>0?"বাকি ৳"+fp(o.due,c.d):(o.overpaid>0?"অতিরিক্ত ৳"+fp(o.overpaid,c.d):"পরিশোধিত ✓"))}
     const pv=document.createElement("div");pv.className="pav";if(p.photo){const im=document.createElement("img");im.src=p.photo;im.alt="";pv.append(im)}else pv.textContent=initial(p.n);
     r.append(a,h);b.append(pv,l,r);b.onclick=()=>openSheet(p.id);box.append(b);
   });
@@ -2173,7 +2177,7 @@ function calc(){
   $("addBar").hidden=!addTo;$("moveBar").hidden=!moveFrom;if(moveFrom)$("moveTxt").textContent=moveFrom.id+" সিট সরানো হচ্ছে — নতুন সিটে ট্যাপ করুন";
   if(addTo){const t=S.people.find(p=>p.id===addTo);$("addTxt").textContent=(t&&t.n?t.n:"নতুন যাত্রী")+"-এর সিট বাছাই চলছে"}
   {let nb=0,nh=0,nc=0,nf=0;ALL.forEach(id=>{const o=seatOwner(id);if(!o)return;const t=stOf(o);if(t==="booked"){nb++;if(seatInfo(id).g==="f")nf++}else if(t==="hold")nh++;else if(t==="cancel")nc++});
-  $("seatCnt").textContent=`বুকিং ${bn(nb)} (মহিলা ${bn(nf)}) · হোল্ড ${bn(nh)} · ক্যান্সেল ${bn(nc)} · খালি ${bn(ALL.length-nb-nh-nc)}`}
+  $("seatCnt").textContent=`বুকিং ${bn(nb)} (মহিলা ${bn(nf)}) · হোল্ড ${bn(nh)} · ক্যান্সেল ${bn(nc)} · খালি ${bn(ALL.length-nb-nh-nc)} · ✓ পুরো পরিশোধ · ◐ আংশিক জমা`}
   const seen={},dups=[];S.people.filter(p=>stOf(p)!=="cancel"&&stOf(p)!=="wait").forEach(p=>p.seats.forEach(s=>{if(seen[s]&&!dups.includes(s))dups.push(s);seen[s]=1}));
   const phSeen={},phDups=[];S.people.filter(p=>stOf(p)!=="cancel").forEach(p=>{const v=normPh(p.ph||"");if(v.length>=11){if(phSeen[v]&&!phDups.includes(p.ph))phDups.push(p.ph);phSeen[v]=1}});
   $("dup").textContent=[dups.length?"⚠️ একাধিক জনের নামে একই সিট: "+dups.join(", "):"",phDups.length?"⚠️ একই ফোন নম্বরে একাধিক বুকিং: "+phDups.join(", "):""].filter(Boolean).join("  ");
@@ -2328,15 +2332,19 @@ function buildPays(box,p){
   const ad=document.createElement("button");ad.type="button";ad.className="mini";ad.textContent="+ জমা যোগ";ad.disabled=RO||!can("pay");ad.dataset.allow="pay";
   ad.onclick=()=>{if(!permGuard("pay","পেমেন্ট নেওয়ার"))return;p.pays=p.pays||[];p.pays.push({a:0,d:isoDate(new Date()),m:"ক্যাশ",r:""});dirtyPerson(p);logAct("জমা যোগ: "+(p.n||"নামহীন"));buildPays(box,p);calc();const ins=box.querySelectorAll(".pa");if(ins.length)ins[ins.length-1].focus()};
   hd.append(ad);box.append(hd);
+  const sum=document.createElement("div");sum.className="paySum";box.append(sum);
+  const paintSum=()=>{const list=(p.pays||[]).filter(x=>num(x.a)>0);const tot=paidOf(p);
+    sum.innerHTML="<b>মোট জমা: ৳"+fp(tot,0)+"</b>"+(list.length?"<br>"+list.map(x=>esc(x.d?fullDate(x.d):"তারিখ নেই")+" · "+esc(x.m||"ক্যাশ")+" · ৳"+fp(num(x.a),0)).join("<br>"):"<br>এখনও বুকিং মানি জমা হয়নি")};
+  box._paintSum=paintSum;paintSum();
   (p.pays||[]).forEach((x,i)=>{
     const row=document.createElement("div");row.style.cssText="border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px";
     const r1=document.createElement("div");r1.className="row";r1.style.marginBottom="6px";
-    const a=document.createElement("input");a.type="text";a.inputMode="decimal";a.className="pa";a.placeholder="টাকা";a.value=x.a||"";a.disabled=RO||!can("pay");a.dataset.allow="pay";a.oninput=()=>{x.a=num(a.value);dirtyPerson(p);calc()};a.onchange=()=>{if(num(a.value)>0&&PROF.autoMsg!=="off"&&p.ph)openMsg(p,"pay",i)};
-    const m=document.createElement("select");m.disabled=RO||!can("pay");m.dataset.allow="pay";["ক্যাশ","বিকাশ","নগদ","রকেট","ব্যাংক","অন্যান্য"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;m.append(o)});m.value=x.m||"ক্যাশ";m.onchange=()=>{x.m=m.value;dirtyPerson(p)};
+    const a=document.createElement("input");a.type="text";a.inputMode="decimal";a.className="pa";a.placeholder="টাকা";a.value=x.a||"";a.disabled=RO||!can("pay");a.dataset.allow="pay";a.oninput=()=>{x.a=num(a.value);dirtyPerson(p);calc();if(box._paintSum)box._paintSum()};a.onchange=()=>{if(num(a.value)>0&&PROF.autoMsg!=="off"&&p.ph&&!(draftP&&p.id===draftP.id))openMsg(p,"pay",i)};
+    const m=document.createElement("select");m.disabled=RO||!can("pay");m.dataset.allow="pay";["ক্যাশ","বিকাশ","নগদ","রকেট","ব্যাংক","অন্যান্য"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;m.append(o)});m.value=x.m||"ক্যাশ";m.onchange=()=>{x.m=m.value;dirtyPerson(p);if(box._paintSum)box._paintSum()};
     const rm=document.createElement("button");rm.type="button";rm.className="x";rm.textContent="×";rm.disabled=RO||!can("pay");rm.dataset.allow="pay";rm.setAttribute("aria-label","জমা মুছুন");rm.onclick=()=>{p.pays.splice(i,1);dirtyPerson(p);buildPays(box,p);calc()};
     r1.append(a,m,rm);
     const r2=document.createElement("div");r2.className="row";r2.style.marginBottom="0";
-    const d=document.createElement("input");d.type="date";d.value=x.d||"";d.disabled=RO||!can("pay");d.dataset.allow="pay";d.oninput=()=>{x.d=d.value;dirtyPerson(p)};
+    const d=document.createElement("input");d.type="date";d.value=x.d||"";d.disabled=RO||!can("pay");d.dataset.allow="pay";d.oninput=()=>{x.d=d.value;dirtyPerson(p);if(box._paintSum)box._paintSum()};
     const rf=document.createElement("input");rf.type="text";rf.placeholder="ট্রানজেকশন আইডি / নোট";rf.value=x.r||"";rf.disabled=RO||!can("pay");rf.dataset.allow="pay";rf.oninput=()=>{x.r=rf.value;dirtyPerson(p)};
     r2.append(d,rf);
     const rb=document.createElement("button");rb.type="button";rb.className="mini";rb.style.marginTop="8px";rb.textContent="রসিদ মেসেজ পাঠান";rb.dataset.allow="msg";rb.onclick=()=>openMsg(p,"pay",i);
