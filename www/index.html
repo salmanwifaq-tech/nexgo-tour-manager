@@ -674,12 +674,42 @@ details.card>summary{min-height:56px;border-radius:18px}
   .btn,.add,.mini,.cs,.seat,.trip,.seg button,.seg3 button,.qd button{transition:none}
   .btn:active,.add:active,.mini:active,.cs:active,.seat:active{transform:none}
 }
+
+/* ===== সহজ UI: সাইডবার (drawer) ===== */
+#menuBtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:inherit;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#menuBtn:active{background:rgba(255,255,255,.28)}
+#drawerWrap{position:fixed;inset:0;z-index:80}
+#drawerWrap[hidden]{display:none}
+#drawerScrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#drawer{position:absolute;top:0;left:0;bottom:0;width:min(84vw,320px);background:var(--card);color:var(--ink);overflow-y:auto;padding:18px 14px calc(20px + env(safe-area-inset-bottom));box-shadow:4px 0 24px rgba(0,0,0,.25)}
+#drawer .dhead{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+#drawer .dhead .dav{width:46px;height:46px;border-radius:50%;background:var(--tea2);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden}
+#drawer .dhead .dav img{width:100%;height:100%;object-fit:cover}
+#drawer .dhead b{font-size:16.5px;display:block;line-height:1.3}
+#drawer .dhead small{color:var(--mute);font-size:12.5px}
+#drawer h4{margin:16px 8px 6px;font-size:12.5px;letter-spacing:.04em;color:var(--mute);font-weight:700}
+.ditem{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:0;border-radius:13px;background:none;color:var(--ink);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.ditem:active{background:var(--tea2)}
+.ditem .di{width:34px;height:34px;border-radius:10px;background:var(--tea2);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.ditem small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:1px}
+body.staff .staffHide{display:none!important}
+.moreTitle{margin:4px 4px 4px;font-size:21px}
+.moreSub{margin:0 4px 14px;color:var(--mute);font-size:14px}
+.grpTitle{margin:20px 4px 8px;font-size:13px;letter-spacing:.04em;color:var(--mute);font-weight:700}
+details.card>summary.big{font-size:17px}
+#nbCard>summary{background:var(--tea);color:#fff;border-radius:18px;text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #nbCard>summary{color:#0e1912}}
+:root[data-theme="dark"] #nbCard>summary{color:#0e1912}
+.quickRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.quickRow button{min-height:56px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.quickRow button:active{background:var(--tea2);border-color:var(--tea)}
 </style>
 </head>
 <body>
 <div id="app">
 <header class="bar">
   <div class="top">
+    <button id="menuBtn" type="button" aria-label="মেনু খুলুন">☰</button>
     <div class="who"><button class="av" id="av" type="button" aria-label="প্রোফাইল ছবি বদলান">🚌</button>
     <button class="brand" id="hBtn" type="button" aria-label="ট্রিপের তালিকায় যান"><div class="ttl" id="hTitle">ট্যুর হিসাব</div><div class="sub" id="hSub">লোড হচ্ছে…</div></button></div>
     <div class="role" id="role" hidden></div><button id="lockBtn" type="button" aria-label="লক করুন / ব্যবহারকারী বদলান" hidden>🔒</button><button id="themeBtn" type="button" aria-label="ডার্ক/লাইট মোড বদলান">🌙</button>
@@ -690,6 +720,30 @@ details.card>summary{min-height:56px;border-radius:18px}
     <div class="l"><small><span id="lab2">লাস্ট</span> · <span id="lN">০</span> জন</small><b id="last">–</b></div>
   </div>
 </header>
+<div id="drawerWrap" hidden>
+  <div id="drawerScrim"></div>
+  <aside id="drawer" aria-label="মেনু">
+    <div class="dhead"><div class="dav" id="dAv">🚌</div><div><b id="dBrand">ট্যুর হিসাব</b><small>মেনু থেকে দরকারি জায়গায় যান</small></div></div>
+    <h4>দৈনন্দিন কাজ</h4>
+    <button class="ditem" type="button" data-dgo="trips"><span class="di">🚌</span><span>আমার ট্রিপ<small>ট্রিপের তালিকা ও পরের ট্রিপ</small></span></button>
+    <button class="ditem" type="button" data-dgo="trips" data-dtarget="nbCard"><span class="di">➕</span><span>নতুন ট্রিপ বানান<small>নতুন বাস/ইভেন্ট যোগ করুন</small></span></button>
+    <button class="ditem" type="button" data-dgo="trips" data-dtarget="searchCard"><span class="di">🔎</span><span>যাত্রী খুঁজুন<small>সব ট্রিপে নাম বা ফোন দিয়ে</small></span></button>
+    <button class="ditem" type="button" data-dgo="contacts"><span class="di">📒</span><span>যোগাযোগ<small>হোটেল, বাস, কাউন্টারের নম্বর</small></span></button>
+    <h4>রিপোর্ট ও ফাইল</h4>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="repCard"><span class="di">📊</span><span>সাপ্তাহিক রিপোর্ট<small>তারিখ অনুযায়ী আয়-ব্যয়</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="bkBox"><span class="di">💾</span><span>ব্যাকআপ ও ফিরিয়ে আনা<small>সব ডেটার কপি রাখুন</small></span></button>
+    <button class="ditem" type="button" data-dgo="more" data-dtarget="pkgCard"><span class="di">📦</span><span>প্যাকেজ টেমপ্লেট<small>একই সেটাপে বারবার ট্রিপ</small></span></button>
+    <button class="ditem" type="button" data-dgo="more" data-dtarget="wkCard"><span class="di">🗓️</span><span>সপ্তাহ কপি<small>এক তারিখের বাস অন্য তারিখে</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="trashCard"><span class="di">🗑️</span><span>ট্র্যাশ<small>মুছে ফেলা ট্রিপ ও যাত্রী</small></span></button>
+    <h4>সেটিংস</h4>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="profCard"><span class="di">🏢</span><span>প্রতিষ্ঠানের প্রোফাইল<small>নাম, লোগো, ঠিকানা, মেসেজ</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="profCard" data-dscroll="pSw"><span class="di">🎨</span><span>থিমের রঙ<small>অ্যাপের রঙ বদলান</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="settingsCard"><span class="di">🔐</span><span>PIN ও স্টাফ<small>কে কী করতে পারবে</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="settingsCard" data-dscroll="gsBox"><span class="di">📗</span><span>Google Sheet সিঙ্ক<small>সব ফোনে একই ডেটা</small></span></button>
+    <button class="ditem staffHide" type="button" data-dgo="more" data-dtarget="settingsCard" data-dscroll="fbBox"><span class="di">☁️</span><span>Firebase সিঙ্ক<small>ঐচ্ছিক ক্লাউড সিঙ্ক</small></span></button>
+    <button class="ditem" type="button" data-dgo="more" data-dtarget="helpShare"><span class="di">❓</span><span>সাহায্য<small>শেয়ার ও ফোনে অ্যাপ</small></span></button>
+  </aside>
+</div>
 <div id="offBar" hidden>📴 ইন্টারনেট নেই — তথ্য এই ডিভাইসে সংরক্ষিত হচ্ছে; PDF/Excel-এর জন্য ইন্টারনেট লাগতে পারে।</div>
 <div class="roBanner" id="roBan" hidden>আপনি শুধু দেখতে পারবেন; সম্পাদনার অনুমতি নেই।</div>
 <div id="pinLock" hidden><div class="box"><div style="font-size:40px">🔒</div><h2 style="margin:6px 0 2px">NexGo Tour Manager</h2><p class="note" style="margin:0">PIN দিন — এডমিন বা স্টাফ PIN অনুযায়ী প্রবেশাধিকার মিলবে।</p><div id="pinMain"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"><div class="err" id="pinErr"></div><button class="btn" id="pinGo" type="button">খুলুন</button><p style="margin:14px 0 0"><a href="#" id="pinForgot" style="color:var(--mute);font-size:14px">PIN ভুলে গেছেন?</a></p></div><div id="pinRec" hidden><p class="note" style="margin-top:10px">রিকভারি কোড দিন এবং নতুন এডমিন PIN বসান।</p><input id="recIn" class="txt" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX"><input id="recNewPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN (৪-৮ সংখ্যা)" style="font-size:18px;letter-spacing:4px"><label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin:4px 0 10px"><input type="checkbox" id="recClearStaff" style="width:auto;margin:0"> স্টাফ PIN-ও তুলে দিন</label><div class="err" id="recErr"></div><button class="btn" id="recGo" type="button">PIN রিসেট করে খুলুন</button><p style="margin:14px 0 0"><a href="#" id="recBack" style="color:var(--mute);font-size:14px">← PIN দিয়ে ঢুকুন</a></p></div></div></div>
@@ -699,11 +753,15 @@ details.card>summary{min-height:56px;border-radius:18px}
 <!-- ১. ট্রিপ -->
 <div class="view" id="v-trips">
   <div class="dash" id="dashCard"></div>
-  <div class="card">
-    <h2>যাত্রী খুঁজুন (সব ট্রিপে)</h2>
+  <div class="quickRow"><button type="button" id="qNew">➕ নতুন ট্রিপ</button><button type="button" id="qSearch">🔎 যাত্রী খুঁজুন</button></div>
+  <details class="card" id="searchCard">
+    <summary>🔎 যাত্রী খুঁজুন (সব ট্রিপে)</summary>
+    <div class="body">
+    <p class="note" style="margin-top:0">নাম বা ফোন নম্বর লিখলে সব ট্রিপ থেকে যাত্রী খুঁজে দেখাবে।</p>
     <div class="row" style="margin-bottom:0"><input id="gq" type="search" placeholder="নাম বা ফোন নম্বর লিখুন"><button class="btn" id="gqBtn" type="button" style="width:auto;flex:none;padding:0 20px">খুঁজুন</button></div>
     <div id="gqRes" style="margin-top:8px"></div>
-  </div>
+    </div>
+  </details>
   <details class="card" id="profCard">
     <summary>প্রতিষ্ঠানের প্রোফাইল (নাম, লোগো, যোগাযোগ)</summary>
     <div class="body">
@@ -749,7 +807,7 @@ details.card>summary{min-height:56px;border-radius:18px}
       </div>
       <div class="btns"><button class="btn" id="pinSave" type="button">PIN সংরক্ষণ</button><button class="btn o" id="recGen" type="button">🗝️ রিকভারি কোড তৈরি/নতুন করুন</button><button class="btn o" id="pinClear" type="button">সব PIN তুলে দিন</button></div><p class="note">রিকভারি কোড লিখে নিরাপদ জায়গায় রাখুন — এডমিন PIN ভুলে গেলে লক স্ক্রিনের "PIN ভুলে গেছেন?" থেকে কোড দিয়ে নতুন PIN বসানো যাবে। নতুন কোড বানালে আগের কোড বাতিল হয়ে যাবে।</p>
       <p class="note" id="pinState"></p>
-      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+      <div id="gsBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>📗 Google Sheet সিঙ্ক</h2>
         <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। Sheet-এ হাতে কিছু বদলালে তা অ্যাপে ফিরবে না; Sheet শুধু দেখার জন্য। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
         <label for="gsUrl">Web App URL</label>
@@ -759,7 +817,7 @@ details.card>summary{min-height:56px;border-radius:18px}
         <div class="btns"><button class="btn" id="gsSave" type="button">সিঙ্ক চালু করুন</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
         <p class="note" id="gsState">সিঙ্ক বন্ধ আছে।</p>
       </div>
-      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+      <div id="fbBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>☁️ Firebase ক্লাউড সিঙ্ক (ঐচ্ছিক)</h2>
         <p class="note" style="margin-top:0">একই ডেটা একাধিক ফোনে রাখতে নিজের Firebase প্রজেক্ট লাগবে: <b>১)</b> console.firebase.google.com-এ প্রজেক্ট বানান, <b>২)</b> Firestore Database চালু করুন (test mode), <b>৩)</b> Project settings → Your apps → Web app যোগ করে <b>firebaseConfig</b> অংশটা কপি করে নিচে বসান, <b>৪)</b> সব ফোনে একই <b>সিঙ্ক কোড</b> দিন (গোপন রাখুন — যার কাছে কোড ও কনফিগ আছে সে ডেটা দেখতে পারবে)।</p>
         <label for="fbCfg">Firebase config (JSON)</label>
@@ -772,19 +830,23 @@ details.card>summary{min-height:56px;border-radius:18px}
     </div>
   </details>
   <div class="card">
-    <h2>বাস তালিকা (সিরিয়াল অনুযায়ী)</h2>
+    <h2>আমার ট্রিপগুলো</h2>
+    <p class="note" style="margin-top:0">ট্রিপে চাপ দিলে সিট, যাত্রী ও হিসাব খুলবে।</p>
     <div id="tripList"></div>
   </div>
-  <div class="card">
-    <h2>নতুন বাস যোগ করুন</h2>
+  <details class="card" id="nbCard">
+    <summary class="big">➕ নতুন ট্রিপ বানান</summary>
+    <div class="body">
+    <p class="note" style="margin-top:0">রুট, তারিখ আর বাসের তথ্য দিয়ে নতুন ট্রিপ তৈরি করুন।</p>
     <div style="margin-bottom:10px"><label for="nbTitle">ইভেন্টের নাম (ঐচ্ছিক)</label><input id="nbTitle" type="text" placeholder="যেমন: সিলেট রিল্যাক্স; ফাঁকা রাখলে রুটের নাম বসবে"></div>
     <div id="nbForm"></div>
     <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mute);font-size:14px">স্টপেজ দেখুন বা বদলান</summary><div id="nbStops" style="margin-top:8px"></div></details>
     <div class="btns">
       <button class="btn o" id="nbCopy" type="button">আগের বাসের তথ্য নিন</button>
-      <button class="btn" id="nbAdd" type="button">বাস যোগ করুন</button>
+      <button class="btn" id="nbAdd" type="button">ট্রিপ তৈরি করুন</button>
     </div>
-  </div>
+    </div>
+  </details>
   <div class="card" id="pkgCard">
     <h2>📦 প্যাকেজ টেমপ্লেট</h2>
     <p class="note" style="margin-top:0">চলতি ট্রিপের সেটাপ (রুট, স্টপ, সিট প্ল্যান, ট্যুরের ধরন, খরচের তালিকা, ছাড়ের সেটিং) নাম দিয়ে সংরক্ষণ করুন; পরে এক ট্যাপে সেই প্যাকেজ থেকে নতুন ট্রিপ বানান। যাত্রী ও তারিখ কপি হবে না।</p>
@@ -797,7 +859,7 @@ details.card>summary{min-height:56px;border-radius:18px}
     <div class="btns"><button class="btn" id="repBtn" type="button">রিপোর্ট দেখুন</button><button class="btn o" id="repCopy" type="button">কপি করুন</button></div>
     <div id="rep" style="margin-top:12px"></div>
     <button class="btn o" id="bkBtn" type="button" style="margin-top:10px">রিপোর্ট ব্যাকআপ (এক্সেল)</button>
-    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+    <div id="bkBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
       <h2>সম্পূর্ণ ডেটা ব্যাকআপ</h2>
       <p class="note" style="margin-top:0">সব ট্রিপ, যাত্রী, জমা, খরচ, প্রোফাইল ও গুরুত্বপূর্ণ যোগাযোগ একটি JSON ফাইলে সংরক্ষণ হবে। বাটনে চাপলে Android Share Menu খুলবে। একবার Google Drive-এ আপলোড করুন, এরপর আবার চাপ দিয়ে Telegram-এর Saved Messages-এ পাঠান।</p>
       <div id="bkInfo"></div><button class="btn" id="fullBkBtn" type="button">সম্পূর্ণ ব্যাকআপ তৈরি ও শেয়ার</button>
@@ -810,7 +872,7 @@ details.card>summary{min-height:56px;border-radius:18px}
     <summary>🗑️ ট্র্যাশ (মুছে ফেলা ট্রিপ ও যাত্রী) <small id="trashCnt"></small></summary>
     <div class="body"><p class="note" style="margin-top:0">মুছে ফেলা তথ্য ৩০ দিন এখানে থাকে; তারপর নিজে থেকেই স্থায়ীভাবে মুছে যাবে।</p><div id="trashList"></div></div>
   </details>
-  <div class="card">
+  <div class="card" id="wkCard">
     <h2>সপ্তাহ কপি</h2>
     <p class="note" style="margin-top:0">একটা তারিখের সব বাস আরেক তারিখে কপি হবে (যাত্রী ছাড়া; রুট, স্টপ, সময় ও খরচের তালিকাসহ)।</p>
     <div class="grid"><div><label for="wkSrc">যে তারিখের বাস</label><input id="wkSrc" type="date"></div><div><label for="wkDst">নতুন তারিখ</label><input id="wkDst" type="date"></div></div>
@@ -1043,6 +1105,12 @@ details.card>summary{min-height:56px;border-radius:18px}
   </div>
 </div>
 
+<div class="view" id="v-more">
+  <h2 class="moreTitle">আরও ও সেটিংস</h2>
+  <p class="moreSub">রিপোর্ট, ব্যাকআপ আর সব সেটিংস এখানে গোছানো আছে। বাঁয়ের ☰ মেনু থেকেও সরাসরি আসা যায়।</p>
+  <div id="moreBody"></div>
+</div>
+
 <div class="view" id="v-contacts">
   <div class="card">
     <h2>গুরুত্বপূর্ণ যোগাযোগ</h2>
@@ -1066,11 +1134,11 @@ details.card>summary{min-height:56px;border-radius:18px}
 </main>
 <nav aria-label="প্রধান মেনু">
   <button type="button" data-t="trips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8.5" cy="14.5" r=".8"/><circle cx="15.5" cy="14.5" r=".8"/></svg>ট্রিপ</button>
-  <button type="button" data-t="cost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>হিসাব</button>
   <button type="button" data-t="seats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h6a2 2 0 0 1 2 2v7H8zM6 12h12v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 19v2M15 19v2"/></svg>সিট</button>
   <button type="button" data-t="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21 20"/></svg>যাত্রী</button>
-  <button type="button" data-t="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></svg>সামারী</button>
-  <button type="button" data-t="contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M8 17c.8-2 2.1-3 4-3s3.2 1 4 3"/></svg>যোগাযোগ</button>
+  <button type="button" data-t="cost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>হিসাব</button>
+  <button type="button" data-t="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></svg>সারাংশ</button>
+  <button type="button" data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>আরও</button>
 </nav>
 
 <div id="sheet" hidden>
@@ -1153,6 +1221,7 @@ function handleBackButton(){
   }
   /* রিকভারি কোড ডায়ালগ: কোড না দেখে বন্ধ হবে না, minimize হবে */
   if(!$("recDlg").hidden){minimize();return}
+  if(!$("drawerWrap").hidden){closeDrawer();return}
   if(!$("tkv").hidden){$("tkv").hidden=true;return}
   if(!$("msgv").hidden){$("msgv").hidden=true;return}
   if(sheetId){closeSheet();return}
@@ -1194,7 +1263,7 @@ const dfl=k=>{const v=DEFM[k];return(v&&typeof v==="object")?JSON.parse(JSON.str
 function readMeta(m){const o={};META.forEach(k=>{let v=m?m[k]:undefined;if(v===undefined||v===null)v=dfl(k);if(k==="items")v=Array.isArray(v)?unpackItems(v):[];o[k]=v});return o}
 function newMeta(o){const m=readMeta({...o});if(!o.items)m.items=DEFITEMS.map(x=>[x[0],0]);if(o.disc===undefined)m.disc=200;return{...m,items:packItems(m.items),ts:Date.now()}}
 const THEMES={green:["#174d33","#e4f0e7"],blue:["#10416e","#e3eefa"],maroon:["#7a1f3d","#f8e6ec"],orange:["#a24a0a","#fcebdc"],slate:["#2a3340","#e9edf1"]};
-const TABS=["trips","cost","seats","people","summary","contacts"];
+const TABS=["trips","cost","seats","people","summary","contacts","more"];
 const QUICK=["বাস ভাড়া","টোল + বকশিশ","যাত্রা বিরতি","নাস্তা + দুপুরের খাবার","প্রবেশ ফি","হোস্টিং ফি","গাইড","অন্যান্য"];
 const DEFITEMS=[["বাস ভাড়া",27000],["টোল + বকশিশ",560],["যাত্রা বিরতি",200],["নাস্তা + দুপুরের খাবার",8800],["মাধবপুর লেক",150],["হোস্টিং ফি",1760]];
 const draft=()=>({id:null,...readMeta({}),items:DEFITEMS.map(x=>[x[0],x[1]]),disc:200,ts:0,people:[],loaded:true});
@@ -1259,7 +1328,7 @@ function fillProf(){
   $("pLogoDel").hidden=!PROF.logo;
   [...PF.map(x=>x[0]),"pLogoBtn","pLogoDel","pTplCR","pTplPR"].forEach(id=>{$(id).disabled=RO||!OWNER});
   $("profNote").hidden=!(RO||!OWNER);
-  if(!PROF.brand&&OWNER&&!RO&&!fillProf.o){fillProf.o=1;$("profCard").open=true}
+  if(!PROF.brand&&OWNER&&!RO&&!fillProf.o){let saved="";try{saved=(JSON.parse(localStorage.getItem("trip-prof")||"{}")||{}).brand||""}catch(e){}if(!saved){fillProf.o=1;$("profCard").open=true;go("more")}}
   setAv();
 }
 function dirtyProf(){clearTimeout(pend.prof);pend.prof=setTimeout(()=>{delete pend.prof;if(store&&!RO&&OWNER)store.setProf({...PROF}).catch(werr)},600)}
@@ -2668,7 +2737,8 @@ function go(t){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   try{if(location.hash!=="#"+t)location.hash=t}catch(e){}
   if(t==="contacts")renderContacts();
-  if(t==="trips"){renderDash();renderTrash();renderBkInfo()}
+  if(t==="trips")renderDash();
+  if(t==="more"){renderTrash();renderBkInfo()}
   if(t==="summary")loadProfit(false);
   $("live").hidden=t!=="cost";
   window.scrollTo(0,0);
@@ -2702,7 +2772,7 @@ $("msgShare").onclick=async()=>{try{
 $("msgCopy").onclick=()=>copyText($("msgTxt").value,$("msgCopy"),"কপি");
 $("msgOwner").onclick=()=>{if(!msgCtx)return;const n=intlPh(PROF.ownerPh||"");if(!n){toast("প্রোফাইলের মেসেজ সেটিংয়ে আপনার মোবাইল নম্বর দিন");return}openLink("https://wa.me/"+n+"?text="+encodeURIComponent(ownerText(msgCtx.p,msgCtx.kind,msgCtx.pi)))};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("msgv").hidden)$("msgv").hidden=true});
-$("av").onclick=()=>{go("trips");$("profCard").open=true;if(OWNER&&!RO)$("pLogo").click();else toast("শুধু অ্যাপের মালিক প্রোফাইল ছবি বদলাতে পারবেন")};
+$("av").onclick=()=>{go("more");$("profCard").open=true;setTimeout(()=>$("profCard").scrollIntoView({behavior:"smooth"}),60);if(OWNER&&!RO)$("pLogo").click();else toast("শুধু অ্যাপের মালিক প্রোফাইল ছবি বদলাতে পারবেন")};
 $("pLogoBtn").onclick=()=>$("pLogo").click();
 $("pLogoDel").onclick=()=>{PROF.logo="";dirtyProf();fillProf();renderHead()};
 $("pLogo").onchange=async()=>{const f=$("pLogo").files[0];if(!f)return;try{const im=await imgFromFile(f);PROF.logo=shrink(im,256,.88);dirtyProf();fillProf();renderHead();toast("ছবি বসানো হয়েছে")}catch(e){toast("ছবিটি পড়া যায়নি")}$("pLogo").value=""};
@@ -3683,6 +3753,38 @@ function initNew(){
 
 initNew();
 boot();
+
+/* ---- সহজ UI: সাইডবার + সেটিংস "আরও" পর্দায় গোছানো ---- */
+function openDrawer(){
+  const b=B("brand");$("dBrand").textContent=b||"ট্যুর হিসাব";
+  const av=$("dAv");av.innerHTML="";
+  if(PROF.logo){const im=document.createElement("img");im.src=PROF.logo;im.alt="";av.append(im)}else av.textContent=initial(b);
+  $("drawerWrap").hidden=false;
+}
+function closeDrawer(){$("drawerWrap").hidden=true}
+$("menuBtn").onclick=openDrawer;
+$("drawerScrim").onclick=closeDrawer;
+document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{
+  closeDrawer();go(b.dataset.dgo);
+  const t=b.dataset.dtarget?$(b.dataset.dtarget):null;
+  if(t&&t.tagName==="DETAILS")t.open=true;
+  const sc=b.dataset.dscroll?$(b.dataset.dscroll):t;
+  if(sc)setTimeout(()=>sc.scrollIntoView({behavior:"smooth",block:"start"}),80);
+});
+$("qNew").onclick=()=>{const c=$("nbCard");c.open=true;setTimeout(()=>c.scrollIntoView({behavior:"smooth"}),60)};
+$("qSearch").onclick=()=>{const c=$("searchCard");c.open=true;setTimeout(()=>{c.scrollIntoView({behavior:"smooth"});try{$("gq").focus()}catch(e){}},80)};
+(function arrangeMore(){
+  const body=$("moreBody");if(!body)return;
+  const grp=(title,ids)=>{
+    const h=document.createElement("div");h.className="grpTitle";h.textContent=title;body.append(h);
+    ids.forEach(id=>{const el=$(id);if(el)body.append(el)});
+  };
+  grp("রিপোর্ট ও ফাইল",["repCard","pkgCard","wkCard","trashCard"]);
+  grp("সেটিংস",["profCard","settingsCard","helpLocal","helpShare"]);
+  /* যাত্রী যোগ বাটন তালিকার ওপরে — এক ট্যাপে পাওয়া যাবে */
+  const addP=$("addP"),people=$("people");
+  if(addP&&people){addP.style.margin="0 0 10px";people.parentNode.insertBefore(addP,people)}
+})();
 </script>
 </body>
 </html>
