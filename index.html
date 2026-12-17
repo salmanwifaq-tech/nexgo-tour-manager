@@ -3932,6 +3932,7 @@ function isHost(){return roleNow()==="host"}
 const HOST_KEY="nexgo-hosts-v1";
 const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা","নতুন যাত্রী যোগ ও তথ্য বদলাতে পারবে"],["pay","পেমেন্ট নেওয়া","যাত্রীর টাকা জমা নিতে পারবে"],["expense","খরচ দেখা / যোগ","ট্রিপের খরচ দেখতে ও যোগ করতে পারবে"],["delPax","যাত্রী মুছে ফেলা","যাত্রী ও ট্র্যাশ থেকে মুছতে পারবে"],["ticket","টিকিট / রসিদ পাঠানো","টিকিট ও মানি রসিদ বানিয়ে পাঠাতে পারবে"],["msg","বার্তা পাঠানো","WhatsApp/SMS বার্তা পাঠাতে পারবে"],["report","রিপোর্ট / লাভ দেখা","সাপ্তাহিক রিপোর্ট ও লাভের হিসাব দেখতে পারবে"],["backup","ব্যাকআপ","ডেটার ব্যাকআপ নিতে ও ফিরিয়ে আনতে পারবে"],["settings","সেটিংস / প্রোফাইল","প্রতিষ্ঠানের প্রোফাইল ও সিঙ্ক সেটিং বদলাতে পারবে"]];
 const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:true,report:false,backup:false,settings:false};
+function normEmail(e){return String(e||"").trim().toLowerCase()}
 function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&(h.email||h.deleted)):[]}catch(e){return[]}}
 function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
 function superRecord(){return hostsRead().find(h=>h&&h.role==="super"&&!h.deleted)||null}
@@ -4207,7 +4208,7 @@ function renderHosts(){
       if(!name){toast("হোস্টের নাম লিখুন");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
       if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
-      if(visibleHosts().some(x=>x.id!==h.id&&x.email===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
+      if(visibleHosts().some(x=>x.id!==h.id&&normEmail(x.email)===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
       if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
       const emailChanged=email!==t.email;
@@ -4254,9 +4255,9 @@ async function addHost(){
   let pass=($("hPass")?$("hPass").value:""||"").trim();
   if(!name){toast("হোস্টের নাম লিখুন");$("hName").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");$("hEmail").focus();return}
-  if(email===String(PROF.superEmail||"").trim().toLowerCase()||(superRecord()&&superRecord().email===email)){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
+  if(email===String(PROF.superEmail||"").trim().toLowerCase()||(superRecord()&&normEmail(superRecord().email)===email)){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
   const a=hostsRead();
-  if(a.some(h=>!h.deleted&&h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/পাসওয়ার্ড বদলান");return}
+  if(a.some(h=>!h.deleted&&normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/পাসওয়ার্ড বদলান");return}
   if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");$("hPass").focus();return}
   if(!pass)pass=genHostPassword();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
@@ -4319,7 +4320,12 @@ function showSetupStep(n){
 function authTryState(kind){try{return JSON.parse(localStorage.getItem("nexgo-try-"+kind)||"{}")}catch(e){return{}}}
 function authTryBlocked(kind,err){
   const st=authTryState(kind);
-  if(st.until&&Date.now()<st.until){err.textContent="অনেকবার ভুল হয়েছে — কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।";return true}
+  if(st.until&&Date.now()<st.until){
+    const sec=Math.max(1,Math.ceil((st.until-Date.now())/1000));
+    const wait=sec>=60?bn(Math.ceil(sec/60))+" মিনিট":bn(sec)+" সেকেন্ড";
+    err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — আরও প্রায় "+wait+" অপেক্ষা করে আবার চেষ্টা করুন। সঠিক তথ্য দিলেও এই সময়ের আগে ঢোকা যাবে না।";
+    return true;
+  }
   return false;
 }
 function authTryFail(kind,err,msg){
@@ -4450,74 +4456,119 @@ function finishLogin(role,id,msg){
   const rec=role==="admin"?superRecord():role==="host"?currentHost():null;
   if(rec&&rec.mustChange)setTimeout(()=>openPasswordChange(true),350);
 }
+/* সার্ভার লগইন যাচাইয়ের ফলাফল আলাদা করা: ভুল পাসওয়ার্ড আর
+   পুরনো Apps Script / ভুল গোপন কোড / সংযোগ সমস্যা এক নয়।
+   সমস্যা হলে ভুল তথ্য বলা হবে না, লকআউটেও গোনা হবে না। */
+function loginServerProblem(sv,err){
+  if(!sv||sv.ok)return false;
+  const st=sv.loginState||"";
+  if(st==="bad")return false; /* সত্যিই ইমেইল/পাসওয়ার্ড মেলেনি */
+  if(st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো — Apps Script-এ নতুন কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর আবার লগইন করুন। আপনার ইমেইল/পাসওয়ার্ড ভুল বলা হচ্ছে না।";
+  else if(st==="secret")err.textContent="Google Sheet সিঙ্কের গোপন কোড মিলছে না — সুপার অ্যাডমিনকে সিঙ্ক সেটিং (URL ও গোপন কোড) ঠিক করে দিতে বলুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  else if(st==="ratelimit"){const m=Math.max(1,Math.ceil((Number(sv.retryAfter)||600)/60));err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — প্রায় "+bn(m)+" মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"}
+  else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  else if(st==="damaged")err.textContent="Google Sheet-এর সংরক্ষিত তথ্যে সমস্যা আছে — সুপার অ্যাডমিনকে Sheet যাচাই করতে বলুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  else err.textContent="ইন্টারনেট বা সার্ভারে পৌঁছানো যাচ্ছে না — সংযোগ দেখে আবার চেষ্টা করুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  return true;
+}
+function applyServerLoginStorage(sv){
+  if(sv&&sv.storage){
+    const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));
+    Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});
+    if(sv.ts)gsSetTs(sv.ts);
+  }
+}
+async function refreshLocalVerifier(id,pass){
+  const a=hostsRead(),t=a.find(x=>x.id===id);
+  if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);
+    try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
+}
+function gotoSuperPin(rec,pass){
+  pendingSuperId=rec.id;pinMode="super";pendingLoginPass=pass;
+  $("pinTitle").textContent="PIN দিন";
+  $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
+  $("pinWho").hidden=false;$("pinWhoName").textContent=rec.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=rec.email;
+  $("hostErr").textContent="";showAuthSection("pinMain");
+  setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80);
+}
+async function finishServerLogin(sv,pass,err){
+  /* সার্ভার সঠিক বলেছে — স্থানীয় তথ্য হালনাগাদ করে এগিয়ে যাওয়া */
+  applyServerLoginStorage(sv);
+  authTryOk("login");
+  if(sv.role==="super"){
+    if(!superRecord()){try{const a=hostsRead();a.push({id:sv.id,role:"super",name:sv.name||"",email:normEmail(sv.email),perms:{pax:true,pay:true,expense:true,delPax:true,ticket:true,msg:true,report:true,backup:true,settings:true},active:true,deleted:false});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
+    await refreshLocalVerifier(sv.id,pass);
+    gotoSuperPin({id:sv.id,name:sv.name,email:normEmail(sv.email)},pass);
+    return true;
+  }
+  let hh=visibleHosts().find(x=>x.id===sv.id);
+  if(!hh){ /* সার্ভারে আছে কিন্তু স্থানীয় তালিকায় আসেনি — ন্যূনতম রেকর্ড বসানো */
+    try{const a=hostsRead();a.push({id:sv.id,role:"host",name:sv.name||"",email:normEmail(sv.email),perms:{},active:true,deleted:false,mustChange:!!sv.mustChange});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}
+    hh=visibleHosts().find(x=>x.id===sv.id);
+  }
+  if(hh){
+    ownProof={id:hh.id,password:pass};
+    rememberWrite({role:"host",id:hh.id,email:hh.email,name:hh.name||""});
+    await refreshLocalVerifier(hh.id,pass);
+    finishLogin("host",hh.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(hh.name||hh.email));
+    return true;
+  }
+  err.textContent="লগইন যাচাই হয়েছে, কিন্তু এই ডিভাইসে তথ্য বসানো যায়নি — অ্যাপ আবার খুলে চেষ্টা করুন।";
+  return true;
+}
 async function tryEmailLogin(){
-  const email=($("hostEmail").value||"").trim().toLowerCase(),pass=($("hostCode").value||"").trim(),err=$("hostErr");
+  const email=normEmail($("hostEmail").value),pass=($("hostCode").value||"").trim(),err=$("hostErr");
   if(authTryBlocked("login",err))return;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("hostEmail").focus();return}
   if(!pass){err.textContent="পাসওয়ার্ড দিন।";$("hostCode").focus();return}
   const sup=superRecord();
-  if(sup&&sup.email===email&&sup.verifier){
-    const how=await verifyHostPassword(sup,email,pass);
-    if(!how){authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন।");$("hostCode").value="";return}
-    authTryOk("login");
-    if(how&&how!=="v3"){
-      const a=hostsRead(),t=a.find(x=>x.id===sup.id);
-      if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a)}
+  const supMatch=sup&&normEmail(sup.email)===email?sup:null;
+  const h=visibleHosts().find(x=>normEmail(x.email)===email);
+  const rec=supMatch||h||null;
+  const hasCfg=!!gsCfgRead();
+  /* স্থানীয় যাচাই-মান থাকলে আগে সেটা (অফলাইনেও চলবে) */
+  if(rec&&rec.verifier&&rec.active!==false){
+    const how=await verifyHostPassword(rec,email,pass);
+    if(how){
+      authTryOk("login");
+      if(how!=="v3")await refreshLocalVerifier(rec.id,pass);
+      if(supMatch){gotoSuperPin(supMatch,pass);return}
+      ownProof={id:h.id,password:pass};
+      rememberWrite({role:"host",id:h.id,email:h.email,name:h.name||""});
+      finishLogin("host",h.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(h.name||h.email));
+      return;
     }
-    pendingSuperId=sup.id;pinMode="super";
-    $("pinTitle").textContent="PIN দিন";
-    $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
-    $("pinWho").hidden=false;$("pinWhoName").textContent=sup.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=sup.email;
-    err.textContent="";showAuthSection("pinMain");
-    setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80);
-    return;
-  }
-  const h=visibleHosts().find(x=>x.email===email);
-  if(h&&h.active===false){err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return}
-  if(h&&h.verifier){
-    const how=await verifyHostPassword(h,email,pass);
-    if(!how){authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");$("hostCode").value="";return}
-    authTryOk("login");
-    if(how&&how!=="v3"){
-      const a=hostsRead(),t=a.find(x=>x.id===h.id);
-      if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a)}
-    }
-    ownProof={id:h.id,password:pass};
-    rememberWrite({role:"host",id:h.id,email:h.email,name:h.name||""});
-    finishLogin("host",h.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(h.name||h.email));
-    return;
-  }
-  /* নতুন ডিভাইসে যাচাই-মান থাকে না — Google Sheet সার্ভারেই যাচাই হয় */
-  if((sup&&sup.email===email&&!sup.verifier)||(h&&!h.verifier)||(!sup&&!h)){
-    try{
+    /* স্থানীয় যাচাই মেলেনি — পাসওয়ার্ড অন্য ডিভাইসে/Sheet-এ বদলে
+       থাকতে পারে, তাই সার্ভারে যাচাই না করে ভুল বলা হবে না */
+    if(hasCfg){
       const sv=await serverLoginVerify(email,pass,"");
-      if(sv&&sv.ok){
-        authTryOk("login");
-        if(sv.storage){const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});if(sv.ts)gsSetTs(sv.ts)}
-        if(sv.role==="super"){
-          if(!superRecord()){try{const a=hostsRead();a.push({id:sv.id,role:"super",name:sv.name||"",email:sv.email,perms:{pax:true,pay:true,expense:true,delPax:true,ticket:true,msg:true,report:true,backup:true,settings:true},active:true,deleted:false});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
-          pendingSuperId=sv.id;pinMode="super";pendingLoginPass=pass;
-          $("pinTitle").textContent="PIN দিন";
-          $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
-          $("pinWho").hidden=false;$("pinWhoName").textContent=sv.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=sv.email;
-          err.textContent="";showAuthSection("pinMain");
-          setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80);
-          return;
-        }
-        const hh=visibleHosts().find(x=>x.id===sv.id);
-        if(hh){ownProof={id:hh.id,password:pass};rememberWrite({role:"host",id:hh.id,email:hh.email,name:hh.name||""});
-          /* অফলাইন লগইনের জন্য এই ডিভাইসে যাচাই-মান তৈরি */
-          const a=hostsRead(),t=a.find(x=>x.id===hh.id);if(t&&!t.verifier){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
-          finishLogin("host",hh.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(hh.name||hh.email));return}
-      }
-    }catch(e){/* সার্ভার যাচাই না হলে নিচের বার্তা */ }
+      if(sv&&sv.ok){await finishServerLogin(sv,pass,err);return}
+      if(loginServerProblem(sv,err))return;
+      authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+      $("hostCode").value="";return;
+    }
+    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+    $("hostCode").value="";return;
+  }
+  if(h&&h.active===false&&!hasCfg){
+    err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return;
+  }
+  /* নতুন ডিভাইস / যাচাই-মান নেই / বাদ-অবস্থা পুরনো হতে পারে — সার্ভার যাচাই */
+  if(hasCfg){
+    const sv=await serverLoginVerify(email,pass,"");
+    if(sv&&sv.ok){await finishServerLogin(sv,pass,err);return}
+    if(loginServerProblem(sv,err))return;
+    if(h&&h.active===false){
+      err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return;
+    }
+    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+    $("hostCode").value="";return;
   }
   const pr=localProfile();
-  if(!sup&&pr.superEmail&&String(pr.superEmail).trim().toLowerCase()===email){
+  if(!sup&&normEmail(pr.superEmail)===email){
     err.textContent="সুপার অ্যাডমিনের পাসওয়ার্ড এখনও সেট হয়নি। নিচের “PIN দিয়ে ঢুকুন” দিয়ে ঢুকে পাসওয়ার্ড সেট করুন।";return;
   }
-  let gsOn=false;try{gsOn=!!gsCfgRead()}catch(e){}
-  authTryFail("login",err,gsOn?"এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। “Google Sheet থেকে হালনাগাদ আনুন” চেপে আবার চেষ্টা করুন, অথবা সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।":"এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। নতুন ফোন হলে সুপার অ্যাডমিনকে Google Sheet সিঙ্ক বসিয়ে দিতে বলুন।");
+  err.textContent="এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। নতুন ফোন হলে সুপার অ্যাডমিনকে Google Sheet সিঙ্ক বসিয়ে দিতে বলুন।";
 }
 function tryHostLogin(){return tryEmailLogin()}
 async function tryUnlock(){
@@ -4527,10 +4578,11 @@ async function tryUnlock(){
     const sup=superRecord();
     if(!sup){err.textContent="সুপার অ্যাডমিনের তথ্য পাওয়া যায়নি — ইমেইল দিয়ে লগইন করুন।";showAuthSection("loginMain");return}
     let pinOk=await verifySuperPin(sup,v);
-    if(!pinOk&&!sup.pinVerifier&&pendingLoginPass){
-      try{const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);pinOk=!!(sv&&sv.ok&&sv.pinOk);
-        if(pinOk&&sv.storage){const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});if(sv.ts)gsSetTs(sv.ts)}
-      }catch(e){}
+    if(!pinOk&&pendingLoginPass&&gsCfgRead()){
+      /* PIN অন্য ডিভাইসে/Sheet-এ বদলে থাকতে পারে — সার্ভারে যাচাই */
+      const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);
+      if(sv&&sv.ok&&sv.pinOk){pinOk=true;applyServerLoginStorage(sv)}
+      else if(loginServerProblem(sv,err))return;
     }
     if(pinOk){
       authTryOk("pin");
@@ -4542,7 +4594,7 @@ async function tryUnlock(){
       if(!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},500);
       return;
     }
-    authTryFail("pin",err,"PIN সঠিক নয়, আবার চেষ্টা করুন।");$("pinIn").value="";return;
+    authTryFail("pin",err,pinMode==="remember"?"PIN সঠিক নয়, আবার চেষ্টা করুন। অন্য ডিভাইসে PIN বদলে থাকলে নিচের “অন্য ব্যবহারকারী দিয়ে লগইন” চেপে ইমেইল ও পাসওয়ার্ড দিয়ে ঢুকুন।":"PIN সঠিক নয়, আবার চেষ্টা করুন।");$("pinIn").value="";return;
   }
   /* পুরনো পদ্ধতি: শুধু PIN (সুপার অ্যাডমিন পাসওয়ার্ড সেট না হলে) বা স্টাফ PIN */
   let role="";
@@ -4617,7 +4669,7 @@ function renderSuperAcct(){
       const pinEl=$("migPin"),pin=pinEl?(pinEl.value||"").trim():"";
       if(!name){toast("সুপার অ্যাডমিনের নাম লিখুন");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
-      if(visibleHosts().some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
+      if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
       if(p1.length<8||p1.length>64){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
       if(p1!==p2){toast("দুইবারের পাসওয়ার্ড মিলছে না");return}
       if(!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
@@ -4656,7 +4708,7 @@ function renderSuperAcct(){
     const pass=($("saPass").value||"").trim(),pin=($("saPin").value||"").trim();
     if(!name){toast("নাম লিখুন");return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
-    if(visibleHosts().some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
+    if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
     if(pass&&(pass.length<8||pass.length>64)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
     if(pin&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
     const {rec,list}=await upsertSuperRecord(name,email,pass||null,pin||null,"");
@@ -4940,7 +4992,7 @@ async function gsFetchJson(url,opts){
     let data=null;
     try{data=JSON.parse(txt)}catch(e){throw new Error("html response")}
     if(!res.ok)throw new Error("HTTP "+res.status);
-    if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"সার্ভার ত্রুটি");
+    if(!data||data.ok!==true){const er=new Error(data&&data.error?data.error:"সার্ভার ত্রুটি");er.data=data;throw er}
     return data;
   }finally{if(timer)clearTimeout(timer)}
 }
@@ -4961,9 +5013,22 @@ async function gsPull(){
   return data;
 }
 async function serverLoginVerify(email,password,pin){
-  const cfg=gsCfgRead();if(!cfg||!cfg.url||!cfg.secret)return null;
-  return gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email,password,pin:pin||""})});
+  const cfg=gsCfgRead();
+  if(!cfg||!cfg.url||!cfg.secret)return {ok:false,loginState:"nocfg",error:"no sync config"};
+  try{
+    return await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),password,pin:pin||""})});
+  }catch(e){
+    const m=String(e&&e.message?e.message:e);
+    /* পুরনো Apps Script loginVerify চেনে না — "bad payload" ফেরত দেয় */
+    if(/bad payload/i.test(m))return {ok:false,loginState:"oldscript",error:m};
+    if(/secret mismatch/i.test(m))return {ok:false,loginState:"secret",error:m};
+    if(/too many tries/i.test(m))return {ok:false,loginState:"ratelimit",error:m,retryAfter:e&&e.data?e.data.retryAfter:0};
+    if(/bad login/i.test(m))return {ok:false,loginState:"bad",error:m};
+    if(/busy/i.test(m))return {ok:false,loginState:"busy",error:m};
+    if(/damaged/i.test(m))return {ok:false,loginState:"damaged",error:m};
+    return {ok:false,loginState:"offline",error:m};
+  }
 }
 async function gsPush(force){
   if(!gsCfg||gsApplying||gsBusy)return false;
