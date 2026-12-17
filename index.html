@@ -894,7 +894,7 @@ small{line-height:1.45}
       <p class="note">গোপন কোড ঠিক থাকলে ও Sheet-এ সুপার অ্যাডমিন না থাকলেই কেবল নিচের তথ্যে সুপার অ্যাডমিন তৈরি হবে।</p>
       <label for="suName">সুপার অ্যাডমিনের নাম</label><input id="suName" type="text" autocomplete="name" placeholder="আপনার নাম">
       <label for="suEmail">ইমেইল</label><input id="suEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com">
-      <label for="suPass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="suPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড">
+      <label for="suPass">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="suPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড">
       <label for="suPass2">পাসওয়ার্ড আবার দিন</label><input id="suPass2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড">
       <label for="suPin">PIN (৪-৮ সংখ্যা)</label><input id="suPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
       <label for="suPin2">PIN আবার দিন</label><input id="suPin2" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
@@ -916,6 +916,7 @@ small{line-height:1.45}
   <div id="hostPassMain" hidden>
     <h2>নতুন পাসওয়ার্ড বসান</h2>
     <p class="lead" id="hostPassLead">চাইলে নিজের পাসওয়ার্ড বদলে নিন। ইমেইল বদলানো যাবে না।</p>
+    <label for="hpCur">বর্তমান পাসওয়ার্ড</label><input id="hpCur" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড">
     <label for="hpNew">নতুন পাসওয়ার্ড</label><input id="hpNew" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড">
     <label for="hpNew2">নতুন পাসওয়ার্ড আবার দিন</label><input id="hpNew2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড">
     <div class="err" id="hpErr" role="alert"></div>
@@ -1379,9 +1380,9 @@ small{line-height:1.45}
 <datalist id="pkList"></datalist>
 <div id="pdf" aria-hidden="true"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <script>
 const $=id=>document.getElementById(id);
 /* ---- native (Capacitor APK) bridge: Android WebView-তে navigator.share({files}) ও a[download] কাজ করে না,
@@ -1459,6 +1460,9 @@ const fmt=(n,d)=>bn(Number(n).toLocaleString("en-US",{minimumFractionDigits:d,ma
 const fp=(n,d)=>bn(Number(n).toLocaleString("en-US",{maximumFractionDigits:d}));
 const num=v=>{const t=String(v==null?"":v).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[,৳\s]/g,"");const n=parseFloat(t);return isFinite(n)?n:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ছবির উৎস শুধু নিজের তোলা data-URL বা blob — সিঙ্ক হয়ে আসা বাইরের/ভাঙা
+   src দিয়ে XSS বা tracking হবে না */
+const safeImgSrc=v=>{const t=String(v||"");return (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(t)||t.indexOf("blob:")===0)?t:""};
 const k45=[];"ABCDEFGHIJ".split("").forEach(r=>k45.push([r+"-1",r+"-2",null,r+"-3",r+"-4"]));k45.push("");k45.push(["K-1","K-2","HOST","K-4","K-5"]);
 const sl36=["লোয়ার ডেক"];"ABCDEF".split("").forEach(r=>sl36.push(["L-"+r+"1",null,"L-"+r+"3","L-"+r+"4"]));sl36.push("আপার ডেক");"GHIJKL".split("").forEach(r=>sl36.push(["U-"+r+"1",null,"U-"+r+"3","U-"+r+"4"]));
 const slp43=[];"ABCDEFGH".split("").forEach(r=>slp43.push([r+"-1",null,r+"-2",r+"-3"]));slp43.push(["I-1","I-2","I-3","I-4"]);slp43.push("আপার ডেক");"FGHIJ".split("").forEach(r=>slp43.push(["U-"+r+"1",null,"U-"+r+"2","U-"+r+"3"]));
@@ -1545,10 +1549,10 @@ function renderSw(){
     b.onclick=()=>{PROF.color=k;dirtyProf();applyTheme();renderSw()};box.append(b);
   });
 }
-function setAv(){const a=$("av");a.innerHTML="";if(PROF.logo){const im=document.createElement("img");im.src=PROF.logo;im.alt="";a.append(im)}else a.textContent=initial(B("brand"))}
+function setAv(){const a=$("av");a.innerHTML="";if(PROF.logo){const im=document.createElement("img");im.src=safeImgSrc(PROF.logo);im.alt="";a.append(im)}else a.textContent=initial(B("brand"))}
 function fillProf(){
   PF.forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=PROF[k]||(k==="tplConfirm"?TPL_CONFIRM:k==="tplPay"?TPL_PAY:k==="autoMsg"?"on":"")});
-  const lg=$("pLogoImg");lg.innerHTML="";if(PROF.logo){const im=document.createElement("img");im.src=PROF.logo;im.alt="লোগো";lg.append(im)}else lg.textContent=initial(PROF.brand);
+  const lg=$("pLogoImg");lg.innerHTML="";if(PROF.logo){const im=document.createElement("img");im.src=safeImgSrc(PROF.logo);im.alt="লোগো";lg.append(im)}else lg.textContent=initial(PROF.brand);
   $("pLogoDel").hidden=!PROF.logo;
   [...PF.map(x=>x[0]),"pLogoBtn","pLogoDel","pTplCR","pTplPR"].forEach(id=>{$(id).disabled=RO||!OWNER||!can("settings")});
   $("profNote").hidden=!(RO||!OWNER);
@@ -2093,10 +2097,10 @@ function renderItems(){
     x.disabled=RO||!can("expense");
     x.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;S.items.splice(i,1);dirtyMeta();renderItems();calc()};
     const rc=document.createElement("button");rc.type="button";rc.className="rcpt";rc.title=it[2]?"রসিদের ছবি দেখুন":"রসিদের ছবি যোগ করুন";rc.setAttribute("aria-label",rc.title);
-    if(it[2]){const im=document.createElement("img");im.src=it[2];im.alt="রসিদ";rc.append(im)}else rc.textContent="📷";
+    if(it[2]){const im=document.createElement("img");im.src=safeImgSrc(it[2]);im.alt="রসিদ";rc.append(im)}else rc.textContent="📷";
     const rf=document.createElement("input");rf.type="file";rf.accept="image/*";rf.hidden=true;
     rf.onchange=async()=>{const f=rf.files[0];if(!f)return;try{const im=await imgFromFile(f);S.items[i][2]=shrink(im,900,.72);dirtyMeta();renderItems();toast("রসিদের ছবি যোগ হয়েছে")}catch(e){toast("ছবিটি পড়া যায়নি")}rf.value=""};
-    rc.onclick=()=>{if(it[2]){tkBlob=null;tkPerson=null;$("tkShowPanel").hidden=true;$("tkImg").src=it[2];$("tkv").hidden=false}else rf.click()};
+    rc.onclick=()=>{if(it[2]){tkBlob=null;tkPerson=null;$("tkShowPanel").hidden=true;$("tkImg").src=safeImgSrc(it[2]);$("tkv").hidden=false}else rf.click()};
     rc.oncontextmenu=e=>{e.preventDefault();if(it[2]&&confirm("রসিদের ছবি মুছবেন?")){S.items[i][2]="";dirtyMeta();renderItems()}};
     r.append(n,a,rc,rf,x);box.append(r);
   });
@@ -2149,7 +2153,7 @@ function renderList(c){
     else if(stOf(p)==="cancel"){const o=rowOf(p,c);a.textContent="ক্যান্সেল";h.textContent="চার্জ ৳"+fp(o.cancelFee,c.d)+" · ফেরত ৳"+fp(o.refund,c.d)}
     else if(stOf(p)!=="booked"){a.textContent="—";h.textContent=""}
     else{const o=rowOf(p,c);a.textContent="৳ "+fp(o.tot,c.d);h.textContent=(o.paid>0?"জমা ৳"+fp(o.paid,c.d):"জমা নেই")+" • "+(o.due>0?"বাকি ৳"+fp(o.due,c.d):(o.overpaid>0?"অতিরিক্ত ৳"+fp(o.overpaid,c.d):"পরিশোধিত ✓"))}
-    const pv=document.createElement("div");pv.className="pav";if(p.photo){const im=document.createElement("img");im.src=p.photo;im.alt="";pv.append(im)}else pv.textContent=initial(p.n);
+    const pv=document.createElement("div");pv.className="pav";if(p.photo){const im=document.createElement("img");im.src=safeImgSrc(p.photo);im.alt="";pv.append(im)}else pv.textContent=initial(p.n);
     r.append(a,h);b.append(pv,l,r);b.onclick=()=>openSheet(p.id);box.append(b);
   });
 }
@@ -2364,7 +2368,7 @@ function buildSheet(p){
   nm.oninput=()=>{p.n=nm.value;dirtyPerson(p);calc()};
   const prow=document.createElement("div");prow.className="row";prow.style.marginBottom="12px";
   const pav=document.createElement("div");pav.className="pav big";
-  const paintPav=()=>{pav.innerHTML="";if(p.photo){const im=document.createElement("img");im.src=p.photo;im.alt="";pav.append(im)}else pav.textContent=initial(p.n)};paintPav();
+  const paintPav=()=>{pav.innerHTML="";if(p.photo){const im=document.createElement("img");im.src=safeImgSrc(p.photo);im.alt="";pav.append(im)}else pav.textContent=initial(p.n)};paintPav();
   const pf=document.createElement("input");pf.type="file";pf.accept="image/*";pf.hidden=true;
   pf.onchange=async()=>{const f=pf.files[0];if(!f)return;try{const im=await imgFromFile(f);p.photo=shrink(im,240,.8);dirtyPerson(p);paintPav();calc()}catch(e){toast("ছবিটি পড়া যায়নি")}pf.value=""};
   const pb=document.createElement("button");pb.type="button";pb.className="mini";pb.textContent="ছবি দিন / বদলান";pb.disabled=RO;pb.onclick=()=>pf.click();
@@ -2670,7 +2674,7 @@ function seatSummaryHtml(c){
 function pdfHtml(c){
   const d=c.d,rows=personRows(c);
   const col=(THEMES[B("color")]||THEMES.green)[0];
-  let h=`<div style="background:${col};color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:16px;display:flex;gap:16px;align-items:center">${PROF.logo?`<img src="${PROF.logo}" style="width:72px;height:72px;border-radius:50%;background:#fff;object-fit:contain;flex:none">`:""}<div style="flex:1"><div style="font-size:15px;opacity:.9">${esc(B("brand")||"")}${B("brand")&&B("tag")?" · ":""}${esc(B("tag")||"")}</div><div style="font-size:30px;font-weight:700;line-height:1.3">${esc(S.title)}</div><div style="font-size:15px;opacity:.9">${S.date?"📅 "+esc(dateTxt())+" · ":""}মোট যাত্রী ${bn(c.pax)} জন</div>${busLine()?`<div style="font-size:15px;opacity:.9">🚌 ${esc(busLine())}</div>`:""}</div></div><h4>খরচের বিবরণ</h4><table>`;
+  let h=`<div style="background:${col};color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:16px;display:flex;gap:16px;align-items:center">${safeImgSrc(PROF.logo)?`<img src="${safeImgSrc(PROF.logo)}" style="width:72px;height:72px;border-radius:50%;background:#fff;object-fit:contain;flex:none">`:""}<div style="flex:1"><div style="font-size:15px;opacity:.9">${esc(B("brand")||"")}${B("brand")&&B("tag")?" · ":""}${esc(B("tag")||"")}</div><div style="font-size:30px;font-weight:700;line-height:1.3">${esc(S.title)}</div><div style="font-size:15px;opacity:.9">${S.date?"📅 "+esc(dateTxt())+" · ":""}মোট যাত্রী ${bn(c.pax)} জন</div>${busLine()?`<div style="font-size:15px;opacity:.9">🚌 ${esc(busLine())}</div>`:""}</div></div><h4>খরচের বিবরণ</h4><table>`;
   S.items.forEach(i=>{h+=`<tr><td>${esc(i[0])}</td><td class="r">${fmt(num(i[1]),0)} টাকা</td></tr>`});
   h+=`<tr class="t"><td>সর্বমোট খরচ</td><td class="r">${fmt(c.total,0)} টাকা</td></tr></table>`;
   if(c.mode==="seat"){h+=seatSummaryHtml(c)}else{
@@ -2679,7 +2683,7 @@ function pdfHtml(c){
   h+=`<tr class="t"><td>ফাস্ট সিট (${bn(c.F)} জন) জনপ্রতি</td><td class="r">${c.F>0?fmt(c.pf,d):"–"} টাকা</td></tr><tr class="t"><td>লাস্ট সিট (${bn(c.L)} জন) জনপ্রতি</td><td class="r">${c.L>0?fmt(c.pl,d):"–"} টাকা</td></tr></table>`;
   }
   h+=`<h4>প্রত্যেকের হিসাব</h4><table><tr><th>নাম</th><th>সিট নং</th><th class="r">জন</th><th class="r">মোট</th><th class="r">বাসে উত্তোলন</th><th class="r">হোস্ট পাবে</th><th class="r">জমা</th><th class="r">বাকি</th></tr>`;
-  rows.forEach(r=>{h+=`<tr><td>${esc(r.p.n)}${r.p.ok?" ✅":""}</td><td>${r.p.seats.join(", ")}</td><td class="r">${bn(r.cnt)}</td><td class="r">${fp(r.tot,d)}</td><td class="r">${fp(r.bus,d)}</td><td class="r">${fp(r.host,d)}</td><td class="r">${fp(r.paid,d)}</td><td class="r">${fp(r.due,d)}</td></tr>`});
+  rows.forEach(r=>{h+=`<tr><td>${esc(r.p.n)}${r.p.ok?" ✅":""}</td><td>${esc(r.p.seats.join(", "))}</td><td class="r">${bn(r.cnt)}</td><td class="r">${fp(r.tot,d)}</td><td class="r">${fp(r.bus,d)}</td><td class="r">${fp(r.host,d)}</td><td class="r">${fp(r.paid,d)}</td><td class="r">${fp(r.due,d)}</td></tr>`});
   const sm=k=>rows.reduce((s,r)=>s+r[k],0);
   h+=`<tr class="t"><td>মোট</td><td></td><td class="r">${bn(sm("cnt"))}</td><td class="r">${fp(sm("tot"),d)}</td><td class="r">${fp(sm("bus"),d)}</td><td class="r">${fp(sm("host"),d)}</td><td class="r">${fp(sm("paid"),d)}</td><td class="r">${fp(sm("due"),d)}</td></tr></table>`;
   const bg=boardGroups();
@@ -2711,10 +2715,11 @@ async function buildPdf(){
   el.innerHTML="";
   return pdf.output("arraybuffer");
 }
+function tsvCell(v){let t=String(v==null?"":v).replace(/[\t\r\n]+/g," ");if(/^[\s]*[=+\-@]/.test(t))t="'"+t;return t}
 function tsv(){
   const c=compute();if(c.err)return c.err;
   const L=[["নাম","সিট নং","জন","মোট খরচ","বাসে উত্তোলন","হোস্ট পাবে"].join("\t")];
-  personRows(c).forEach(r=>L.push([r.p.n,r.p.seats.join(", "),r.cnt,r.tot,r.bus,r.host].join("\t")));
+  personRows(c).forEach(r=>L.push([r.p.n,r.p.seats.join(", "),r.cnt,r.tot,r.bus,r.host].map(tsvCell).join("\t")));
   return L.join("\n");
 }
 async function fallback(kind,btn,orig){
@@ -2775,7 +2780,7 @@ function buildTkShowPanel(){
 }
 const enMoney=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const enDate=d=>{if(!d)return"";const x=new Date(d+"T00:00:00");if(isNaN(x))return"";const p2=v=>String(v).padStart(2,"0");return p2(x.getDate())+"/"+p2(x.getMonth()+1)+"/"+String(x.getFullYear()).slice(-2)};
-const enTime=t=>{if(!t)return"";const m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return t;let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m[2]+ap};
+const enTime=t=>{if(!t)return"";const m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return"";let h=+m[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m[2]+ap};
 const minus15=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");if(!m)return"";let mins=(+m[1])*60+(+m[2])-15;if(mins<0)mins+=1440;return enTime(String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"))};
 function ticketSeatMap(p){
   setLayout(S.layout,hostSeatOf(S));
@@ -2818,7 +2823,7 @@ function ticketHtml(p,c,show){
        <div style="font-size:30px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;line-height:1.2">${esc(brand)}</div>
        ${on("web")&&web?`<div style="font-size:16px;margin-top:2px">${esc(web)}</div>`:""}
      </div>
-     ${on("photo")&&p.photo?`<img src="${p.photo}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #bbb">`:""}
+     ${on("photo")&&safeImgSrc(p.photo)?`<img src="${safeImgSrc(p.photo)}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #bbb">`:""}
    </div>
    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:0 26px">
      ${[F("Passenger Name",esc(p.n||"")),
@@ -2896,8 +2901,8 @@ function openLink(url){
     if(isNativeApp()){
       if(/^(tel|sms|mailto):/i.test(url)){window.location.href=url;return}
       const Browser=capPlugin("Browser");
-      if(Browser&&Browser.open){Browser.open({url:url}).catch(()=>{window.open(url,"_blank")});return}
-      window.open(url,"_blank");return;
+      if(Browser&&Browser.open){Browser.open({url:url}).catch(()=>{window.open(url,"_blank","noopener,noreferrer")});return}
+      window.open(url,"_blank","noopener,noreferrer");return;
     }
     const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";document.body.append(a);a.click();a.remove();
   }catch(e){toast("খোলা যায়নি; কপি করে পাঠান")}
@@ -2946,8 +2951,8 @@ function receiptHtml(p,c){
   const discAmt=Math.max(0,regFare-r.tot);
   const received=r.paid,due=Math.max(0,r.due);
   const today=enDate(isoDate(new Date()));
-  const logo=PROF.logo?`<img src="${PROF.logo}" style="width:92px;height:92px;border-radius:50%;object-fit:contain;flex:none;border:2px solid #2e6b45;background:#fff">`:`<div style="width:92px;height:92px;border-radius:50%;flex:none;border:2px solid #2e6b45;background:#e4f0e7;display:flex;align-items:center;justify-content:center;font-size:38px">ট</div>`;
-  const wm=PROF.logo?`<img src="${PROF.logo}" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:340px;height:340px;border-radius:50%;object-fit:contain;opacity:.08;pointer-events:none">`:"";
+  const logo=safeImgSrc(PROF.logo)?`<img src="${safeImgSrc(PROF.logo)}" style="width:92px;height:92px;border-radius:50%;object-fit:contain;flex:none;border:2px solid #2e6b45;background:#fff">`:`<div style="width:92px;height:92px;border-radius:50%;flex:none;border:2px solid #2e6b45;background:#e4f0e7;display:flex;align-items:center;justify-content:center;font-size:38px">ট</div>`;
+  const wm=safeImgSrc(PROF.logo)?`<img src="${safeImgSrc(PROF.logo)}" style="position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:340px;height:340px;border-radius:50%;object-fit:contain;opacity:.08;pointer-events:none">`:"";
   const row=(l,v)=>`<div style="display:flex;align-items:flex-end;gap:6px;font-size:19px;margin:17px 0"><span style="white-space:nowrap">${l}:</span><span style="flex:1;border-bottom:2px dotted #555;padding:0 4px 1px;min-height:24px;min-width:0;overflow-wrap:break-word">${v||""}</span></div>`;
   const row2=(l1,v1,l2,v2)=>`<div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 26px"><div style="min-width:0">${row(l1,v1)}</div><div style="min-width:0">${row(l2,v2)}</div></div>`;
   const box=(l,v)=>`<div style="display:flex;align-items:center;gap:10px;font-size:19px;margin:17px 0"><span style="white-space:nowrap">${l}:</span><span style="flex:1;background:#fff;border:1.5px solid #b9cdbd;border-radius:10px;padding:7px 12px;font-weight:700;min-height:26px;min-width:0;overflow-wrap:break-word">${v}</span></div>`;
@@ -3091,6 +3096,8 @@ async function fullBackupShare(){
     await new Promise(r=>setTimeout(r,700));
     const keys=["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"],storage={};
     keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
+    /* ব্যাকআপ ফাইলে পাসওয়ার্ড/PIN-এর যাচাই-মান যাবে না */
+    try{const hs=JSON.parse(storage["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))storage["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}))}catch(e){}
     let main={};try{main=JSON.parse(storage["trip-hisab-v5"]||"{}")}catch(e){throw new Error("ডেটা পড়া যায়নি")}
     if(!main||!main.trips||typeof main.trips!=="object")throw new Error("ট্রিপের ডেটা পাওয়া যায়নি");
     const payload={app:"NexGo Tour Manager",format:"nexgo-full-backup",version:1,createdAt:new Date().toISOString(),storage};
@@ -3112,6 +3119,7 @@ async function fullBackupShare(){
 }
 function restoreFullBackup(file){
   if(!file)return;
+  if(!isSuper()){toast("ব্যাকআপ ফিরিয়ে আনা শুধু সুপার অ্যাডমিন পারবেন");return}
   const reader=new FileReader();
   reader.onload=()=>{
     try{
@@ -3120,8 +3128,12 @@ function restoreFullBackup(file){
       const raw=payload.storage["trip-hisab-v5"];if(!raw)throw new Error("ব্যাকআপে ট্রিপের তথ্য নেই");
       const main=JSON.parse(raw);if(!main||!main.trips||typeof main.trips!=="object")throw new Error("ব্যাকআপের ডেটা সঠিক নয়");
       const count=Object.keys(main.trips).length;
+      try{window.__nexgoHostSecrets=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]")}catch(e){window.__nexgoHostSecrets=[]}
       if(!confirm("এই ব্যাকআপে "+bn(count)+"টি ট্রিপ রয়েছে। বর্তমান ফোনের NexGo ডেটা এর দ্বারা প্রতিস্থাপিত হবে। আগে বর্তমান ডেটার ব্যাকআপ নিয়েছেন তো? চালিয়ে যাবেন?"))return;
       ["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k]);else localStorage.removeItem(k)});
+      /* ব্যাকআপে যাচাই-মান থাকে না — এই ডিভাইসে আগে থেকে থাকলে তা রেখে দেওয়া হয়,
+         না থাকলে সিঙ্ক থেকে সার্ভার-যাচাইয়ে লগইন হবে */
+      try{const cur=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]");const keep={};(window.__nexgoHostSecrets||[]).forEach(h=>{if(h&&h.id)keep[h.id]=h});if(Array.isArray(cur)&&Object.keys(keep).length)localStorage.setItem("nexgo-hosts-v1",JSON.stringify(cur.map(h=>{const o=keep[h.id];if(!o)return h;const c={...h};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]});return c})))}catch(e){}
       // Preference keys added later: restore when present, but never wipe current prefs for older backups that lack them.
       ["nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k])});
       alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে। অ্যাপটি এখন রিফ্রেশ হবে।");location.reload();
@@ -3135,9 +3147,9 @@ function contactsRead(){try{const a=JSON.parse(localStorage.getItem(CONTACT_KEY)
 function contactsWrite(a){localStorage.setItem(CONTACT_KEY,JSON.stringify(a));renderContacts()}
 function clearContactForm(){["ctId","ctName","ctPhone","ctAlt","ctNote"].forEach(id=>$(id).value="");$("ctType").value="হোটেল";$("ctFormTitle").textContent="নতুন যোগাযোগ যোগ করুন";$("ctSave").textContent="যোগাযোগ সংরক্ষণ"}
 function renderContacts(){const list=$("ctList");if(!list)return;const q=($("ctSearch").value||"").trim().toLowerCase();const a=contactsRead().filter(c=>[c.type,c.name,c.phone,c.alt,c.note].join(" ").toLowerCase().includes(q));$("ctCount").textContent=bn(a.length)+"টি";list.innerHTML=a.length?a.sort((x,y)=>(x.name||"").localeCompare(y.name||"","bn")).map(c=>`<div class="contact-item"><div class="contact-top"><div><b>${esc(c.name||"নাম নেই")}</b><div class="contact-muted">${esc(c.type||"অন্যান্য")}</div></div><span class="contact-muted">${esc(c.phone||"")}</span></div>${c.alt?`<div class="contact-muted">বিকল্প: ${esc(c.alt)}</div>`:""}${c.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(c.note)}</p>`:""}<div class="contact-actions">${c.phone?`<a href="tel:${encodeURIComponent(c.phone)}">কল করুন</a><a href="https://wa.me/${(c.phone||"").replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>`:""}<button type="button" data-edit-contact="${esc(c.id)}">সম্পাদনা</button><button type="button" data-del-contact="${esc(c.id)}">মুছুন</button></div></div>`).join(""):`<p class="note">এখনো কোনো যোগাযোগ সংরক্ষণ করা হয়নি। উপরের ফর্ম থেকে যোগ করুন।</p>`;}
-function saveContact(){const name=$("ctName").value.trim(),phone=$("ctPhone").value.trim();if(!name){toast("প্রতিষ্ঠান বা ব্যক্তির নাম লিখুন");return}if(!phone){toast("মোবাইল নম্বর লিখুন");return}const a=contactsRead(),id=$("ctId").value||("ct-"+Date.now());const c={id,type:$("ctType").value,name,phone,alt:$("ctAlt").value.trim(),note:$("ctNote").value.trim(),updatedAt:new Date().toISOString()};const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]=c;else a.push(c);contactsWrite(a);clearContactForm();toast("যোগাযোগ সংরক্ষণ হয়েছে")}
+function saveContact(){if(!isSuper()&&!can("pax")&&!can("settings")){toast("যোগাযোগ বদলানোর অনুমতি নেই");return}const name=$("ctName").value.trim(),phone=$("ctPhone").value.trim();if(!name){toast("প্রতিষ্ঠান বা ব্যক্তির নাম লিখুন");return}if(!phone){toast("মোবাইল নম্বর লিখুন");return}const a=contactsRead(),id=$("ctId").value||("ct-"+Date.now());const c={id,type:$("ctType").value,name,phone,alt:$("ctAlt").value.trim(),note:$("ctNote").value.trim(),updatedAt:new Date().toISOString()};const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]=c;else a.push(c);contactsWrite(a);clearContactForm();toast("যোগাযোগ সংরক্ষণ হয়েছে")}
 function editContact(id){const c=contactsRead().find(x=>x.id===id);if(!c)return;$("ctId").value=c.id;$("ctType").value=c.type||"অন্যান্য";$("ctName").value=c.name||"";$("ctPhone").value=c.phone||"";$("ctAlt").value=c.alt||"";$("ctNote").value=c.note||"";$("ctFormTitle").textContent="যোগাযোগ সম্পাদনা করুন";$("ctSave").textContent="পরিবর্তন সংরক্ষণ";window.scrollTo({top:0,behavior:"smooth"})}
-function deleteContact(id){if(!confirm("এই যোগাযোগটি মুছে ফেলবেন?"))return;contactsWrite(contactsRead().filter(c=>c.id!==id));toast("যোগাযোগ মুছে ফেলা হয়েছে")}
+function deleteContact(id){if(!isSuper()&&!can("pax")&&!can("settings")){toast("যোগাযোগ মোছার অনুমতি নেই");return}if(!confirm("এই যোগাযোগটি মুছে ফেলবেন?"))return;contactsWrite(contactsRead().filter(c=>c.id!==id));toast("যোগাযোগ মুছে ফেলা হয়েছে")}
 async function copyDay(src,dst){
   if(!store||RO)return;
   if(!canTripCreate()){toast("ট্রিপ তৈরির অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return}
@@ -3827,22 +3839,21 @@ function genRecovery(){
   $("recCode").textContent=code;$("recDlg").hidden=false;
   return code;
 }
-let recTries=0,recLockUntil=0;
 async function tryRecover(){
   const err=$("recErr");
-  if(Date.now()<recLockUntil){err.textContent="অনেকবার ভুল হয়েছে — কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।";return}
+  if(authTryBlocked("rec",err))return;
   const code=recNorm($("recIn").value),np=($("recNewPin").value||"").trim(),pins=pinsRead();
   if(!pins.rec){err.textContent="রিকভারি কোড বসানো নেই। অ্যাপের ডেটা না মুছে উদ্ধার সম্ভব নয় — ব্যাকআপ থাকলে অন্য ফোনে ফিরিয়ে আনুন।";return}
   if(pinHash("rec::"+code)!==pins.rec){
-    recTries++;err.textContent="রিকভারি কোড সঠিক নয়, আবার দেখে লিখুন।";
-    if(recTries>=5){recLockUntil=Date.now()+60000;recTries=0;err.textContent="৫ বার ভুল হয়েছে — ১ মিনিট অপেক্ষা করুন।"}
+    authTryFail("rec",err,"রিকভারি কোড সঠিক নয়, আবার দেখে লিখুন।");
     return;
   }
+  authTryOk("rec");
   if(!/^\d{4,8}$/.test(np)){err.textContent="নতুন PIN ৪-৮ সংখ্যার হতে হবে।";return}
   if(pins.staff&&!$("recClearStaff").checked&&pinHash(np)===pins.staff){err.textContent="নতুন এডমিন PIN স্টাফ PIN-এর মতো হতে পারবে না।";return}
   pins.admin=pinHash(np);
   if($("recClearStaff").checked)delete pins.staff;
-  pinsWrite(pins);recTries=0;
+  pinsWrite(pins);
   const rec=superRecord();
   if(rec){await setSuperPin(rec,np);const a=hostsRead(),t=a.find(x=>x.id===rec.id);if(t){Object.assign(t,rec);hostTouch(t);hostsWrite(a)}}
   try{sessionStorage.setItem("nexgo-role","admin")}catch(e){}
@@ -3900,17 +3911,32 @@ async function hostHash(text,prefix){
 }
 /* নতুন যাচাই-মান: ইমেইল-নিরপেক্ষ (Sheet/প্যানেল থেকে ইমেইল বদলালেও পাসওয়ার্ড থাকে)।
    Apps Script-ও ঠিক এই সূত্রেই হ্যাশ করে: "nexgo-host2::salt::password" */
-function hostVerifier(salt,password){return hostHash("nexgo-host2::"+salt+"::"+String(password||"").trim(),"s256v2:")}
+const PBKDF2_ITER=10000;
+async function pbkdf2Hex(material,salt,iter){
+  if(crypto&&crypto.subtle&&crypto.subtle.importKey){
+    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(material),"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(String(salt||"")),iterations:iter,hash:"SHA-256"},key,256);
+    return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  return hostHash(material+"::"+salt+"::"+iter,"h2:");
+}
+async function hostVerifier(salt,password){return "pbkdf2:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-host3::"+String(password||"").trim(),salt,PBKDF2_ITER))}
+function hostVerifierV2(salt,password){return hostHash("nexgo-host2::"+salt+"::"+String(password||"").trim(),"s256v2:")}
 /* পুরনো যাচাই-মান (আগের সংস্করণ): ইমেইল-নির্ভর — শুধু লগইন যাচাইয়ে ব্যবহার হয় */
 function hostVerifierLegacy(salt,email,password){return hostHash("nexgo-host::"+salt+"::"+String(email||"").trim().toLowerCase()+"::"+String(password||"").trim(),"s256:")}
 async function verifyHostPassword(h,email,password){
   if(!h||!h.verifier)return "";
-  if(await hostVerifier(h.salt||"",password)===h.verifier)return "v2";
+  if(String(h.verifier).indexOf("pbkdf2:")===0){
+    const iter=Number(String(h.verifier).split(":")[1])||PBKDF2_ITER;
+    const v="pbkdf2:"+iter+":"+(await pbkdf2Hex("nexgo-host3::"+String(password||"").trim(),h.salt||"",iter));
+    return v===h.verifier?"v3":"";
+  }
+  if(await hostVerifierV2(h.salt||"",password)===h.verifier)return "v2";
   if(await hostVerifierLegacy(h.salt||"",email,password)===h.verifier)return "legacy";
   return "";
 }
-function genHostPassword(){try{const b=new Uint8Array(3);crypto.getRandomValues(b);return String(100000+((b[0]<<16|b[1]<<8|b[2])%900000))}catch(e){return String(100000+Math.floor(Math.random()*900000))}}
-function validHostPassword(pw){return typeof pw==="string"&&pw.trim().length>=4&&pw.trim().length<=20}
+function genHostPassword(){const abc="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";try{const b=new Uint8Array(10);crypto.getRandomValues(b);return [...b].map(x=>abc[x%abc.length]).join("")}catch(e){let o="";for(let i=0;i<10;i++)o+=abc[Math.floor(Math.random()*abc.length)];return o}}
+function validHostPassword(pw){return typeof pw==="string"&&pw.trim().length>=8&&pw.trim().length<=64}
 let lastInvite=null;
 function inviteText(h,password){
   const brand=(PROF&&PROF.brand)||"NexGo Tour Manager";
@@ -4015,7 +4041,7 @@ function renderHosts(){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
       if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
       if(visibleHosts().some(x=>x.id!==h.id&&x.email===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
-      if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৪-২০ অক্ষরের হতে হবে");return}
+      if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
       const emailChanged=email!==t.email;
       const legacy=t.verifier&&t.verifier.indexOf("s256v2:")!==0&&t.verifier.indexOf("h2:")!==0;
@@ -4064,7 +4090,7 @@ async function addHost(){
   if(email===String(PROF.superEmail||"").trim().toLowerCase()||(superRecord()&&superRecord().email===email)){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
   const a=hostsRead();
   if(a.some(h=>!h.deleted&&h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/পাসওয়ার্ড বদলান");return}
-  if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৪-২০ অক্ষরের হতে হবে");$("hPass").focus();return}
+  if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");$("hPass").focus();return}
   if(!pass)pass=genHostPassword();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
   const salt=hostSalt(),now=Date.now();
@@ -4084,7 +4110,7 @@ async function addHost(){
    শুধু PIN, হোস্ট হলে সরাসরি প্রবেশ। লগআউট/ব্যবহারকারী বদলে মনে রাখা মুছে যায়। */
 const REMEMBER_KEY="nexgo-remember-v1";
 let pendingSuperId="",pinMode="legacy",authOverlay="",setupStep=1,setupForce=false,setupDismissed=false;
-function rememberRead(){try{return JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null")}catch(e){return null}}
+function rememberRead(){try{const r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null");if(r&&r.at&&Date.now()-r.at>30*24*3600*1000){localStorage.removeItem(REMEMBER_KEY);return null}return r}catch(e){return null}}
 function rememberWrite(o){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({...o,at:Date.now()}))}catch(e){}}
 function rememberClear(){try{localStorage.removeItem(REMEMBER_KEY)}catch(e){}}
 function localProfile(){try{return JSON.parse(localStorage.getItem("trip-prof")||"{}")||{}}catch(e){return{}}}
@@ -4111,7 +4137,7 @@ function loginBrandRender(){
   $("loginSub").textContent=brand?"NexGo Tour Manager":"ট্যুর বাস বুকিং ও হিসাব";
   const lg=$("loginLogo");lg.innerHTML="";
   const logo=(PROF&&PROF.logo)||pr.logo;
-  if(logo){const im=document.createElement("img");im.src=logo;im.alt="লোগো";lg.append(im)}
+  if(logo){const im=document.createElement("img");im.src=safeImgSrc(logo);im.alt="লোগো";lg.append(im)}
   else lg.textContent=initial(brand||"ট্যুর হিসাব");
 }
 function showAuthSection(name){
@@ -4123,27 +4149,34 @@ function showSetupStep(n){
   [1,2].forEach(i=>{$("setupStep"+i).hidden=i!==n;$("setupDot"+i).classList.toggle("on",i<=n)});
 }
 /* ভুল চেষ্টার সীমা: ৫ বার ভুল হলে ১ মিনিট অপেক্ষা */
-function authTryState(kind){try{return JSON.parse(sessionStorage.getItem("nexgo-try-"+kind)||"{}")}catch(e){return{}}}
+function authTryState(kind){try{return JSON.parse(localStorage.getItem("nexgo-try-"+kind)||"{}")}catch(e){return{}}}
 function authTryBlocked(kind,err){
   const st=authTryState(kind);
-  if(st.until&&Date.now()<st.until){err.textContent="অনেকবার ভুল হয়েছে — ১ মিনিট অপেক্ষা করে আবার চেষ্টা করুন।";return true}
+  if(st.until&&Date.now()<st.until){err.textContent="অনেকবার ভুল হয়েছে — কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।";return true}
   return false;
 }
 function authTryFail(kind,err,msg){
   const st=authTryState(kind);st.n=(st.n||0)+1;
-  if(st.n>=5){st.until=Date.now()+60000;st.n=0;err.textContent="৫ বার ভুল হয়েছে — ১ মিনিট অপেক্ষা করুন।"}
+  if(st.n>=5){st.level=Math.min(4,(st.level||0)+1);const mins=[1,5,15,30][st.level-1]||30;st.until=Date.now()+mins*60000;st.n=0;err.textContent="অনেকবার ভুল হয়েছে — "+bn(mins)+" মিনিট অপেক্ষা করুন।"}
   else err.textContent=msg;
-  try{sessionStorage.setItem("nexgo-try-"+kind,JSON.stringify(st))}catch(e){}
+  try{localStorage.setItem("nexgo-try-"+kind,JSON.stringify(st))}catch(e){}
 }
-function authTryOk(kind){try{sessionStorage.removeItem("nexgo-try-"+kind)}catch(e){}}
-function superPinVerifier(salt,pin){return hostHash("nexgo-super-pin::"+salt+"::"+String(pin||"").trim(),"s256pin:")}
+function authTryOk(kind){try{localStorage.removeItem("nexgo-try-"+kind)}catch(e){}}
+async function superPinVerifier(salt,pin){return "pbkdf2pin:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-super-pin3::"+String(pin||"").trim(),salt,PBKDF2_ITER))}
+function superPinVerifierLegacy(salt,pin){return hostHash("nexgo-super-pin::"+salt+"::"+String(pin||"").trim(),"s256pin:")}
 async function setSuperPin(rec,pin){
   rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);
   const pins=pinsRead();pins.admin=pinHash(String(pin).trim());pinsWrite(pins);
 }
 async function verifySuperPin(rec,pin){
   pin=String(pin||"").trim();
-  if(rec&&rec.pinVerifier)return await superPinVerifier(rec.pinSalt||"",pin)===rec.pinVerifier;
+  if(rec&&rec.pinVerifier){
+    if(String(rec.pinVerifier).indexOf("pbkdf2pin:")===0){
+      const iter=Number(String(rec.pinVerifier).split(":")[1])||PBKDF2_ITER;
+      return ("pbkdf2pin:"+iter+":"+(await pbkdf2Hex("nexgo-super-pin3::"+pin,rec.pinSalt||"",iter)))===rec.pinVerifier;
+    }
+    return await superPinVerifierLegacy(rec.pinSalt||"",pin)===rec.pinVerifier;
+  }
   const pins=pinsRead();
   return !!(pins.admin&&pinHash(pin)===pins.admin);
 }
@@ -4198,8 +4231,11 @@ function claimErrText(e){
   if(/email in use/i.test(m))return "এই ইমেইলে আগেই হোস্ট আছে — সুপার অ্যাডমিনের আলাদা ইমেইল দিন।";
   try{return gsErrText(e)}catch(_){return m||"অজানা ত্রুটি"}
 }
+function validSheetUrl(url){
+  try{const u=new URL(url);return u.protocol==="https:"&&u.hostname==="script.google.com"&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)}catch(e){return false}
+}
 function validSheetUrlSecret(url,secret){
-  if(!url||url.indexOf("script.google.com")<0||url.indexOf("/exec")<0)return "Google Sheet-এর Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান।";
+  if(!validSheetUrl(url))return "Google Sheet-এর Web App URL ঠিক নয় — Deploy থেকে পাওয়া https://script.google.com/macros/s/…/exec লিংকটা বসান।";
   if(!secret||secret.length<6)return "গোপন কোড দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)। গোপন কোড ছাড়া সুপার অ্যাডমিন তৈরি হবে না।";
   return "";
 }
@@ -4210,7 +4246,7 @@ function applyClaimedSuper(data,url,secret,rec,pin){
   try{localStorage.setItem(GS_KEY,JSON.stringify({url,secret}))}catch(e){}
   try{gsCfg={url,secret}}catch(e){}
   if(data&&data.storage){
-    let remote=gsStripStorage(data.storage);
+    let remote=gsStripStorage(syncWhitelist(data.storage));
     try{remote=mergeHostsStorage(remote)}catch(e){}
     const withPhotos=gsRestorePhotos(remote);
     Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
@@ -4223,6 +4259,7 @@ function applyClaimedSuper(data,url,secret,rec,pin){
   try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}
   const pins=pinsRead();pins.admin=pinHash(String(pin).trim());pinsWrite(pins);
   saveProfilePatch({...localProf,superName:rec.name,superEmail:rec.email});
+  superProofPin=String(pin||"").trim();
   try{sessionStorage.setItem("nexgo-role","admin");sessionStorage.removeItem("nexgo-host-id")}catch(e){}
   rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
 }
@@ -4252,11 +4289,11 @@ async function tryEmailLogin(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("hostEmail").focus();return}
   if(!pass){err.textContent="পাসওয়ার্ড দিন।";$("hostCode").focus();return}
   const sup=superRecord();
-  if(sup&&sup.email===email){
+  if(sup&&sup.email===email&&sup.verifier){
     const how=await verifyHostPassword(sup,email,pass);
     if(!how){authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন।");$("hostCode").value="";return}
     authTryOk("login");
-    if(how==="legacy"){
+    if(how&&how!=="v3"){
       const a=hostsRead(),t=a.find(x=>x.id===sup.id);
       if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a)}
     }
@@ -4269,18 +4306,43 @@ async function tryEmailLogin(){
     return;
   }
   const h=visibleHosts().find(x=>x.email===email);
-  if(h){
-    if(h.active===false){err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return}
+  if(h&&h.active===false){err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return}
+  if(h&&h.verifier){
     const how=await verifyHostPassword(h,email,pass);
     if(!how){authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");$("hostCode").value="";return}
     authTryOk("login");
-    if(how==="legacy"){
+    if(how&&how!=="v3"){
       const a=hostsRead(),t=a.find(x=>x.id===h.id);
       if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);hostTouch(t);hostsWrite(a)}
     }
+    ownProof={id:h.id,password:pass};
     rememberWrite({role:"host",id:h.id,email:h.email,name:h.name||""});
     finishLogin("host",h.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(h.name||h.email));
     return;
+  }
+  /* নতুন ডিভাইসে যাচাই-মান থাকে না — Google Sheet সার্ভারেই যাচাই হয় */
+  if((sup&&sup.email===email&&!sup.verifier)||(h&&!h.verifier)||(!sup&&!h)){
+    try{
+      const sv=await serverLoginVerify(email,pass,"");
+      if(sv&&sv.ok){
+        authTryOk("login");
+        if(sv.storage){const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});if(sv.ts)gsSetTs(sv.ts)}
+        if(sv.role==="super"){
+          pendingSuperId=sv.id;pinMode="super";pendingLoginPass=pass;
+          $("pinTitle").textContent="PIN দিন";
+          $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
+          $("pinWho").hidden=false;$("pinWhoName").textContent=sv.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=sv.email;
+          err.textContent="";showAuthSection("pinMain");
+          setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80);
+          return;
+        }
+        const hh=visibleHosts().find(x=>x.id===sv.id);
+        if(hh){ownProof={id:hh.id,password:pass};rememberWrite({role:"host",id:hh.id,email:hh.email,name:hh.name||""});
+          /* অফলাইন লগইনের জন্য এই ডিভাইসে যাচাই-মান তৈরি */
+          const a=hostsRead(),t=a.find(x=>x.id===hh.id);if(t&&!t.verifier){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
+          finishLogin("host",hh.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(hh.name||hh.email));return}
+      }
+    }catch(e){/* সার্ভার যাচাই না হলে নিচের বার্তা */ }
   }
   const pr=localProfile();
   if(!sup&&pr.superEmail&&String(pr.superEmail).trim().toLowerCase()===email){
@@ -4296,9 +4358,15 @@ async function tryUnlock(){
   if(pinMode==="super"||pinMode==="remember"){
     const sup=superRecord();
     if(!sup){err.textContent="সুপার অ্যাডমিনের তথ্য পাওয়া যায়নি — ইমেইল দিয়ে লগইন করুন।";showAuthSection("loginMain");return}
-    if(await verifySuperPin(sup,v)){
+    let pinOk=await verifySuperPin(sup,v);
+    if(!pinOk&&!sup.pinVerifier&&pendingLoginPass){
+      try{const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);pinOk=!!(sv&&sv.ok&&sv.pinOk)}catch(e){}
+    }
+    if(pinOk){
       authTryOk("pin");
-      if(!sup.pinVerifier){await setSuperPin(sup,v);const a=hostsRead(),t=a.find(x=>x.id===sup.id);if(t){Object.assign(t,sup);hostTouch(t);hostsWrite(a)}}
+      if(!sup.pinVerifier||String(sup.pinVerifier).indexOf("pbkdf2pin:")!==0){await setSuperPin(sup,v);const a=hostsRead(),t=a.find(x=>x.id===sup.id);if(t){Object.assign(t,sup);if(pendingLoginPass&&!t.verifier){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pendingLoginPass)}try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}}
+      pendingLoginPass="";
+      superProofPin=v;
       rememberWrite({role:"admin",id:sup.id,email:sup.email,name:sup.name||""});
       finishLogin("admin",null,"সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
       if(!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},500);
@@ -4329,18 +4397,26 @@ function openPasswordChange(first){
   authOverlay="passchange";
   $("pinLock").hidden=false;
   $("hostPassLead").textContent=first?"চাইলে নিজের পাসওয়ার্ড বদলে নিন। ইমেইল বদলানো যাবে না।":"নতুন পাসওয়ার্ড বসান। ইমেইল বদলানো যাবে না।";
-  $("hpNew").value="";$("hpNew2").value="";$("hpErr").textContent="";
+  $("hpCur").value="";$("hpNew").value="";$("hpNew2").value="";$("hpErr").textContent="";
+  const rec0=role==="admin"?superRecord():currentHost();
+  $("hpSkip").hidden=!!(rec0&&rec0.mustChange);
   showAuthSection("hostPassMain");
   setTimeout(()=>{try{$("hpNew").focus()}catch(e){}},80);
 }
 async function saveOwnPassword(){
   const role=roleNow(),err=$("hpErr");
   const p1=($("hpNew").value||"").trim(),p2=($("hpNew2").value||"").trim();
-  const min=role==="admin"?6:4;
-  if(p1.length<min||p1.length>20){err.textContent="পাসওয়ার্ড "+bn(min)+"-২০ অক্ষরের হতে হবে।";return}
+  if(p1.length<8||p1.length>64){err.textContent="পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে।";return}
   if(p1!==p2){err.textContent="দুইবারের পাসওয়ার্ড মিলছে না।";return}
   const cur=role==="admin"?superRecord():currentHost();
   if(!cur){err.textContent="লগইনের তথ্য পাওয়া যায়নি।";return}
+  const curPass=($("hpCur").value||"").trim();
+  if(!curPass){err.textContent="বর্তমান পাসওয়ার্ড দিন।";return}
+  let curOk=false;
+  if(cur.verifier)curOk=!!(await verifyHostPassword(cur,cur.email,curPass));
+  if(!curOk){try{const sv=await serverLoginVerify(cur.email,curPass,"");curOk=!!(sv&&sv.ok)}catch(e){}}
+  if(!curOk){err.textContent="বর্তমান পাসওয়ার্ড সঠিক নয়।";return}
+  if(role==="host")ownProof={id:cur.id,password:curPass};
   const a=hostsRead(),t=a.find(x=>x.id===cur.id);if(!t)return;
   t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,p1);t.mustChange=false;hostTouch(t);
   hostsWrite(a);
@@ -4361,7 +4437,7 @@ function renderSuperAcct(){
       '<div><label>গোপন কোড (Apps Script-এর SECRET)</label><input id="migGsSecret" type="password" autocomplete="off" value="'+esc((gsCfgRead()||{}).secret||"")+'" placeholder="গোপন কোড"></div></div>'+
       '<div class="grid"><div><label>সুপার অ্যাডমিনের নাম</label><input id="migName" type="text" value="'+esc(pr.superName||"")+'" placeholder="আপনার নাম"></div>'+
       '<div><label>ইমেইল</label><input id="migEmail" type="email" inputmode="email" value="'+esc(pr.superEmail||"")+'" placeholder="admin@example.com"></div>'+
-      '<div><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="migPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div>'+
+      '<div><label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="migPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div>'+
       '<div><label>পাসওয়ার্ড আবার দিন</label><input id="migPass2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড"></div>'+
       '<div><label>'+(pins.admin?'আপনার বর্তমান PIN':'PIN (৪-৮ সংখ্যা)')+'</label><input id="migPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••"></div>'+
       '</div><div class="btns"><button class="btn" id="migSave" type="button">সুপার অ্যাডমিন লগইন সেট করুন</button></div>';
@@ -4372,7 +4448,7 @@ function renderSuperAcct(){
       if(!name){toast("সুপার অ্যাডমিনের নাম লিখুন");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
       if(visibleHosts().some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
-      if(p1.length<6||p1.length>20){toast("পাসওয়ার্ড ৬-২০ অক্ষরের হতে হবে");return}
+      if(p1.length<8||p1.length>64){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
       if(p1!==p2){toast("দুইবারের পাসওয়ার্ড মিলছে না");return}
       if(!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
       if(pinsRead().admin&&pinHash(pin)!==pinsRead().admin){toast("বর্তমান PIN মিলছে না — ঠিক PIN দিন");return}
@@ -4411,7 +4487,7 @@ function renderSuperAcct(){
     if(!name){toast("নাম লিখুন");return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
     if(visibleHosts().some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
-    if(pass&&(pass.length<6||pass.length>20)){toast("পাসওয়ার্ড ৬-২০ অক্ষরের হতে হবে");return}
+    if(pass&&(pass.length<8||pass.length>64)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
     if(pin&&!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
     const {rec,list}=await upsertSuperRecord(name,email,pass||null,pin||null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
@@ -4428,7 +4504,7 @@ function setupValidate1(){
   const pin=($("suPin").value||"").trim(),pin2=($("suPin2").value||"").trim();
   if(!name){err.textContent="সুপার অ্যাডমিনের নাম লিখুন।";$("suName").focus();return false}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("suEmail").focus();return false}
-  if(p1.length<6||p1.length>20){err.textContent="পাসওয়ার্ড ৬-২০ অক্ষরের হতে হবে।";$("suPass").focus();return false}
+  if(p1.length<8||p1.length>64){err.textContent="পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে।";$("suPass").focus();return false}
   if(p1!==p2){err.textContent="দুইবারের পাসওয়ার্ড মিলছে না।";$("suPass2").focus();return false}
   if(!/^\d{4,8}$/.test(pin)){err.textContent="PIN ৪-৮ সংখ্যার হতে হবে।";$("suPin").focus();return false}
   if(pin!==pin2){err.textContent="দুইবারের PIN মিলছে না।";$("suPin2").focus();return false}
@@ -4471,7 +4547,7 @@ async function finishSetup(){
 }
 function saveLoginSync(){
   const url=($("loginGsUrl").value||"").trim(),secret=($("loginGsSecret").value||"").trim(),err=$("hostErr");
-  if(url.indexOf("script.google.com")<0||url.indexOf("/exec")<0){err.textContent="Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান।";return}
+  if(!validSheetUrl(url)){err.textContent="Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান।";return}
   if(secret.length<6){err.textContent="গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)।";return}
   const prev=gsCfgRead();
   try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}))}catch(e){}
@@ -4560,7 +4636,7 @@ function fbState(t){const e=$("fbState");if(e)e.textContent=t}
 function fbPayload(){
   const storage={};
   ["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
-  return storage;
+  return stripHostSecretsLocal(storage);
 }
 function fbPush(){
   if(!fbDb||fbApplying)return;
@@ -4579,7 +4655,7 @@ function fbApplyRemote(data){
   const sig=JSON.stringify(data.storage);
   if(sig===JSON.stringify(fbPayload())){try{localStorage.setItem(FB_TS_KEY,String(data.ts))}catch(e){}return}
   fbApplying=true;
-  Object.entries(data.storage).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
+  Object.entries(mergeHostsStorage(syncWhitelist(data.storage))).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
   try{localStorage.setItem(FB_TS_KEY,String(data.ts))}catch(e){}
   fbState("অন্য ডিভাইস থেকে নতুন তথ্য এসেছে — রিফ্রেশ হচ্ছে…");
   setTimeout(()=>location.reload(),600);
@@ -4632,10 +4708,16 @@ function gsStripStorage(storage){
   });
   return out;
 }
+function stripHostSecretsLocal(storage,keepIds){
+  const out={...storage};
+  try{const hs=JSON.parse(out["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))out["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{if(keepIds&&(keepIds==="all"||keepIds.indexOf(h.id)>=0))return h;const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}))}catch(e){}
+  return out;
+}
 function gsPayload(){
   const storage={};
   ["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
-  return gsStripStorage(storage);
+  const keep=(typeof superProofPin!=="undefined"&&superProofPin)?"all":(typeof ownProof!=="undefined"&&ownProof?[ownProof.id]:null);
+  return gsStripStorage(stripHostSecretsLocal(storage,keep));
 }
 function gsSig(storage){
   const o={};
@@ -4717,10 +4799,22 @@ function gsUrlWith(action){
   const sep=gsCfg.url.indexOf("?")>=0?"&":"?";
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
+let superProofPin="",ownProof=null,pendingLoginPass="";
 async function gsPull(){
-  const data=await gsFetchJson(gsUrlWith("pull"));
+  let data;
+  try{
+    data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({secret:gsCfg.secret,action:"pull"})});
+  }catch(e){
+    // পুরনো Apps Script হলে আগের GET পদ্ধতি (নতুন কোড বসালে POST-ই চলবে)
+    data=await gsFetchJson(gsUrlWith("pull"));
+  }
   if(data.ts)gsKnownTs=Math.max(gsKnownTs,data.ts);
   return data;
+}
+async function serverLoginVerify(email,password,pin){
+  const cfg=gsCfgRead();if(!cfg||!cfg.url||!cfg.secret)return null;
+  return gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email,password,pin:pin||""})});
 }
 async function gsPush(force){
   if(!gsCfg||gsApplying||gsBusy)return false;
@@ -4729,7 +4823,10 @@ async function gsPush(force){
   gsBusy=true;
   try{
     const ts=Math.max(Date.now(),gsKnownTs+1,gsLocalTs()+1);
-    const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({secret:gsCfg.secret,ts:ts,storage:storage})});
+    const body={secret:gsCfg.secret,ts:ts,storage:storage};
+    if(superProofPin)body.hostProof={pin:superProofPin};
+    if(ownProof)body.ownProof=ownProof;
+    const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
     if(data.ignored){
       gsState("Sheet-এ আরও নতুন তথ্য আছে — সেটাই আনা হচ্ছে…");
       gsBusy=false;
@@ -4756,15 +4853,18 @@ function mergeHostsStorage(remote){
       if(!h||!h.id)return;
       const r=byId[h.id];
       if(!r||(Number(h.updatedAt)||0)>(Number(r.updatedAt)||0))byId[h.id]=h;
+      else if(r&&!r.verifier&&h.verifier){const c={...r};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(h[f])c[f]=h[f]});byId[h.id]=c}
     });
     remote={...remote,"nexgo-hosts-v1":JSON.stringify(Object.values(byId))};
   }catch(e){}
   return remote;
 }
+const SYNC_KEYS=["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"];
+function syncWhitelist(storage){const out={};SYNC_KEYS.forEach(k=>{if(storage&&Object.prototype.hasOwnProperty.call(storage,k))out[k]=storage[k]});return out}
 function gsApplyRemote(data){
   if(!data||!data.storage||!data.ts)return false;
   if(data.ts<=gsLocalTs())return false;
-  const remote=mergeHostsStorage(gsStripStorage(data.storage));
+  const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(data.storage)));
   if(gsSig(remote)===gsSig(gsPayload())){gsSetTs(data.ts);gsLastSig=gsSig(remote);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
   const withPhotos=gsRestorePhotos(remote);
@@ -4840,6 +4940,7 @@ function initNew(){
   [["ebPct","ebPct"],["ebAmt","ebAmt"],["agentComm","agentComm"]].forEach(([id,k])=>{$(id).oninput=()=>{if(!S)return;S[k]=$(id).value===""?0:num($(id).value);dirtyMeta();calc()}});
   $("ebDate").onchange=()=>{if(!S)return;S.ebDate=$("ebDate").value;dirtyMeta();calc()};
   $("cpnAdd").onclick=()=>{
+    if(!isSuper()&&!can("expense")){toast("কুপন বানানোর অনুমতি নেই");return}
     if(!S)return;
     const code=($("cpnCode").value||"").trim().toUpperCase(),pct=num($("cpnPct").value),amt=num($("cpnAmt").value);
     if(!code){toast("কুপন কোড লিখুন");return}
@@ -4918,10 +5019,10 @@ function initNew(){
   $("setupBack2").onclick=()=>showSetupStep(1);
   $("setupFinish").onclick=finishSetup;
   $("hpSave").onclick=saveOwnPassword;
-  $("hpSkip").onclick=()=>{landHome()};
+  $("hpSkip").onclick=()=>{const r=roleNow()==="admin"?superRecord():currentHost();if(r&&r.mustChange){toast("প্রথমে নিজের পাসওয়ার্ড বসান");return}landHome()};
   $("hInviteCopy").onclick=()=>{if(lastInvite)copyText(inviteText(lastInvite.host,lastInvite.code),$("hInviteCopy"),"কপি করুন")};
   $("hInviteWa").onclick=()=>{if(!lastInvite)return;const n=intlPh(lastInvite.host.phone||"");const t=encodeURIComponent(inviteText(lastInvite.host,lastInvite.code));openLink(n?"https://wa.me/"+n+"?text="+t:"https://wa.me/?text="+t)};
-  $("hInviteMail").onclick=()=>{if(!lastInvite)return;openLink("mailto:"+lastInvite.host.email+"?subject="+encodeURIComponent("NexGo Tour Manager — হোস্ট অ্যাক্সেস")+"&body="+encodeURIComponent(inviteText(lastInvite.host,lastInvite.code)))};
+  $("hInviteMail").onclick=()=>{if(!lastInvite)return;openLink("mailto:"+encodeURIComponent(lastInvite.host.email)+"?subject="+encodeURIComponent("NexGo Tour Manager — হোস্ট অ্যাক্সেস")+"&body="+encodeURIComponent(inviteText(lastInvite.host,lastInvite.code)))};
   /* Firebase */
   const cfg=fbCfgRead();
   if(cfg){$("fbCfg").value=JSON.stringify(cfg.config||{},null,1);$("fbRoom").value=cfg.room||""}
@@ -4937,6 +5038,7 @@ function initNew(){
     fbInit();
   };
   $("fbOff").onclick=()=>{
+    if(!permGuard("settings","সিঙ্ক সেটিং বদলানোর"))return;
     try{localStorage.removeItem(FB_KEY)}catch(e){}
     fbDb=null;fbState("সিঙ্ক বন্ধ করা হয়েছে। (পেজ রিফ্রেশ করলে পুরোপুরি বন্ধ হবে)");
     toast("সিঙ্ক বন্ধ হয়েছে");
@@ -4947,7 +5049,7 @@ function initNew(){
   $("gsSave").onclick=()=>{
     if(!permGuard("settings","সিঙ্ক সেটিং বদলানোর"))return;
     const url=($("gsUrl").value||"").trim(),secret=($("gsSecret").value||"").trim();
-    if(url.indexOf("script.google.com")<0||url.indexOf("/exec")<0){toast("Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান");return}
+    if(!validSheetUrl(url)){toast("Web App URL ঠিক নয় — Deploy থেকে পাওয়া …/exec লিংকটা বসান");return}
     if(secret.length<6){toast("গোপন কোড অন্তত ৬ অক্ষরের দিন (Apps Script-এর SECRET-এর সঙ্গে মিলতে হবে)");return}
     const prev=gsCfgRead();
     try{localStorage.setItem(GS_KEY,JSON.stringify({url:url,secret:secret}))}catch(e){}
@@ -4957,6 +5059,7 @@ function initNew(){
   };
   $("gsSyncNow").onclick=()=>{gsSyncNow(true)};
   $("gsOff").onclick=()=>{
+    if(!permGuard("settings","সিঙ্ক সেটিং বদলানোর"))return;
     try{localStorage.removeItem(GS_KEY);localStorage.removeItem(GS_TS_KEY)}catch(e){}
     gsCfg=null;gsStopTimers();gsState("সিঙ্ক বন্ধ করা হয়েছে। Sheet-এর তথ্য Sheet-এই থাকবে।");
     toast("Google Sheet সিঙ্ক বন্ধ হয়েছে");
@@ -4973,7 +5076,7 @@ boot();
 function openDrawer(){
   const b=B("brand");$("dBrand").textContent=b||"ট্যুর হিসাব";
   const av=$("dAv");av.innerHTML="";
-  if(PROF.logo){const im=document.createElement("img");im.src=PROF.logo;im.alt="";av.append(im)}else av.textContent=initial(b);
+  if(PROF.logo){const im=document.createElement("img");im.src=safeImgSrc(PROF.logo);im.alt="";av.append(im)}else av.textContent=initial(b);
   $("drawerWrap").hidden=false;
 }
 function closeDrawer(){$("drawerWrap").hidden=true}
