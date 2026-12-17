@@ -712,7 +712,16 @@ body.role-host #hostCard{display:none!important}
 .permRow input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
 .permHead{margin:14px 0 2px;font-size:16px}
 .permNote{margin:2px 0 6px;font-size:13px;color:var(--mute)}
-.hostRow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.hostSection{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--card,#fff)}
+.hostSecTitle{margin:0 0 4px;font-size:17px}
+.hostSecNote{margin:0 0 10px;font-size:13.5px;color:var(--mute);line-height:1.55}
+.hostSection .superAcct{border:0;padding:0;margin:0;background:none}
+.hostRow{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--card,#fff)}
+.hostCardHead{display:flex;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.hostCardHead .hcMain{flex:1;min-width:0}
+.hostCardHead b{font-size:17px;display:block;line-height:1.35}
+.hostCardHead small{color:var(--mute);font-size:13.5px;word-break:break-all}
+.hostSub{margin:14px 0 2px;font-size:15px}
 .hostRow.off{opacity:.55}
 .hostEdit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hostEdit label{font-size:13px}.hostEdit input{width:100%}@media(max-width:480px){.hostEdit{grid-template-columns:1fr}}
 .who{flex:1}.brand{flex:1;min-width:0}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.role{flex:none}
@@ -990,9 +999,19 @@ small{line-height:1.45}
   <details class="card" id="hostCard">
     <summary>হোস্ট ও অ্যাক্সেস (শুধু সুপার অ্যাডমিন)</summary>
     <div class="body">
-      <div class="superAcct" id="superAcctBox"></div>
       <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন। বাকিরা হোস্ট/মডারেটর — ইমেইল দিয়ে হোস্ট যোগ করুন, পাসওয়ার্ড দিন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে তার ইমেইল ও পাসওয়ার্ড দিয়ে; <b>ইমেইল হোস্ট নিজে বদলাতে পারবে না</b> — ইমেইল বা পাসওয়ার্ড বদলাতে হলে এখান থেকে (অ্যাডমিন প্যানেল) অথবা Google Sheet-এর <b>“হোস্ট লগইন”</b> শিট থেকে বদলান, সিঙ্ক হলেই হোস্টের ফোনে পৌঁছে যাবে। হোস্টের ফোনে Google Sheet সিঙ্ক আপনিই বসিয়ে দেবেন (URL ও গোপন কোড হোস্টকে দেবেন না)।</p>
-      <div id="commSettings"></div>
+      <section class="hostSection" id="superSection">
+        <h3 class="hostSecTitle">১. সুপার অ্যাডমিনের অ্যাক্সেস</h3>
+        <p class="hostSecNote">এটা শুধু আপনার নিজের লগইনের তথ্য।</p>
+        <div class="superAcct" id="superAcctBox"></div>
+      </section>
+      <section class="hostSection" id="commSection">
+        <h3 class="hostSecTitle">২. কমিশন ব্যবস্থা</h3>
+        <div id="commSettings"></div>
+      </section>
+      <section class="hostSection" id="newHostSection">
+        <h3 class="hostSecTitle">৩. নতুন হোস্ট যোগ করুন</h3>
+        <p class="hostSecNote">নতুন হোস্টের নাম, ইমেইল ও পাসওয়ার্ড দিয়ে অনুমতি ঠিক করুন।</p>
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
         <div><label for="hEmail">হোস্টের ইমেইল *</label><input id="hEmail" type="email" inputmode="email" placeholder="host@example.com"></div>
@@ -1007,8 +1026,12 @@ small{line-height:1.45}
         <pre id="hInviteTxt" style="white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0"></pre>
         <div class="btns"><button class="btn o" id="hInviteCopy" type="button">কপি করুন</button><button class="btn o" id="hInviteWa" type="button">WhatsApp-এ পাঠান</button><button class="btn o" id="hInviteMail" type="button">ইমেইলে পাঠান</button></div>
       </div>
-      <h3 style="margin:18px 0 8px">হোস্টের তালিকা</h3>
-      <div id="hostList"></div>
+      </section>
+      <section class="hostSection" id="hostListSection">
+        <h3 class="hostSecTitle">৪. হোস্টের তালিকা</h3>
+        <p class="hostSecNote">প্রতিটি হোস্টের সবকিছু তার নিজের কার্ডের ভেতরে — তথ্য, অনুমতি, কমিশন, পাসওয়ার্ড reset ও বাদ/মুছে ফেলা।</p>
+        <div id="hostList"></div>
+      </section>
       <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর পাসওয়ার্ড হলো চাবি। পাসওয়ার্ড Google Sheet-এ খোলা লেখা হিসেবে থাকে না (একমুখী যাচাই-মান থাকে); Sheet-এর “হোস্ট লগইন” শিটে নতুন পাসওয়ার্ড লিখলেই সিঙ্কের সময় তা কার্যকর হয়ে ঘরটি খালি হয়ে যাবে। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
     </div>
   </details>
@@ -3935,6 +3958,39 @@ const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:t
 function normEmail(e){return String(e||"").trim().toLowerCase()}
 function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&(h.email||h.deleted)):[]}catch(e){return[]}}
 function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
+/* পেজ রিলোডের পর সুপার অ্যাডমিনের PIN-প্রমাণ মনে থাকে না (নিরাপত্তা)।
+   তখন হোস্ট বাদ/মোছা/অনুমতি বদলের মতো কাজ Sheet-এ পাঠাতে PIN চাওয়া হয় —
+   নইলে সার্ভার বদল গ্রহণ করে না আর Sheet-এ পুরনো তথ্যই থেকে যায়। */
+let proofPromptOpen=false;
+function askSuperProof(){
+  if(proofPromptOpen||superProofPin)return;
+  const sup=superRecord();if(!sup)return;
+  proofPromptOpen=true;
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:20px;max-width:360px;width:100%">'+
+    '<h3 style="margin:0 0 6px;font-size:17px">সুপার অ্যাডমিন PIN দিন</h3>'+
+    '<p style="margin:0 0 12px;font-size:14px;color:var(--mute);line-height:1.55">হোস্টের এই বদল Google Sheet-এ পাঠাতে আপনার PIN লাগবে। PIN না দিলে বদল শুধু এই ফোনেই থাকবে, Sheet-এ যাবে না।</p>'+
+    '<input id="proofPinIn" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="width:100%;font-size:20px;text-align:center;letter-spacing:4px">'+
+    '<p id="proofPinErr" style="color:#b3261e;font-size:13.5px;min-height:18px;margin:6px 0"></p>'+
+    '<div class="btns"><button class="btn" id="proofPinOk" type="button">PIN দিয়ে সিঙ্ক করুন</button><button class="btn o" id="proofPinCancel" type="button">পরে করব</button></div></div>';
+  document.body.append(ov);
+  const inp=ov.querySelector("#proofPinIn"),err=ov.querySelector("#proofPinErr");
+  const close=()=>{proofPromptOpen=false;ov.remove()};
+  ov.querySelector("#proofPinCancel").onclick=()=>{close();toast("PIN দেওয়া হয়নি — হোস্টের বদল এখনো Sheet-এ যায়নি। সিঙ্ক করতে PIN লাগবে।")};
+  const submit=async()=>{
+    const v=(inp.value||"").trim();
+    if(!v){err.textContent="PIN দিন।";return}
+    const ok=await verifySuperPin(sup,v);
+    if(!ok){err.textContent="PIN সঠিক নয়, আবার চেষ্টা করুন।";inp.value="";inp.focus();return}
+    superProofPin=v;close();
+    toast("PIN মিলেছে — হোস্টের বদল Sheet-এ পাঠানো হচ্ছে…");
+    gsLastSig="";gsPush(true);
+  };
+  ov.querySelector("#proofPinOk").onclick=submit;
+  inp.onkeydown=e=>{if(e.key==="Enter")submit()};
+  setTimeout(()=>{try{inp.focus()}catch(e){}},80);
+}
 function superRecord(){return hostsRead().find(h=>h&&h.role==="super"&&!h.deleted)||null}
 function visibleHosts(){return hostsRead().filter(h=>!h.deleted&&h.role!=="super")}
 function activeHosts(){return visibleHosts().filter(h=>h.active!==false)}
@@ -4145,7 +4201,7 @@ function renderCommSettings(){
   const box=$("commSettings");if(!box)return;
   const sup=superRecord();
   const on=commGlobalOn();
-  box.innerHTML='<h3 class="permHead">কমিশন ব্যবস্থা (সুপার অ্যাডমিন)</h3>'+
+  box.innerHTML=''+
     '<p class="permNote">কমিশন চালু থাকলে যে হোস্ট/এডমিন যতজন গেস্ট আনবেন, সেই অনুযায়ী কমিশন জমবে। কুপন ব্যবহার হলে কুপনের মালিকের হিসাবে যাবে। হিসাব Google Sheet সিঙ্কের ডেটা থেকেই তৈরি হবে। বন্ধ রাখলে হোস্টের প্যানেলে কমিশন দেখাবে না, হিসাবেও যোগ হবে না।</p>'+
     '<label class="permRow"><span class="pt"><b>কমিশন ব্যবস্থা</b><small>সবার জন্য চালু/বন্ধ</small></span><input type="checkbox" role="switch" id="commGlobal" '+(on?"checked":"")+'><span class="pstate">'+(on?"চালু":"বন্ধ")+'</span></label>'+
     (sup?'<p class="permNote" style="margin-top:8px">আপনার (সুপার অ্যাডমিন) নিজের কমিশন:</p><div id="commSuper"></div>':'<p class="permNote">সুপার অ্যাডমিন লগইন সেট হলে এখানে নিজের কমিশনও ঠিক করা যাবে।</p>');
@@ -4171,9 +4227,10 @@ function renderHosts(){
   box.innerHTML="";
   list.forEach(h=>{
     const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");
-    const head=document.createElement("div");
-    head.innerHTML="<b>"+esc(h.name||"নামহীন হোস্ট")+"</b> <small style='color:var(--mute)'>"+esc(h.email)+"</small> "+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
+    const head=document.createElement("div");head.className="hostCardHead";
+    head.innerHTML='<div class="hcMain"><b>'+esc(h.name||"নামহীন হোস্ট")+'</b><small>'+esc(h.email)+'</small></div>'+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
     row.append(head);
+    const ih=document.createElement("h4");ih.className="hostSub";ih.textContent="তথ্য ও পাসওয়ার্ড";row.append(ih);
     /* অ্যাডমিন প্যানেল থেকে নাম/ইমেইল/মোবাইল/পাসওয়ার্ড বদল (হোস্ট নিজে পারে না) */
     const ed=document.createElement("div");ed.className="hostEdit";
     ed.innerHTML=
@@ -4183,7 +4240,7 @@ function renderHosts(){
       '<div><label>নতুন পাসওয়ার্ড (reset করতে লিখুন)</label><input type="text" autocomplete="off" data-hf="pass" placeholder="ফাঁকা = আগেরটাই থাকবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
     row.append(ed);
-    const ph=document.createElement("h3");ph.className="permHead";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
+    const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
     const pn=document.createElement("p");pn.className="permNote";pn.textContent="টগল বদলালেই সঙ্গে সঙ্গে সেভ হবে এবং সিঙ্কে Google Sheet-এও যাবে।";row.append(pn);
     const pg=document.createElement("div");pg.className="permGrid";pg.innerHTML=permChecksHTML(h.perms||{});
     pg.querySelectorAll("input[data-perm]").forEach(cb=>{
@@ -4197,8 +4254,9 @@ function renderHosts(){
       };
     });
     row.append(pg);
-    const ch=document.createElement("h3");ch.className="permHead";ch.textContent="কমিশন — সুপার অ্যাডমিন ঠিক করবেন";row.append(ch);
+    const ch=document.createElement("h4");ch.className="hostSub";ch.textContent="কমিশন — সুপার অ্যাডমিন ঠিক করবেন";row.append(ch);
     const cw=document.createElement("div");cw.innerHTML=commControlsHTML(h);row.append(cw);bindCommControls(cw,h);
+    const ah=document.createElement("h4");ah.className="hostSub";ah.textContent="কাজ";row.append(ah);
     const btns=document.createElement("div");btns.className="btns";btns.style.marginTop="4px";
     const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=txt;b.onclick=fn;btns.append(b);return b};
     mk("তথ্য সংরক্ষণ করুন",async()=>{
@@ -4243,8 +4301,8 @@ function renderHosts(){
       if(!confirm((h.name||h.email)+"-কে স্থায়ীভাবে মুছে ফেলবেন?"))return;
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
       t.deleted=true;t.active=false;hostTouch(t);hostsWrite(a);
-      toast("হোস্ট মুছে ফেলা হয়েছে");
-    });
+      toast("হোস্ট মুছে ফেলা হয়েছে — সিঙ্কে Sheet থেকেও সারি মুছে যাবে");
+    },"danger");
     row.append(btns);box.append(row);
   });
 }
@@ -5001,6 +5059,12 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingLoginPass="";
+const EXPECTED_SCRIPT_VERSION="2026-12-17-host-cards";
+let gsScriptVersion="";
+function gsVersionNote(){
+  if(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION)
+    gsState("সতর্কতা: Google Sheet-এর কোড পুরনো ("+gsScriptVersion+") — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন। হোস্টের বদল Sheet-এ নাও যেতে পারে।");
+}
 async function gsPull(){
   let data;
   try{
@@ -5010,6 +5074,8 @@ async function gsPull(){
     data=await gsFetchJson(gsUrlWith("pull"));
   }
   if(data.ts)gsKnownTs=Math.max(gsKnownTs,data.ts);
+  if(data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
+  else if(data.storage){gsScriptVersion="পুরনো";gsVersionNote()}
   return data;
 }
 async function serverLoginVerify(email,password,pin){
@@ -5043,6 +5109,7 @@ async function gsPush(force){
     if(superProofPin)body.hostProof={pin:superProofPin};
     if(ownProof)body.ownProof=ownProof;
     const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+    if(data.hostsIgnored&&isSuper()&&!superProofPin){gsBusy=false;askSuperProof();return false}
     if(data.ignored){
       gsState("Sheet-এ আরও নতুন তথ্য আছে — সেটাই আনা হচ্ছে…");
       gsBusy=false;
