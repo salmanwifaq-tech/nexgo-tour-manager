@@ -1718,8 +1718,9 @@ function paxValidateFocus(p){
   return false;
 }
 function removePerson(id,skipTrash){
-  if(!skipTrash&&!can("delPax")){toast("যাত্রী মোছার অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return}
   const gone=S.people.find(q=>q.id===id);
+  const emptyDraft=gone&&!(gone.n||"").trim()&&!(gone.seats&&gone.seats.length)&&!(paidOf(gone)>0);
+  if(!can("delPax")&&!emptyDraft){toast("যাত্রী মোছার অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return}
   S.people=S.people.filter(q=>q.id!==id);clearTimeout(pend[id]);delete pend[id];
   if(addTo===id)addTo=null;
   if(cur&&store)store.delPerson(cur,id).catch(werr);
@@ -3150,6 +3151,11 @@ function restoreFullBackup(file){
       const raw=payload.storage["trip-hisab-v5"];if(!raw)throw new Error("ব্যাকআপে ট্রিপের তথ্য নেই");
       const main=JSON.parse(raw);if(!main||!main.trips||typeof main.trips!=="object")throw new Error("ব্যাকআপের ডেটা সঠিক নয়");
       const count=Object.keys(main.trips).length;
+      Object.keys(payload.storage).forEach(k=>{if(typeof payload.storage[k]!=="string")throw new Error("ব্যাকআপের ডেটা সঠিক নয়")});
+      /* ব্যাকআপে থাকা যাচাই-মান বিশ্বাস করা হবে না — জাল সুপার রেকর্ড আটকাতে */
+      try{const hs=JSON.parse(payload.storage["nexgo-hosts-v1"]||"[]");
+        if(Array.isArray(hs))payload.storage["nexgo-hosts-v1"]=JSON.stringify(hs.filter(h=>h&&typeof h==="object"&&h.id!=="__proto__"&&h.id!=="constructor"&&h.id!=="prototype").map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}));
+      }catch(e){}
       try{window.__nexgoHostSecrets=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]")}catch(e){window.__nexgoHostSecrets=[]}
       if(!confirm("এই ব্যাকআপে "+bn(count)+"টি ট্রিপ রয়েছে। বর্তমান ফোনের NexGo ডেটা এর দ্বারা প্রতিস্থাপিত হবে। আগে বর্তমান ডেটার ব্যাকআপ নিয়েছেন তো? চালিয়ে যাবেন?"))return;
       ["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k]);else localStorage.removeItem(k)});
@@ -3158,7 +3164,8 @@ function restoreFullBackup(file){
       try{const cur=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]");const keep={};(window.__nexgoHostSecrets||[]).forEach(h=>{if(h&&h.id)keep[h.id]=h});if(Array.isArray(cur)&&Object.keys(keep).length)localStorage.setItem("nexgo-hosts-v1",JSON.stringify(cur.map(h=>{const o=keep[h.id];if(!o)return h;const c={...h};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]});return c})))}catch(e){}
       // Preference keys added later: restore when present, but never wipe current prefs for older backups that lack them.
       ["nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k])});
-      alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে। অ্যাপটি এখন রিফ্রেশ হবে।");location.reload();
+      try{sessionStorage.removeItem("nexgo-role");sessionStorage.removeItem("nexgo-host-id");localStorage.removeItem("nexgo-remember-v1")}catch(e){}
+      alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে। আবার লগইন করতে হবে।");location.reload();
     }catch(e){alert("ব্যাকআপ ফিরিয়ে আনা যায়নি: "+(e&&e.message?e.message:"ফাইলটি পরীক্ষা করুন"))}
   };
   reader.onerror=()=>alert("ফাইলটি পড়া যায়নি");reader.readAsText(file);
@@ -3932,7 +3939,7 @@ function visibleHosts(){return hostsRead().filter(h=>!h.deleted&&h.role!=="super
 function activeHosts(){return visibleHosts().filter(h=>h.active!==false)}
 function currentHost(){if(!isHost())return null;let id="";try{id=sessionStorage.getItem("nexgo-host-id")||""}catch(e){}return visibleHosts().find(h=>h.id===id&&h.active!==false)||null}
 function hostTouch(t){t.updatedAt=Math.max(Date.now(),(Number(t.updatedAt)||0)+1)}
-function isSuper(){const r=roleNow();if(r==="admin")return true;if(r==="staff"||r==="host")return false;return !hasAnyLock()&&!setupNeeded()}
+function isSuper(){const r=roleNow();if(r==="admin")return true;if(r==="staff"||r==="host")return false;if(hasAnyLock()||setupNeeded())return false;try{if(gsCfgRead())return false}catch(e){}return !hasExistingData()}
 function can(k){
   if(isSuper())return true;
   const r=roleNow();
@@ -4488,6 +4495,7 @@ async function tryEmailLogin(){
         authTryOk("login");
         if(sv.storage){const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});if(sv.ts)gsSetTs(sv.ts)}
         if(sv.role==="super"){
+          if(!superRecord()){try{const a=hostsRead();a.push({id:sv.id,role:"super",name:sv.name||"",email:sv.email,perms:{pax:true,pay:true,expense:true,delPax:true,ticket:true,msg:true,report:true,backup:true,settings:true},active:true,deleted:false});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
           pendingSuperId=sv.id;pinMode="super";pendingLoginPass=pass;
           $("pinTitle").textContent="PIN দিন";
           $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
@@ -4520,7 +4528,9 @@ async function tryUnlock(){
     if(!sup){err.textContent="সুপার অ্যাডমিনের তথ্য পাওয়া যায়নি — ইমেইল দিয়ে লগইন করুন।";showAuthSection("loginMain");return}
     let pinOk=await verifySuperPin(sup,v);
     if(!pinOk&&!sup.pinVerifier&&pendingLoginPass){
-      try{const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);pinOk=!!(sv&&sv.ok&&sv.pinOk)}catch(e){}
+      try{const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);pinOk=!!(sv&&sv.ok&&sv.pinOk);
+        if(pinOk&&sv.storage){const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});if(sv.ts)gsSetTs(sv.ts)}
+      }catch(e){}
     }
     if(pinOk){
       authTryOk("pin");
@@ -4648,7 +4658,7 @@ function renderSuperAcct(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
     if(visibleHosts().some(h=>h.email===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
     if(pass&&(pass.length<8||pass.length>64)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
-    if(pin&&!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
+    if(pin&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
     const {rec,list}=await upsertSuperRecord(name,email,pass||null,pin||null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
     saveProfilePatch({superName:name,superEmail:email});
@@ -4666,7 +4676,7 @@ function setupValidate1(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("suEmail").focus();return false}
   if(p1.length<8||p1.length>64){err.textContent="পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে।";$("suPass").focus();return false}
   if(p1!==p2){err.textContent="দুইবারের পাসওয়ার্ড মিলছে না।";$("suPass2").focus();return false}
-  if(!/^\d{4,8}$/.test(pin)){err.textContent="PIN ৪-৮ সংখ্যার হতে হবে।";$("suPin").focus();return false}
+  if(!/^\d{6,8}$/.test(pin)){err.textContent="PIN ৬-৮ সংখ্যার হতে হবে।";$("suPin").focus();return false}
   if(pin!==pin2){err.textContent="দুইবারের PIN মিলছে না।";$("suPin2").focus();return false}
   const urlErr=validSheetUrlSecret(($("suGsUrl").value||"").trim(),($("suGsSecret").value||"").trim());
   if(urlErr){err.textContent=urlErr;$("suGsUrl").focus();return false}
@@ -4742,7 +4752,7 @@ function applyRole(){
   applyPermissionVisibility();
   if(authOverlay==="passchange"&&role){
     $("pinLock").hidden=false;showAuthSection("hostPassMain");
-  }else if(!role&&(hasLock||setupForce||setupNeeded())){
+  }else if(!role&&(hasLock||setupForce||setupNeeded()||hasExistingData())){
     $("pinLock").hidden=false;
     let gsOn=false;try{gsOn=!!gsCfgRead()}catch(e){}
     $("hostSyncBtn").hidden=!gsOn;
@@ -4957,6 +4967,8 @@ async function serverLoginVerify(email,password,pin){
 }
 async function gsPush(force){
   if(!gsCfg||gsApplying||gsBusy)return false;
+  /* লক অবস্থায় (লগইন ছাড়া) ডেটা Sheet-এ পাঠানো হবে না */
+  try{if(hasAnyLock()&&!roleNow())return false}catch(e){}
   const storage=gsPayload(),sig=gsSig(storage);
   if(!force&&sig===gsLastSig)return false;
   gsBusy=true;
@@ -5107,8 +5119,8 @@ function initNew(){
   $("pinSave").onclick=async()=>{
     if(!isSuper()){toast("শুধু সুপার অ্যাডমিন PIN বদলাতে পারবেন");return}
     const a=($("pinAdmin").value||"").trim(),st=($("pinStaff").value||"").trim(),pins=pinsRead();
-    if(a&&!/^\d{4,8}$/.test(a)){toast("এডমিন PIN ৪-৮ সংখ্যার হতে হবে");return}
-    if(st&&!/^\d{4,8}$/.test(st)){toast("স্টাফ PIN ৪-৮ সংখ্যার হতে হবে");return}
+    if(a&&!/^\d{6,8}$/.test(a)){toast("এডমিন PIN ৬-৮ সংখ্যার হতে হবে");return}
+    if(st&&!/^\d{6,8}$/.test(st)){toast("স্টাফ PIN ৬-৮ সংখ্যার হতে হবে");return}
     if(!a&&!pins.admin){toast("আগে এডমিন PIN দিন");return}
     if(a)pins.admin=pinHash(a);
     if(st)pins.staff=pinHash(st);
