@@ -987,6 +987,7 @@ small{line-height:1.45}
     <div class="body">
       <div class="superAcct" id="superAcctBox"></div>
       <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন। বাকিরা হোস্ট/মডারেটর — ইমেইল দিয়ে হোস্ট যোগ করুন, পাসওয়ার্ড দিন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে তার ইমেইল ও পাসওয়ার্ড দিয়ে; <b>ইমেইল হোস্ট নিজে বদলাতে পারবে না</b> — ইমেইল বা পাসওয়ার্ড বদলাতে হলে এখান থেকে (অ্যাডমিন প্যানেল) অথবা Google Sheet-এর <b>“হোস্ট লগইন”</b> শিট থেকে বদলান, সিঙ্ক হলেই হোস্টের ফোনে পৌঁছে যাবে। হোস্টের ফোনে Google Sheet সিঙ্ক আপনিই বসিয়ে দেবেন (URL ও গোপন কোড হোস্টকে দেবেন না)।</p>
+      <div id="commSettings"></div>
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
         <div><label for="hEmail">হোস্টের ইমেইল *</label><input id="hEmail" type="email" inputmode="email" placeholder="host@example.com"></div>
@@ -1151,6 +1152,7 @@ small{line-height:1.45}
             <div><label for="cpnCode">কোড</label><input id="cpnCode" type="text" placeholder="যেমন: EID500"></div>
             <div><label for="cpnPct">ছাড় (%)</label><input id="cpnPct" type="text" inputmode="decimal"></div>
             <div><label for="cpnAmt">ছাড় (টাকা; % এর বদলে)</label><input id="cpnAmt" type="text" inputmode="decimal"></div>
+            <div><label for="cpnOwner">কুপনের মালিক (কমিশন পাবেন)</label><select id="cpnOwner"><option value="">মালিক নেই</option></select></div>
           </div>
           <button class="btn o" id="cpnAdd" type="button" style="margin-top:8px">কুপন যোগ করুন</button>
           <div id="cpnList" style="margin-top:6px"></div>
@@ -1486,6 +1488,7 @@ const QUICK=["বাস ভাড়া","টোল + বকশিশ","যা�
 const DEFITEMS=[["বাস ভাড়া",27000],["টোল + বকশিশ",560],["যাত্রা বিরতি",200],["নাস্তা + দুপুরের খাবার",8800],["মাধবপুর লেক",150],["হোস্টিং ফি",1760]];
 const draft=()=>({id:null,...readMeta({}),items:DEFITEMS.map(x=>[x[0],x[1]]),disc:200,ts:0,people:[],loaded:true});
 let draftDirty=false,listLoaded=false,creating=false,draftT=null,unsubTrips=null;
+let draftP=null;
 let PROF={brand:"",founder:"",superName:"",superEmail:"",tag:"",contact:"",color:"",logo:"",addr:"",lic:"",hotline:"",email:"",web:"",terms:"",ownerPh:"",autoMsg:"on",tplConfirm:"",tplPay:""},OWNER=true,moveFrom=null,tkBlob=null,tkName="",REP=null,lastPk="",qd=null,store=null,TRIPS=[],cur=null,S=null,unsub=null,addTo=null,sheetId=null,RO=false,me=null,names={},userNs=null,dl=null,pending=false,pend={},syncTxt="লোড হচ্ছে…",syncWarn=false,sh=null;
 
 const fullDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
@@ -1514,7 +1517,7 @@ const packItems=a=>a.map(i=>{const o={n:String(i[0]||""),a:num(i[1])};if(i[2])o.
 const unpackItems=a=>a.map(x=>Array.isArray(x)?[x[0]||"",num(x[1]),x[2]||""]:[x&&x.n||"",num(x&&x.a),x&&x.r||""]);
 const metaOf=s=>{const o={};META.forEach(k=>{let v=s[k];if(v===undefined||v===null)v=dfl(k);o[k]=v});return o};
 const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
+const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",byHostId:p.byHostId||"",byHostName:p.byHostName||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
 const inInput=()=>{const e=document.activeElement;return !!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)};
 const byOrder=(a,b)=>ALL.indexOf(a)-ALL.indexOf(b);
 function toast(t,actLabel,actFn){const e=$("toast");$("toastTxt").textContent=t;const b=$("toastAct");if(actLabel&&actFn){b.textContent=actLabel;b.hidden=false;b.onclick=()=>{e.classList.remove("on");actFn()}}else{b.hidden=true;b.onclick=null}e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),actLabel?7000:3200)}
@@ -1609,6 +1612,7 @@ function dirtyMeta(){
   pend.meta=setTimeout(()=>{delete pend.meta;store.setMeta(id,{...metaOf(S),items:packItems(S.items),ts:S.ts||Date.now()}).catch(werr)},500);
 }
 function dirtyPerson(p,now){
+  if(draftP&&p&&p.id===draftP.id)return; /* নতুন বুকিং খসড়া — আবশ্যক তথ্য পূরণ না হলে সেভ হবে না */
   if(!cur){draftEdit();return}const id=cur;clearTimeout(pend[p.id]);
   const go=()=>{delete pend[p.id];store.setPerson(id,p.id,personData(p)).catch(werr)};
   if(now)go();else pend[p.id]=setTimeout(go,500);
@@ -1667,12 +1671,43 @@ function logAct(x){
   if(S.log.length>120)S.log.length=120;
   dirtyMeta();
 }
+function bookerInfo(){
+  const h=(typeof currentHost==="function")?currentHost():null;
+  if(h)return{id:h.id,name:h.name||h.email};
+  const sup=(typeof superRecord==="function")?superRecord():null;
+  if(sup&&(typeof roleNow!=="function"||roleNow()==="admin"||!roleNow()))return{id:sup.id,name:sup.name||"সুপার অ্যাডমিন"};
+  if(typeof roleNow==="function"&&roleNow()==="staff")return{id:"",name:"স্টাফ"};
+  return{id:"",name:""};
+}
 function addPerson(seats){
   if(!permGuard("pax","যাত্রী যোগ করার"))return null;
-  const p={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:"",seats,bus:0,ok:false,by:me||"",ts:Date.now(),createdAt:Date.now(),pk:lastPk};
-  S.people.push(p);dirtyPerson(p,true);pend[p.id]=setTimeout(()=>{delete pend[p.id]},2000);
-  logAct("নতুন যাত্রী যোগ"+(seats.length?" (সিট "+seats.join(", ")+")":""));
+  const bk=bookerInfo();
+  /* খসড়া বুকিং: নাম, ওঠার স্থান (ডিফল্ট নেই), লিঙ্গ ও WhatsApp নম্বর
+     না দিলে বুকিং সম্পূর্ণ হবে না এবং কিছুই সেভ হবে না */
+  const p={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:"",seats:seats.slice(),bus:0,ok:false,by:me||"",byHostId:bk.id,byHostName:bk.name,ts:Date.now(),createdAt:Date.now(),pk:"",ph:"",g:"",st:"booked",pays:[],ds:{},sd:{}};
+  draftP=p;
   return p;
+}
+function validWaPhone(v){
+  const d=normPh(v||"");
+  return /^(?:\+?880|0)1[3-9]\d{8}$/.test(d);
+}
+function paxMissing(p){
+  if(!(p.n||"").trim())return{msg:"যাত্রীর নাম লিখুন — নাম ছাড়া বুকিং হবে না",key:"name"};
+  if(!(p.pk||"").trim())return{msg:"কোথা থেকে উঠবে বেছে নিন — ওঠার স্থান ছাড়া বুকিং হবে না",key:"pk"};
+  if(p.g!=="m"&&p.g!=="f")return{msg:"লিঙ্গ বেছে নিন (পুরুষ/মহিলা) — লিঙ্গ ছাড়া বুকিং হবে না",key:"gender"};
+  if(!(p.ph||"").trim())return{msg:"WhatsApp নম্বর লিখুন — নম্বর ছাড়া বুকিং হবে না",key:"phone"};
+  if(!validWaPhone(p.ph))return{msg:"WhatsApp নম্বর সঠিক নয় — ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন (01 দিয়ে শুরু, +880 হলেও চলবে)",key:"phone"};
+  return null;
+}
+function paxValidateFocus(p){
+  const miss=paxMissing(p);if(!miss)return true;
+  toast(miss.msg);
+  const el=sh&&(miss.key==="name"?sh.name:miss.key==="phone"?sh.phone:miss.key==="pk"?sh.pkEl:sh.genderEl);
+  if(el){try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}
+    const f=el.tagName==="INPUT"||el.tagName==="SELECT"?el:el.querySelector("button,input,select");
+    if(f)setTimeout(()=>f.focus(),80);}
+  return false;
 }
 function removePerson(id,skipTrash){
   if(!skipTrash&&!can("delPax")){toast("যাত্রী মোছার অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return}
@@ -2233,24 +2268,31 @@ function seatTap(id){
     const cd=discOf(id);o.ds=o.ds||{};o.ds[id]=(cd===qd&&qd>0)?0:qd;dirtyPerson(o);calc();return;
   }
   if(addTo){
-    const t=S.people.find(p=>p.id===addTo);
+    const t=(draftP&&draftP.id===addTo)?draftP:S.people.find(p=>p.id===addTo);
     if(!t){addTo=null;calc();return}
     if(o&&o.id!==t.id){toast("এই সিট "+(o.n||"অন্য যাত্রীর")+"-এর নামে আছে");return}
     if(o)t.seats=t.seats.filter(x=>x!==id);else{t.seats.push(id);t.seats.sort(byOrder)}
-    dirtyPerson(t);calc();return;
+    if(t!==draftP)dirtyPerson(t);calc();return;
   }
   if(o){openSheet(o.id);return}
   const p=addPerson([id]);if(!p)return;calc();openSheet(p.id,true);
 }
 function openSheet(pid,focus){
-  const p=S&&S.people.find(x=>x.id===pid);if(!p)return;
+  const p=(draftP&&draftP.id===pid)?draftP:(S&&S.people.find(x=>x.id===pid));if(!p)return;
   sheetId=pid;buildSheet(p);$("sheet").hidden=false;const wide=matchMedia("(min-width:900px)").matches;document.body.style.overflow=wide?"":"hidden";document.body.classList.toggle("sheetOpen",wide);
   if(focus&&!RO)setTimeout(()=>sh.name.focus(),60);
 }
-function closeSheet(silent){
-  const p=S&&sheetId&&S.people.find(x=>x.id===sheetId);
+function closeSheet(silent,force){
+  const isDraft=!!(draftP&&sheetId===draftP.id);
+  const p=isDraft?draftP:(S&&sheetId&&S.people.find(x=>x.id===sheetId));
+  if(!silent&&!force&&p&&!RO&&can("pax")){
+    if(isDraft){/* বাতিল: খসড়া ফেলে দেওয়া হবে, সিট খালি থাকবে */}
+    else if(!paxValidateFocus(p))return false;
+  }
   sheetId=null;sh=null;$("sheet").hidden=true;document.body.style.overflow="";document.body.classList.remove("sheetOpen");
-  if(p&&!(p.n||"").trim()&&!p.seats.length&&addTo!==p.id){removePerson(p.id,true);if(!silent)calc()}
+  if(isDraft&&!silent){draftP=null;if(addTo===p.id)addTo=null;calc();toast("বুকিং বাতিল হয়েছে — সিট খালি আছে")}
+  else if(p&&!isDraft&&!(p.n||"").trim()&&!p.seats.length&&addTo!==p.id){removePerson(p.id,true);if(!silent)calc()}
+  return true;
 }
 function stopChips(lbl,val,stops,set){
   const w=document.createElement("div");w.style.marginBottom="12px";
@@ -2320,8 +2362,9 @@ function buildSheet(p){
   const pb=document.createElement("button");pb.type="button";pb.className="mini";pb.textContent="ছবি দিন / বদলান";pb.disabled=RO;pb.onclick=()=>pf.click();
   const pd=document.createElement("button");pd.type="button";pd.className="mini";pd.textContent="ছবি মুছুন";pd.disabled=RO;pd.onclick=()=>{p.photo="";dirtyPerson(p);paintPav();calc()};
   prow.append(pav,pb,pd,pf);pn.append(prow);
-  pn.append(mkl("যাত্রীর নাম",nm));
-  if(S.stops&&S.stops.length)pn.append(stopChips("কোথা থেকে উঠবে (ট্যাপ করুন)",p.pk||"",S.stops,v=>{p.pk=v;if(v)lastPk=v;dirtyPerson(p);calc()}));
+  pn.append(mkl("যাত্রীর নাম *",nm));
+  let pkEl=null;
+  if(S.stops&&S.stops.length){pkEl=stopChips("কোথা থেকে উঠবে * (নিজে বেছে নিন)",p.pk||"",S.stops,v=>{p.pk=v;dirtyPerson(p);calc()});pn.append(pkEl)}
   const segRow=(lbl,opts,get,set)=>{
     const sg=document.createElement("div");sg.className="seg3";
     const paint=()=>[...sg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===get()));
@@ -2329,7 +2372,24 @@ function buildSheet(p){
     paint();return mkl(lbl,sg,"8px");
   };
   pn.append(segRow("অবস্থা",[["booked","বুকিং","sb"],["hold","হোল্ড","sh"],["wait","অপেক্ষা",""],["cancel","ক্যান্সেল","sc"]],()=>stOf(p),v=>{if(p.st!==v)logAct("অবস্থা বদল: "+(p.n||"নামহীন")+" → "+({booked:"বুকিং",hold:"হোল্ড",wait:"অপেক্ষমাণ",cancel:"ক্যান্সেল"})[v]);p.st=v;dirtyPerson(p);calc()}));
-  pn.append(segRow("লিঙ্গ (মহিলা হলে সিট গোলাপি)",[["m","পুরুষ",""],["f","মহিলা","sf"]],()=>p.g||"",v=>{p.g=(p.g===v)?"":v;dirtyPerson(p);calc()}));
+  const genderEl=segRow("লিঙ্গ * (মহিলা হলে সিট গোলাপি)",[["m","পুরুষ",""],["f","মহিলা","sf"]],()=>p.g||"",v=>{p.g=v;dirtyPerson(p);calc()});
+  pn.append(genderEl);
+  /* WhatsApp নম্বর আবশ্যক — ফর্মের ওপরের দিকেই রাখা */
+  const phI=document.createElement("input");phI.type="tel";phI.inputMode="tel";phI.value=p.ph||"";phI.placeholder="যেমন: 01XXXXXXXXX";phI.disabled=RO;
+  const phHint=document.createElement("div");phHint.className="hint";
+  const phChk=()=>{const v=normPh(p.ph||"");phHint.className="hint";phHint.textContent="";if(!v)return;
+    if(!validWaPhone(v)){phHint.className="hint bad";phHint.textContent="WhatsApp নম্বর সঠিক নয় (১১ সংখ্যা, 01 দিয়ে শুরু)";return}
+    const d=S.people.find(q=>q.id!==p.id&&stOf(q)!=="cancel"&&normPh(q.ph||"")===v);
+    if(d){phHint.className="hint bad";phHint.textContent="এই নম্বর আগে বুক আছে: "+(d.n||"নামহীন")+" ("+d.seats.join(", ")+")"}else{phHint.className="hint ok";phHint.textContent="নম্বর ঠিক আছে ✓"}};
+  phI.oninput=()=>{phI.value=normPh(phI.value);p.ph=phI.value;dirtyPerson(p);calc();phChk()};phChk();
+  const phW=mkl("WhatsApp নম্বর *",phI);phW.append(phHint);pn.append(phW);
+  if(!(S.stops&&S.stops.length)){
+    const pkI=document.createElement("input");pkI.type="text";pkI.value=p.pk||"";pkI.placeholder="যেমন: মিরপুর-১০";pkI.disabled=RO;pkI.setAttribute("list","pkList");
+    pkI.oninput=()=>{p.pk=pkI.value;dirtyPerson(p);calc()};
+    pkEl=mkl("কোথা থেকে উঠবে *",pkI);pn.append(pkEl);
+  }
+  if(draftP&&p.id===draftP.id){const rn=document.createElement("p");rn.className="note";rn.textContent="নতুন বুকিং: নাম, ওঠার স্থান, লিঙ্গ ও WhatsApp নম্বর — এই চারটি দিলেই বুকিং সম্পূর্ণ হবে। বাতিল করলে সিট খালি থাকবে।";pn.insertBefore(rn,pn.children[1]||null)}
+  else if(paxMissing(p)&&can("pax")&&!RO){const rn=document.createElement("p");rn.className="note";rn.textContent="এই যাত্রীর কিছু আবশ্যক তথ্য বাকি আছে (নাম, ওঠার স্থান, লিঙ্গ, WhatsApp নম্বর) — পূরণ করে “হয়েছে” চাপুন।";pn.insertBefore(rn,pn.children[1]||null)}
   const l2=document.createElement("label");l2.textContent="সিট";l2.style.marginTop="6px";pn.append(l2);
   const chips=document.createElement("div");chips.className="chips";pn.append(chips);
   const addS=document.createElement("button");addS.type="button";addS.className="add";addS.textContent="+ আরও সিট যোগ করুন (সিট ম্যাপে ট্যাপ করে)";
@@ -2387,15 +2447,6 @@ function buildSheet(p){
   const dt=document.createElement("details");dt.className="sd";dt.open=true;
   const dts=document.createElement("summary");dts.textContent="ফোন, বয়স ও ঠিকানা";dt.append(dts);
   const mkf=(lbl,key,hint,extra)=>{const i=document.createElement("input");i.type="text";i.value=p[key]||"";i.placeholder=hint;i.disabled=RO;if(extra)extra(i);i.oninput=()=>{p[key]=i.value;dirtyPerson(p);calc()};return mkl(lbl,i)};
-  {const i=document.createElement("input");i.type="tel";i.inputMode="tel";i.value=p.ph||"";i.placeholder="যেমন: 01XXXXXXXXX";i.disabled=RO;
-   const hint=document.createElement("div");hint.className="hint";
-   const chk=()=>{const v=normPh(p.ph||"");hint.className="hint";hint.textContent="";if(!v)return;
-     if(!/^(?:\+?88)?01[3-9]\d{8}$/.test(v)){hint.className="hint bad";hint.textContent="ফোন নম্বর সঠিক নয় (১১ সংখ্যা, 01 দিয়ে শুরু)";return}
-     const d=S.people.find(q=>q.id!==p.id&&stOf(q)!=="cancel"&&normPh(q.ph||"")===v);
-     if(d){hint.className="hint bad";hint.textContent="এই নম্বর আগে বুক আছে: "+(d.n||"নামহীন")+" ("+d.seats.join(", ")+")"}else{hint.className="hint ok";hint.textContent="নম্বর ঠিক আছে ✓"}};
-   i.oninput=()=>{i.value=normPh(i.value);p.ph=i.value;dirtyPerson(p);calc();chk()};chk();
-   const w=mkl("ফোন নম্বর",i);w.append(hint);dt.append(w);}
-  if(!(S.stops&&S.stops.length))dt.append(mkf("কোথা থেকে উঠবে","pk","যেমন: মিরপুর-১০",i=>{i.setAttribute("list","pkList")}));
   dt.append(mkf("বয়স (টিকিটে থাকবে)","age","যেমন: ৩৫",i=>{i.inputMode="numeric"}));
   dt.append(mkf("ঠিকানা (টিকিটে থাকবে)","addr","যেমন: মিরপুর, ঢাকা"));
   pn.append(dt);
@@ -2424,9 +2475,21 @@ function buildSheet(p){
   const msb=document.createElement("button");msb.type="button";msb.className="btn o";msb.style.gridColumn="1/-1";msb.textContent="গেস্টকে মেসেজ পাঠান (কনফার্ম)";msb.dataset.allow="msg";msb.onclick=()=>{if(!p.ph){toast("আগে ফোন নম্বর দিন");return}openMsg(p,"confirm")};
   const rcb=document.createElement("button");rcb.type="button";rcb.className="btn o";rcb.textContent="মানি রসিদ (ছবি)";rcb.dataset.allow="ticket";rcb.onclick=()=>openReceipt(p);
   tr2.append(tkb,rcb,msb);pn.append(tr2);
-  const dn=document.createElement("button");dn.type="button";dn.className="btn";dn.style.marginTop="10px";dn.textContent="হয়েছে";dn.dataset.allow="view";dn.onclick=()=>closeSheet();pn.append(dn);
+  const isDraft=!!(draftP&&p.id===draftP.id);
+  const dn=document.createElement("button");dn.type="button";dn.className="btn";dn.style.marginTop="10px";dn.textContent=isDraft?"বুকিং সম্পূর্ণ করুন":"হয়েছে";dn.dataset.allow="view";
+  dn.onclick=()=>{
+    if(RO||!can("pax")){closeSheet(true,true);return}
+    if(!paxValidateFocus(p))return;
+    if(isDraft){
+      S.people.push(p);draftP=null;dirtyPerson(p,true);
+      logAct("নতুন বুকিং: "+(p.n||"নামহীন")+(p.seats.length?" (সিট "+p.seats.join(", ")+")":"")+(p.byHostName?" · বুকিং করেছেন "+p.byHostName:""));
+      closeSheet(true,true);calc();toast("বুকিং সম্পূর্ণ হয়েছে ✓");
+    }else closeSheet(true,true);
+  };
+  pn.append(dn);
+  if(isDraft){const cn=document.createElement("button");cn.type="button";cn.className="btn o";cn.style.marginTop="8px";cn.textContent="বাতিল করুন (সিট খালি থাকবে)";cn.dataset.allow="view";cn.onclick=()=>closeSheet();pn.append(cn)}
   const dl2=document.createElement("button");dl2.type="button";dl2.className="btn d";dl2.style.marginTop="8px";dl2.textContent="এই যাত্রী মুছুন";
-  if(!can("delPax"))dl2.hidden=true;
+  if(!can("delPax")||(draftP&&p.id===draftP.id))dl2.hidden=true;
   dl2.onclick=()=>{if(confirm("এই যাত্রীর তথ্য মুছে যাবে। চালিয়ে যাবেন?")){const id=p.id;sheetId=null;closeSheet(true);removePerson(id);calc()}};
   pn.append(dl2);
   if(!can("pax")){
@@ -2443,10 +2506,10 @@ function buildSheet(p){
     note.textContent="যাত্রী সম্পাদনার অনুমতি নেই — শুধু দেখা"+(can("pay")?", পেমেন্ট নেওয়া":"")+(can("msg")?", বার্তা পাঠানো":"")+(can("ticket")?", টিকিট/রসিদ":"")+" যাবে।";
     pn.insertBefore(note,pn.children[1]||null);
   }
-  sh={name:nm,chips,pre,p,dd,due1,due2,due3,fare,feeInput,pe:{},sigF:null,sig2:null};updSheet();
+  sh={name:nm,phone:phI,pkEl,genderEl,chips,pre,p,dd,due1,due2,due3,fare,feeInput,pe:{},sigF:null,sig2:null};updSheet();
 }
 function updSheet(){
-  if(!sh||!S)return;const p=S.people.find(x=>x.id===sheetId);if(!p){closeSheet(true);return}
+  if(!sh||!S)return;const p=(draftP&&draftP.id===sheetId)?draftP:S.people.find(x=>x.id===sheetId);if(!p){closeSheet(true,true);return}
   sh.chips.innerHTML="";
   if(!p.seats.length){const s2=document.createElement("small");s2.style.color="var(--mute)";s2.textContent="এখনও কোনো সিট নেই";sh.chips.append(s2)}
   p.seats.forEach(id=>{
@@ -3516,8 +3579,54 @@ function initExtra(){
 }
 
 /* ---------- features: broadcast, commission, templates, food, PIN/staff, Firebase sync ---------- */
-const commOf=p=>{const per=(p.comm===undefined||p.comm===null||p.comm==="")?num(S&&S.agentComm):num(p.comm);return (p.agent||"").trim()?per*Math.max(1,(p.seats||[]).length):0};
-function commTotal(){if(!S)return 0;return S.people.filter(p=>stOf(p)==="booked").reduce((a,p)=>a+commOf(p),0)}
+/* কমিশন ব্যবস্থা সুপার অ্যাডমিনের নিয়ন্ত্রণে:
+   - সার্বিক চালু/বন্ধ সুপার অ্যাডমিনের রেকর্ডে (commOn) থাকে, সিঙ্কে Sheet-এ যায়
+   - প্রতিটি হোস্টের নিজের চালু/বন্ধ, ধরন (জনপ্রতি টাকা / শতকরা %) ও হার হোস্ট রেকর্ডে থাকে
+   - বুকিং যিনি করেছেন (byHostId) তিনিই গেস্ট অনুযায়ী কমিশন পাবেন;
+     কুপন ব্যবহার হলে কুপনের মালিক হোস্টের হিসাবে যাবে (দ্বৈত হিসাব নয়)
+   - পুরনো এজেন্ট কমিশন (নাম + টাকা/জন) আগের মতোই চলবে */
+function commGlobalOn(){const sup=(typeof superRecord==="function")?superRecord():null;return !sup||sup.commGlobalOn!==false}
+function commEarner(p,meta){
+  const m=meta||S||{};
+  const code=String(p.coupon||"").trim().toUpperCase();
+  if(code&&Array.isArray(m.coupons)){
+    const cpn=m.coupons.find(x=>String(x.code||"").trim().toUpperCase()===code);
+    if(cpn&&cpn.ownerId)return{id:cpn.ownerId,name:cpn.ownerName||"",via:"কুপন "+code};
+  }
+  if(p.byHostId)return{id:p.byHostId,name:p.byHostName||"",via:"বুকিং"};
+  if((p.agent||"").trim())return{id:"",name:p.agent.trim(),via:"এজেন্ট",legacy:true};
+  return null;
+}
+function commHostRec(id){if(!id)return null;return hostsRead().find(h=>h.id===id&&!h.deleted)||null}
+function commRateOf(h){
+  if(!h)return{on:false,type:"amt",rate:0};
+  const isSup=h.role==="super";
+  return{on:h.commOn!==undefined?!!h.commOn:!isSup,type:h.commType==="pct"?"pct":"amt",rate:num(h.commRate)};
+}
+function commOf(p,c,meta){
+  if(!commGlobalOn())return 0;
+  const e=commEarner(p,meta);if(!e)return 0;
+  const seats=Math.max(1,(p.seats||[]).length);
+  if(e.legacy){
+    const per=(p.comm===undefined||p.comm===null||p.comm==="")?num((meta||S)&& (meta||S).agentComm):num(p.comm);
+    return per*seats;
+  }
+  const h=commHostRec(e.id);if(!h)return 0;
+  const r=commRateOf(h);if(!r.on||!(r.rate>0))return 0;
+  if(r.type==="pct"){
+    let base=0;
+    if(c&&meta===undefined){try{base=rowOf(p,c).tot}catch(err){base=0}}
+    if(!base)base=(p.eventFee!==undefined&&p.eventFee!==null&&p.eventFee!=="")?num(p.eventFee):num((meta||S||{}).fare)*seats;
+    return base*Math.min(100,r.rate)/100;
+  }
+  return r.rate*seats;
+}
+function commTotal(){if(!S||!commGlobalOn())return 0;const c=compute();return S.people.filter(p=>stOf(p)==="booked").reduce((a,p)=>a+commOf(p,c),0)}
+function commRateLabel(h){
+  const r=commRateOf(h);
+  if(!r.on)return"কমিশন বন্ধ";
+  return r.type==="pct"?("শতকরা "+bn(r.rate)+"% (ইভেন্ট ফির ওপর)"):("জনপ্রতি ৳"+fp(r.rate,0));
+}
 
 /* 5. Broadcast announcement */
 let bcSent=new Set();
@@ -3555,29 +3664,53 @@ function renderBroadcast(){
 /* 7. Agent commission summary */
 function renderCommission(c){
   const box=$("commList");if(!box||!S)return;box.innerHTML="";
+  const card=$("commCard");
+  if(!commGlobalOn()){if(card)card.style.display="none";return}
+  const meHost=currentHost();
+  if(isHost()&&meHost&&!commRateOf(meHost).on){if(card)card.style.display="none";return}
+  if(card&&!isStaff())card.style.display="";
   const g=new Map();
-  S.people.filter(p=>stOf(p)==="booked"&&(p.agent||"").trim()).forEach(p=>{
-    const k=p.agent.trim();const e=g.get(k)||{n:0,seats:0,total:0};e.n++;e.seats+=Math.max(1,p.seats.length);e.total+=commOf(p);g.set(k,e);
+  S.people.filter(p=>stOf(p)==="booked").forEach(p=>{
+    const e=commEarner(p);if(!e)return;
+    const key=e.id||("agent:"+e.name);
+    const cur=g.get(key)||{key,id:e.id,name:e.name||(commHostRec(e.id)||{}).name||"নামহীন",n:0,seats:0,total:0,meal:0,tshirt:0,couponGuests:0};
+    const seats=Math.max(1,(p.seats||[]).length);
+    cur.n++;cur.seats+=seats;cur.total+=commOf(p,c);
+    if(p.meal)cur.meal+=seats;
+    if(p.tshirt)cur.tshirt+=seats;
+    if(e.via&&e.via.indexOf("কুপন")===0)cur.couponGuests+=seats;
+    g.set(key,cur);
   });
-  if(!g.size){box.innerHTML='<p class="note" style="margin:0">কারও এজেন্ট/হোস্ট দেওয়া হয়নি। যাত্রীর তথ্যে এজেন্টের নাম ও কমিশন (টাকা/জন) দিলেই এখানে হিসাব আসবে। ডিফল্ট কমিশন: হিসাব ট্যাব → আরও সেটিং।</p>';return}
+  let entries=[...g.values()];
+  if(isHost()&&meHost)entries=entries.filter(e=>e.id===meHost.id);
+  if(!entries.length){
+    box.innerHTML='<p class="note" style="margin:0">'+(isHost()?"এই ট্রিপে আপনার আনা গেস্ট এখনও নেই। আপনি বুকিং করলে বা আপনার কুপন ব্যবহার হলে এখানে কমিশন জমবে।":"এখনও কারও কমিশন জমেনি। হোস্ট বুকিং করলে, কুপন ব্যবহার হলে বা যাত্রীর তথ্যে এজেন্টের নাম দিলে এখানে হিসাব আসবে। কমিশনের হার: হোস্ট ও অ্যাক্সেস প্যানেলে।")+'</p>';
+    return;
+  }
   S.commPaid=(S.commPaid&&typeof S.commPaid==="object")?S.commPaid:{};
   let tot=0,unpaid=0;
-  [...g.entries()].sort((a,b)=>b[1].total-a[1].total).forEach(([k,e])=>{
-    tot+=e.total;const paid=!!S.commPaid[k];if(!paid)unpaid+=e.total;
+  entries.sort((a,b)=>b.total-a.total).forEach(e=>{
+    tot+=e.total;
+    const paid=!!(S.commPaid[e.key]||S.commPaid[e.name]);
+    if(!paid)unpaid+=e.total;
     const r=document.createElement("div");r.className="xrow";
     const l=document.createElement("div");l.className="xl";
-    const b=document.createElement("b");b.textContent=k+" — ৳"+fp(e.total,c?c.d:0);
-    const sm=document.createElement("small");sm.textContent=bn(e.n)+"টি বুকিং · "+bn(e.seats)+" জন যাত্রী · "+(paid?"কমিশন পরিশোধিত ✓":"কমিশন বাকি");
-    l.append(b,sm);
-    const btn=document.createElement("button");btn.type="button";btn.className="mini";btn.textContent=paid?"বাকি ধরুন":"পরিশোধিত ধরুন";btn.disabled=RO||!can("report");
-    btn.onclick=()=>{S.commPaid[k]=!paid;dirtyMeta();calc()};
-    r.append(l,btn);box.append(r);
+    const b=document.createElement("b");b.textContent=e.name+" — কমিশন ৳"+fp(e.total,c?c.d:0);
+    const sm=document.createElement("small");sm.style.display="block";
+    const h=e.id?commHostRec(e.id):null;
+    sm.textContent=bn(e.seats)+" জন গেস্ট · "+bn(e.n)+"টি বুকিং"+(e.couponGuests?" · কুপনে "+bn(e.couponGuests)+" জন":"")+(h?" · হার: "+commRateLabel(h):" · এজেন্ট (টাকা/জন)")+" · খাবার "+bn(e.meal)+" · টি-শার্ট "+bn(e.tshirt)+" · "+(paid?"পরিশোধিত ✓":"বাকি");
+    l.append(b,sm);r.append(l);
+    if(isSuper()){
+      const btn=document.createElement("button");btn.type="button";btn.className="mini";btn.textContent=paid?"বাকি ধরুন":"পরিশোধিত ধরুন";btn.disabled=RO;
+      btn.onclick=()=>{S.commPaid[e.key]=!paid;dirtyMeta();calc()};
+      r.append(btn);
+    }
+    box.append(r);
   });
   const tt=document.createElement("p");tt.className="note";tt.style.margin="8px 0 0";
-  tt.textContent="মোট কমিশন ৳"+fp(tot,c?c.d:0)+" · বাকি ৳"+fp(unpaid,c?c.d:0)+" — এই কমিশন খরচ হিসেবে লাভের হিসাবে ধরা হয়েছে।";
+  tt.textContent=(isHost()?"আপনার মোট কমিশন (এই ট্রিপ) ৳":"মোট কমিশন ৳")+fp(tot,c?c.d:0)+" · বাকি ৳"+fp(unpaid,c?c.d:0)+" — কমিশন খরচ হিসেবে লাভের হিসাবে ধরা হয়েছে। হিসাব Google Sheet সিঙ্কের ডেটা থেকেই তৈরি, সব ডিভাইসে একই।";
   box.append(tt);
 }
-
 /* 10. Food & t-shirt checklist */
 function renderFood(){
   const box=$("foodList");if(!box||!S)return;box.innerHTML="";
@@ -3615,6 +3748,10 @@ function renderFood(){
 
 /* 9. Coupon list editor */
 function renderCouponList(){
+  const own=$("cpnOwner");
+  if(own){const curV=own.value;own.innerHTML='<option value="">মালিক নেই</option>';
+    hostsRead().filter(h=>!h.deleted&&h.active!==false).forEach(h=>{const o=document.createElement("option");o.value=h.id;o.textContent=(h.name||h.email)+(h.role==="super"?" (সুপার অ্যাডমিন)":"");own.append(o)});
+    own.value=curV;}
   const box=$("cpnList");if(!box||!S)return;box.innerHTML="";
   const list=Array.isArray(S.coupons)?S.coupons:[];
   if(!list.length){box.innerHTML='<p class="note" style="margin:0">কোনো কুপন নেই।</p>';return}
@@ -3623,7 +3760,7 @@ function renderCouponList(){
     const l=document.createElement("div");l.className="xl";
     const b=document.createElement("b");b.textContent=String(cpn.code||"").toUpperCase();
     const sm=document.createElement("small");sm.style.display="block";sm.style.color="var(--mute)";
-    sm.textContent=num(cpn.amt)>0?("ছাড় ৳"+fp(num(cpn.amt),0)):("ছাড় "+bn(num(cpn.pct))+"%");
+    sm.textContent=(num(cpn.amt)>0?("ছাড় ৳"+fp(num(cpn.amt),0)):("ছাড় "+bn(num(cpn.pct))+"%"))+(cpn.ownerName?" · মালিক: "+cpn.ownerName+" (কমিশন তাঁর হিসাবে যাবে)":"");
     l.append(b,sm);
     const del=document.createElement("button");del.type="button";del.className="mini";del.textContent="মুছুন";del.disabled=RO||!(isSuper()||can("expense"));
     del.onclick=()=>{S.coupons.splice(i,1);dirtyMeta();calc()};
@@ -3780,8 +3917,50 @@ function showInvite(h,password){
 function permChecksHTML(perms){
   return PERMS.map(([k,lbl,desc])=>'<label class="permRow"><span class="pt"><b>'+esc(lbl)+'</b><small>'+esc(desc||"")+'</small></span><input type="checkbox" role="switch" aria-label="'+esc(lbl)+'" data-perm="'+k+'" '+(perms&&perms[k]?"checked":"")+'><span class="pstate">'+(perms&&perms[k]?"চালু":"বন্ধ")+'</span></label>').join("");
 }
+function commControlsHTML(h){
+  const r=commRateOf(h);
+  return '<div class="hostEdit" style="margin-top:8px">'+
+    '<label class="permRow"><span class="pt"><b>কমিশন</b><small>এই হোস্ট গেস্ট আনলে কমিশন পাবেন কিনা</small></span><input type="checkbox" role="switch" data-comm="on" '+(r.on?"checked":"")+'><span class="pstate">'+(r.on?"চালু":"বন্ধ")+'</span></label>'+
+    '<div><label>কমিশনের ধরন</label><select data-comm="type"><option value="amt"'+(r.type==="amt"?" selected":"")+'>জনপ্রতি টাকা</option><option value="pct"'+(r.type==="pct"?" selected":"")+'>শতকরা (%)</option></select></div>'+
+    '<div><label>কমিশনের পরিমাণ (টাকা/জন অথবা %)</label><input type="text" inputmode="decimal" data-comm="rate" value="'+(r.rate||"")+'" placeholder="যেমন: ২০০ অথবা ৫"></div>'+
+    '</div>';
+}
+function bindCommControls(root,h){
+  root.querySelectorAll("[data-comm]").forEach(el=>{
+    el.disabled=!isSuper();
+    el.onchange=()=>{
+      if(!isSuper()){toast("শুধু সুপার অ্যাডমিন কমিশন বদলাতে পারবেন");renderHosts();return}
+      const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      if(el.dataset.comm==="on")t.commOn=el.checked;
+      if(el.dataset.comm==="type")t.commType=el.value==="pct"?"pct":"amt";
+      if(el.dataset.comm==="rate")t.commRate=num(el.value);
+      hostTouch(t);hostsWrite(a);calc();
+      toast("কমিশন সেটিং বদলে গেছে ("+(t.name||t.email)+") — সিঙ্কে Sheet-এও যাবে");
+    };
+  });
+}
+function renderCommSettings(){
+  const box=$("commSettings");if(!box)return;
+  const sup=superRecord();
+  const on=commGlobalOn();
+  box.innerHTML='<h3 class="permHead">কমিশন ব্যবস্থা (সুপার অ্যাডমিন)</h3>'+
+    '<p class="permNote">কমিশন চালু থাকলে যে হোস্ট/এডমিন যতজন গেস্ট আনবেন, সেই অনুযায়ী কমিশন জমবে। কুপন ব্যবহার হলে কুপনের মালিকের হিসাবে যাবে। হিসাব Google Sheet সিঙ্কের ডেটা থেকেই তৈরি হবে। বন্ধ রাখলে হোস্টের প্যানেলে কমিশন দেখাবে না, হিসাবেও যোগ হবে না।</p>'+
+    '<label class="permRow"><span class="pt"><b>কমিশন ব্যবস্থা</b><small>সবার জন্য চালু/বন্ধ</small></span><input type="checkbox" role="switch" id="commGlobal" '+(on?"checked":"")+'><span class="pstate">'+(on?"চালু":"বন্ধ")+'</span></label>'+
+    (sup?'<p class="permNote" style="margin-top:8px">আপনার (সুপার অ্যাডমিন) নিজের কমিশন:</p><div id="commSuper"></div>':'<p class="permNote">সুপার অ্যাডমিন লগইন সেট হলে এখানে নিজের কমিশনও ঠিক করা যাবে।</p>');
+  const g=$("commGlobal");
+  if(g)g.onchange=()=>{
+    if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");renderHosts();return}
+    const a=hostsRead();let t=a.find(x=>x.role==="super"&&!x.deleted);
+    if(!t){t={id:"super"+Date.now().toString(36),role:"super",createdAt:Date.now()};a.push(t)}
+    t.commGlobalOn=g.checked;hostTouch(t);hostsWrite(a);calc();
+    toast("কমিশন ব্যবস্থা "+(g.checked?"চালু":"বন্ধ")+" করা হয়েছে — সিঙ্কে Sheet-এও যাবে");
+  };
+  const cs=$("commSuper");
+  if(cs&&sup){cs.innerHTML=commControlsHTML(sup);bindCommControls(cs,sup)}
+}
 function renderHosts(){
   renderSuperAcct();
+  renderCommSettings();
   const form=$("hPerms");
   if(form&&!form.children.length)form.innerHTML=permChecksHTML(PERM_DEF);
   const box=$("hostList");if(!box)return;
@@ -3816,6 +3995,8 @@ function renderHosts(){
       };
     });
     row.append(pg);
+    const ch=document.createElement("h3");ch.className="permHead";ch.textContent="কমিশন — সুপার অ্যাডমিন ঠিক করবেন";row.append(ch);
+    const cw=document.createElement("div");cw.innerHTML=commControlsHTML(h);row.append(cw);bindCommControls(cw,h);
     const btns=document.createElement("div");btns.className="btns";btns.style.marginTop="4px";
     const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=txt;b.onclick=fn;btns.append(b);return b};
     mk("তথ্য সংরক্ষণ করুন",async()=>{
@@ -4324,7 +4505,7 @@ function applyRole(){
     show("repCard",can("report")||can("backup"));
     show("bkBox",can("backup"));
     show("profitCard",can("report"));
-    show("commCard",can("report"));
+    show("commCard",commGlobalOn()&&(!currentHost()||commRateOf(currentHost()).on));
     show("trashCard",can("delPax"));
     show("profCard",can("settings"));
     show("settingsCard",can("settings"));
@@ -4657,7 +4838,7 @@ function initNew(){
     if(!(pct>0||amt>0)){toast("ছাড়ের % বা টাকা দিন");return}
     S.coupons=Array.isArray(S.coupons)?S.coupons:[];
     if(S.coupons.some(x=>String(x.code||"").toUpperCase()===code)){toast("এই কোডের কুপন আগেই আছে");return}
-    S.coupons.push({code,pct,amt});dirtyMeta();
+    const ownEl=$("cpnOwner"),ownRec=ownEl&&ownEl.value?commHostRec(ownEl.value):null;S.coupons.push({code,pct,amt,ownerId:ownRec?ownRec.id:"",ownerName:ownRec?(ownRec.name||ownRec.email):""});dirtyMeta();
     $("cpnCode").value="";$("cpnPct").value="";$("cpnAmt").value="";
     calc();toast("কুপন যোগ হয়েছে: "+code);
   };
