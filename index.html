@@ -1028,7 +1028,7 @@ small{line-height:1.45}
         <p class="hostSecNote">প্রতিটি হোস্টের সবকিছু তার নিজের কার্ডের ভেতরে — তথ্য, অনুমতি, কমিশন, নতুন কোড ও বাদ/মুছে ফেলা।</p>
         <div id="hostList"></div>
       </section>
-      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর কোড হলো চাবি। কোড Google Sheet-এ খোলা লেখা হিসেবে থাকে না (একমুখী যাচাই-মান থাকে); Sheet-এর “হোস্ট লগইন” শিটে নতুন কোড লিখলেই সিঙ্কের সময় তা কার্যকর হয়ে ঘরটি খালি হয়ে যাবে। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
+      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর কোড হলো চাবি। কোড Google Sheet-এর “হোস্ট লগইন” শিটের “কোড (PIN/কোড)” ঘরে লেখা থাকে — গায়েব হয় না, অটো-সিঙ্কে বদলায়ও না। বদলাতে ওই ঘরে নতুন কোড লিখে ঢেকে দিন, অথবা এখানকার প্যানেল থেকে বদলান (Sheet-এর ঘরেও লেখা হবে)। Sheet যার হাতে যাবে সে কোডগুলো দেখতে পাবে, তাই Sheet কারও সঙ্গে ভাগ করবেন না। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
     </div>
   </details>
   <details class="card" id="settingsCard">
@@ -1044,7 +1044,7 @@ small{line-height:1.45}
       <p class="note" id="pinState"></p>
       <div id="gsBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>Google Sheet সিঙ্ক</h2>
-        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, নতুন কোড (সুপার অ্যাডমিনের সারিতে নতুন PIN), অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
+        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, কোড (সুপার অ্যাডমিনের সারিতে PIN), অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। কোডের ঘরে লেখা কোডটা থেকেই যায়, গায়েব হয় না। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
         <p class="note" id="gsCfgState" style="margin:8px 0 2px"></p>
         <div class="btns"><button class="btn o" id="gsEdit" type="button">সিঙ্ক সেটিং বদলান</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
         <div id="gsEditBox" hidden>
@@ -3206,7 +3206,7 @@ async function fullBackupShare(){
     const keys=["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"],storage={};
     keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
     /* ব্যাকআপ ফাইলে কোড/PIN-এর যাচাই-মান যাবে না */
-    try{const hs=JSON.parse(storage["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))storage["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}))}catch(e){}
+    try{const hs=JSON.parse(storage["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))storage["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.plainCode;return c}))}catch(e){}
     let main={};try{main=JSON.parse(storage["trip-hisab-v5"]||"{}")}catch(e){throw new Error("ডেটা পড়া যায়নি")}
     if(!main||!main.trips||typeof main.trips!=="object")throw new Error("ট্রিপের ডেটা পাওয়া যায়নি");
     const payload={app:"NexGo Tour Manager",format:"nexgo-full-backup",version:1,createdAt:new Date().toISOString(),storage};
@@ -3240,14 +3240,14 @@ function restoreFullBackup(file){
       Object.keys(payload.storage).forEach(k=>{if(typeof payload.storage[k]!=="string")throw new Error("ব্যাকআপের ডেটা সঠিক নয়")});
       /* ব্যাকআপে থাকা যাচাই-মান বিশ্বাস করা হবে না — জাল সুপার রেকর্ড আটকাতে */
       try{const hs=JSON.parse(payload.storage["nexgo-hosts-v1"]||"[]");
-        if(Array.isArray(hs))payload.storage["nexgo-hosts-v1"]=JSON.stringify(hs.filter(h=>h&&typeof h==="object"&&h.id!=="__proto__"&&h.id!=="constructor"&&h.id!=="prototype").map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}));
+        if(Array.isArray(hs))payload.storage["nexgo-hosts-v1"]=JSON.stringify(hs.filter(h=>h&&typeof h==="object"&&h.id!=="__proto__"&&h.id!=="constructor"&&h.id!=="prototype").map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.plainCode;return c}));
       }catch(e){}
       try{window.__nexgoHostSecrets=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]")}catch(e){window.__nexgoHostSecrets=[]}
       if(!confirm("এই ব্যাকআপে "+bn(count)+"টি ট্রিপ রয়েছে। বর্তমান ফোনের NexGo ডেটা এর দ্বারা প্রতিস্থাপিত হবে। আগে বর্তমান ডেটার ব্যাকআপ নিয়েছেন তো? চালিয়ে যাবেন?"))return;
       ["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k]);else localStorage.removeItem(k)});
       /* ব্যাকআপে যাচাই-মান থাকে না — এই ডিভাইসে আগে থেকে থাকলে তা রেখে দেওয়া হয়,
          না থাকলে সিঙ্ক থেকে সার্ভার-যাচাইয়ে লগইন হবে */
-      try{const cur=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]");const keep={};(window.__nexgoHostSecrets||[]).forEach(h=>{if(h&&h.id)keep[h.id]=h});if(Array.isArray(cur)&&Object.keys(keep).length)localStorage.setItem("nexgo-hosts-v1",JSON.stringify(cur.map(h=>{const o=keep[h.id];if(!o)return h;const c={...h};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]});return c})))}catch(e){}
+      try{const cur=JSON.parse(localStorage.getItem("nexgo-hosts-v1")||"[]");const keep={};(window.__nexgoHostSecrets||[]).forEach(h=>{if(h&&h.id)keep[h.id]=h});if(Array.isArray(cur)&&Object.keys(keep).length)localStorage.setItem("nexgo-hosts-v1",JSON.stringify(cur.map(h=>{const o=keep[h.id];if(!o)return h;const c={...h};["salt","verifier","pinSalt","pinVerifier","plainCode"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]});return c})))}catch(e){}
       // Preference keys added later: restore when present, but never wipe current prefs for older backups that lack them.
       ["nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.storage,k))localStorage.setItem(k,payload.storage[k])});
       try{sessionStorage.removeItem("nexgo-role");sessionStorage.removeItem("nexgo-host-id");localStorage.removeItem("nexgo-remember-v1")}catch(e){}
@@ -4316,7 +4316,7 @@ function renderHostsInner(){
       '<div><label>নাম</label><input type="text" data-hf="name" value="'+esc(h.name||"")+'"></div>'+
       '<div><label>লগইন ইমেইল</label><input type="email" inputmode="email" data-hf="email" value="'+esc(h.email||"")+'"></div>'+
       '<div><label>মোবাইল / WhatsApp</label><input type="tel" inputmode="tel" data-hf="phone" value="'+esc(h.phone||"")+'"></div>'+
-      '<div><label>নতুন কোড (বদলাতে লিখুন; ৬-১০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" placeholder="ফাঁকা = আগের কোডই থাকবে"></div>';
+      '<div><label>কোড (বদলাতে নতুন লিখুন; ৬-১০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" value="'+esc(h.plainCode||"")+'" placeholder="Sheet-এর কোড ঘরে যা আছে সেটাই চলবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
     row.append(ed);
     const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
@@ -4346,22 +4346,23 @@ function renderHostsInner(){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
       if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
       if(visibleHosts().some(x=>x.id!==h.id&&normEmail(x.email)===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
-      if(code&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");return}
+      if(code&&code!==(h.plainCode||"")&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");return}
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      const codeChanged=!!code&&code!==(t.plainCode||"");
       const emailChanged=email!==t.email;
       const legacy=t.verifier&&(t.verifier.indexOf("s256:")===0||t.verifier.indexOf("h:")===0);
-      if(emailChanged&&legacy&&!code){toast("এই হোস্টের কোড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন কোডও দিন।");return}
+      if(emailChanged&&legacy&&!codeChanged){toast("এই হোস্টের কোড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন কোডও দিন।");return}
       t.name=name;t.email=email;t.phone=phone;
-      if(code){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier)}
+      if(codeChanged){t.plainCode=code;t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier)}
       hostTouch(t);hostsWrite(a);
-      toast("হোস্টের তথ্য সংরক্ষণ হয়েছে — সিঙ্কে Google Sheet-এও যাবে");
-      if(code)showInvite(t,code);
+      toast("হোস্টের তথ্য সংরক্ষণ হয়েছে — সিঙ্কে Google Sheet-এর কোড ঘরেও লেখা হবে");
+      if(codeChanged)showInvite(t,code);
     });
     if(h.active!==false)mk("নতুন কোড বানিয়ে আমন্ত্রণ",async()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
       if(!confirm((h.name||h.email)+"-এর পুরনো কোড বাতিল হয়ে নতুন কোড তৈরি হবে। চালিয়ে যাবেন?"))return;
       const code=genHostCode(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier);hostTouch(t);hostsWrite(a);showInvite(t,code);
+      t.plainCode=code;t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier);hostTouch(t);hostsWrite(a);showInvite(t,code);
       toast("নতুন কোড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
     });
     if(h.active!==false)mk("বাদ দিন",()=>{
@@ -4399,7 +4400,7 @@ async function addHost(){
   if(!code)code=genHostCode();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
   const salt=hostSalt(),now=Date.now();
-  const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,salt,verifier:await hostVerifier(salt,code),mustChange:false,createdAt:now,updatedAt:now};
+  const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,plainCode:code,salt,verifier:await hostVerifier(salt,code),mustChange:false,createdAt:now,updatedAt:now};secretIntentMark("pw",h.id,h.verifier);
   a.push(h);hostsWrite(a);
   $("hName").value="";$("hEmail").value="";$("hPhone").value="";if($("hCode"))$("hCode").value="";
   showInvite(h,code);
@@ -4499,6 +4500,7 @@ function authTryOk(kind){try{localStorage.removeItem("nexgo-try-"+kind)}catch(e)
 async function superPinVerifier(salt,pin){return "pbkdf2pin:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-super-pin3::"+String(pin||"").trim(),salt,PBKDF2_ITER))}
 function superPinVerifierLegacy(salt,pin){return hostHash("nexgo-super-pin::"+salt+"::"+String(pin||"").trim(),"s256pin:")}
 async function setSuperPin(rec,pin){
+  rec.plainCode=String(pin||"").trim();
   rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);secretIntentMark("pin",rec&&rec.id,rec.pinVerifier);
   const pins=pinsRead();pins.admin=pinHash(String(pin).trim());pinsWrite(pins);
 }
@@ -4542,6 +4544,7 @@ async function buildSuperRecord(name,email,pin,phone){
   const rec={id:"super"+now.toString(36),role:"super",name,email,phone:phone||"",
     active:true,deleted:false,mustChange:false,perms:{},createdAt:now,updatedAt:now};
   PERMS.forEach(([k])=>rec.perms[k]=true);
+  rec.plainCode=String(pin||"").trim();
   rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);
   return rec;
 }
@@ -4849,7 +4852,7 @@ function renderSuperAcct(){
     '<p class="note" style="margin:0 0 8px">লগইন ইমেইল: <b>'+esc(sup.email)+'</b> — লগইনে ইমেইল + PIN লাগবে। এখান থেকে নাম/ইমেইল/নতুন PIN বদলানো যাবে; Google Sheet-এর “হোস্ট লগইন” শিটের সুপার অ্যাডমিন সারি থেকেও নাম/ইমেইল বদলানো ও নতুন PIN বসানো যায়।</p>'+
     '<div class="grid"><div><label>নাম</label><input id="saName" type="text" value="'+esc(sup.name||"")+'"></div>'+
     '<div><label>লগইন ইমেইল</label><input id="saEmail" type="email" inputmode="email" value="'+esc(sup.email||"")+'"></div>'+
-    '<div><label>নতুন PIN (বদলাতে লিখুন)</label><input id="saPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="ফাঁকা = আগেরটাই"></div></div>'+
+    '<div><label>PIN (বদলাতে নতুন লিখুন)</label><input id="saPin" type="text" inputmode="numeric" autocomplete="off" value="'+esc(sup.plainCode||"")+'" placeholder="Sheet-এর কোড ঘরে যা আছে সেটাই চলবে"></div></div>'+
     '<div class="btns"><button class="btn" id="saSave" type="button">সুপার অ্যাডমিনের তথ্য সংরক্ষণ করুন</button></div>';
   $("saSave").onclick=async()=>{
     const name=($("saName").value||"").trim(),email=($("saEmail").value||"").trim().toLowerCase();
@@ -4857,9 +4860,10 @@ function renderSuperAcct(){
     if(!name){toast("নাম লিখুন");return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
     if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
-    if(pin&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
-    if(pin){try{pendingProofPin=pin}catch(e){}}
-    const {rec,list}=await upsertSuperRecord(name,email,pin||null,"");
+    const pinChanged=!!pin&&pin!==(sup.plainCode||"");
+    if(pinChanged&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
+    if(pinChanged){try{pendingProofPin=pin}catch(e){}}
+    const {rec,list}=await upsertSuperRecord(name,email,pinChanged?pin:null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
     saveProfilePatch({superName:name,superEmail:email});
     hostsWrite(list);
@@ -5096,7 +5100,7 @@ function gsStripStorage(storage){
 }
 function stripHostSecretsLocal(storage,keepIds){
   const out={...storage};
-  try{const hs=JSON.parse(out["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))out["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{if(keepIds&&(keepIds==="all"||keepIds.indexOf(h.id)>=0))return h;const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}))}catch(e){}
+  try{const hs=JSON.parse(out["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))out["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{if(keepIds&&(keepIds==="all"||keepIds.indexOf(h.id)>=0))return h;const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.plainCode;return c}))}catch(e){}
   return out;
 }
 function gsPayload(){
@@ -5194,7 +5198,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-pin-login";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-plain-code";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5391,7 +5395,7 @@ function mergeHostsStorage(remote){
          সিঙ্কে reset উল্টে যাবে। লগইন তখন সার্ভারেই যাচাই হবে। */
       else if(r&&!r.verifier&&h.verifier&&(Number(h.updatedAt)||0)>=(Number(r.updatedAt)||0)&&
         (Number(r.sheetEditAt)||0)<=(Number(h.sheetEditAt)||0)){
-        const c={...r};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(h[f])c[f]=h[f]});byId[h.id]=c}
+        const c={...r};["salt","verifier","pinSalt","pinVerifier","plainCode"].forEach(f=>{if(h[f])c[f]=h[f]});byId[h.id]=c}
     });
     remote={...remote,"nexgo-hosts-v1":JSON.stringify(Object.values(byId))};
   }catch(e){}
@@ -5402,7 +5406,7 @@ function syncWhitelist(storage){const out={};SYNC_KEYS.forEach(k=>{if(storage&&O
 function hostsStorageEqual(a,b){
   const norm=st=>{try{const arr=JSON.parse((st||{})[HOST_KEY]||"[]");
     return JSON.stringify((Array.isArray(arr)?arr:[]).map(h=>{const c=Object.assign({},h);
-      delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.updatedAt;return c})
+      delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.plainCode;delete c.updatedAt;return c})
       .sort((x,y)=>String(x.id)<String(y.id)?-1:1))}catch(e){return ""}};
   const na=norm(a);return !!na&&na===norm(b);
 }
