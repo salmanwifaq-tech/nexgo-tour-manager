@@ -4298,7 +4298,7 @@ function renderHosts(){
       const legacy=t.verifier&&t.verifier.indexOf("s256v2:")!==0&&t.verifier.indexOf("h2:")!==0;
       if(emailChanged&&legacy&&!pass){toast("এই হোস্টের পাসওয়ার্ড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন পাসওয়ার্ডও দিন।");return}
       t.name=name;t.email=email;t.phone=phone;
-      if(pass){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true}
+      if(pass){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true;secretIntentMark("pw",t.id)}
       hostTouch(t);hostsWrite(a);
       toast("হোস্টের তথ্য সংরক্ষণ হয়েছে — সিঙ্কে Google Sheet-এও যাবে");
       if(pass)showInvite(t,pass);
@@ -4307,7 +4307,7 @@ function renderHosts(){
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
       if(!confirm((h.name||h.email)+"-এর পুরনো পাসওয়ার্ড বাতিল হয়ে নতুন পাসওয়ার্ড তৈরি হবে। চালিয়ে যাবেন?"))return;
       const pass=genHostPassword(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true;hostTouch(t);hostsWrite(a);showInvite(t,pass);
+      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true;secretIntentMark("pw",t.id);hostTouch(t);hostsWrite(a);showInvite(t,pass);
       toast("নতুন পাসওয়ার্ড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
     });
     if(h.active!==false)mk("বাদ দিন",()=>{
@@ -4445,7 +4445,7 @@ function authTryOk(kind){try{localStorage.removeItem("nexgo-try-"+kind)}catch(e)
 async function superPinVerifier(salt,pin){return "pbkdf2pin:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-super-pin3::"+String(pin||"").trim(),salt,PBKDF2_ITER))}
 function superPinVerifierLegacy(salt,pin){return hostHash("nexgo-super-pin::"+salt+"::"+String(pin||"").trim(),"s256pin:")}
 async function setSuperPin(rec,pin){
-  rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);
+  rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);secretIntentMark("pin",rec&&rec.id);
   const pins=pinsRead();pins.admin=pinHash(String(pin).trim());pinsWrite(pins);
 }
 async function verifySuperPin(rec,pin){
@@ -4472,7 +4472,7 @@ async function upsertSuperRecord(name,email,password,pin,phone){
   rec.name=name;rec.email=email;rec.phone=phone||rec.phone||"";
   rec.active=true;rec.deleted=false;
   rec.perms={};PERMS.forEach(([k])=>rec.perms[k]=true);
-  if(password){rec.salt=hostSalt();rec.verifier=await hostVerifier(rec.salt,password);rec.mustChange=false}
+  if(password){rec.salt=hostSalt();rec.verifier=await hostVerifier(rec.salt,password);rec.mustChange=false;secretIntentMark("pw",rec.id)}
   if(pin)await setSuperPin(rec,pin);
   hostTouch(rec);
   return {rec,list:a};
@@ -4755,7 +4755,7 @@ async function saveOwnPassword(){
   if(!curOk){err.textContent="বর্তমান পাসওয়ার্ড সঠিক নয়।";return}
   if(role==="host")ownProof={id:cur.id,password:curPass};
   const a=hostsRead(),t=a.find(x=>x.id===cur.id);if(!t)return;
-  t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,p1);t.mustChange=false;hostTouch(t);
+  t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,p1);t.mustChange=false;if(role==="admin")secretIntentMark("pw",t.id);hostTouch(t);
   hostsWrite(a);
   landHome();
   toast("পাসওয়ার্ড বদলে গেছে — সিঙ্কে Google Sheet-এও যাবে");
@@ -5017,6 +5017,12 @@ function gsHoldPush(sig,ms){gsPushHoldSig=sig;gsPushHoldUntil=Date.now()+ms}
 function gsClearHold(){gsPushHoldUntil=0;gsPushHoldSig=""}
 function gsHostPending(){try{return localStorage.getItem("nexgo-host-pending")==="1"}catch(e){return false}}
 function gsHostPendingSet(v){try{if(v)localStorage.setItem("nexgo-host-pending","1");else localStorage.removeItem("nexgo-host-pending")}catch(e){}}
+/* ইচ্ছাকৃত পাসওয়ার্ড/PIN বদলের সংকেত (reset-guard2): সার্ভার শুধু
+   এই সংকেত থাকলেই যাচাই-মান বদল মানে — পুরনো ডিভাইসের অটো-সিঙ্ক
+   Sheet-এর reset উল্টাতে পারে না। সিঙ্ক নিশ্চিত হলে সংকেত মুছে যায়। */
+function secretIntentRead(){try{const o=JSON.parse(localStorage.getItem("nexgo-secret-intent-v1")||"{}");return{pw:Array.isArray(o.pw)?o.pw:[],pin:Array.isArray(o.pin)?o.pin:[]}}catch(e){return{pw:[],pin:[]}}}
+function secretIntentMark(kind,id){if(!id)return;try{const o=secretIntentRead();if(o[kind].indexOf(id)<0)o[kind].push(id);localStorage.setItem("nexgo-secret-intent-v1",JSON.stringify(o))}catch(e){}}
+function secretIntentClear(){try{localStorage.removeItem("nexgo-secret-intent-v1")}catch(e){}}
 function gsState(t){const e=$("gsState");if(!e)return;let msg=String(t||"");
   if(gsVersionWarn&&msg.indexOf("কোড পুরনো")<0)msg+=" ⚠ Google Sheet-এর কোড পুরনো — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, নইলে হোস্টের বদল Sheet-এ নাও যেতে পারে।";
   e.textContent=msg}
@@ -5054,7 +5060,7 @@ function gsPayload(){
   if(typeof superProofPin!=="undefined"&&superProofPin){
     const known=Math.max(typeof gsKnownTs!=="undefined"?gsKnownTs:0,gsLocalTs());
     keep=[];
-    try{JSON.parse(storage["nexgo-hosts-v1"]||"[]").forEach(h=>{if(h&&h.id&&(Number(h.updatedAt)||0)>known)keep.push(h.id)})}catch(e){}
+    try{const intent=secretIntentRead();JSON.parse(storage["nexgo-hosts-v1"]||"[]").forEach(h=>{if(h&&h.id&&((Number(h.updatedAt)||0)>known||intent.pw.indexOf(h.id)>=0||intent.pin.indexOf(h.id)>=0))keep.push(h.id)})}catch(e){}
   }else if(typeof ownProof!=="undefined"&&ownProof)keep=[ownProof.id];
   return gsStripStorage(stripHostSecretsLocal(storage,keep));
 }
@@ -5139,7 +5145,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingLoginPass="",pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-reset-guard";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-reset-guard2";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5205,6 +5211,9 @@ async function gsPush(force,manual){
     const body={secret:gsCfg.secret,ts:ts,storage:storage};
     if(superProofPin)body.hostProof={pin:superProofPin};
     if(ownProof)body.ownProof=ownProof;
+    const intentIds=secretIntentRead();
+    if(intentIds.pw.length)body.pwResetIds=intentIds.pw;
+    if(intentIds.pin.length)body.pinResetIds=intentIds.pin;
     const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
     if(data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
     else{gsScriptVersion="পুরনো";gsVersionNote()}
@@ -5228,7 +5237,7 @@ async function gsPush(force,manual){
       /* Sheet-এ হাতে করা বদল (reset/ইমেইল/অনুমতি) জিতেছে — এই ফোনের
          পুরনো তথ্য তা উল্টাতে পারেনি। হালনাগাদ তথ্য টেনে নেওয়া হয়;
          প্যানেলের কোনো বদল আটকে থাকলে আবার করে সিঙ্ক করতে হবে। */
-      gsHostPendingSet(false);gsClearHold();
+      gsHostPendingSet(false);gsClearHold();secretIntentClear();
       gsState("Google Sheet-এ হাতে করা বদল রাখা হয়েছে — হালনাগাদ তথ্য আনা হচ্ছে…");
       toast("Sheet-এর হাতে করা বদল রাখা হয়েছে");
       gsBusy=false;
@@ -5274,7 +5283,7 @@ async function gsPush(force,manual){
     }
     if(data.ignored){
       if(gsHostPending()&&data.hostsApplied===true){
-        gsHostPendingSet(false);gsClearHold();
+        gsHostPendingSet(false);gsClearHold();secretIntentClear();
         if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
         toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
       }
@@ -5287,7 +5296,7 @@ async function gsPush(force,manual){
     gsLastSig=sig;gsSetTs(ts);
     if(gsHostPending()){
       if(data.hostsApplied===true){
-        gsHostPendingSet(false);gsClearHold();
+        gsHostPendingSet(false);gsClearHold();secretIntentClear();
         if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
         toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
         gsState("সিঙ্ক চালু ✓ · হোস্টের বদল Google Sheet-এ গেছে · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
