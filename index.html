@@ -5220,7 +5220,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-login-fast";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-login-hmac";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
