@@ -2025,7 +2025,7 @@ function busForm(host,o,onchg,editMode){
     const l=document.createElement("label");l.textContent=lbl;let el;
     if(type==="route"){
       el=document.createElement("select");el.innerHTML='<option value="">— বেছে নিন —</option>'+ROUTE_KEYS.map(x=>`<option value="${x}">${esc(ROUTES[x].label)}</option>`).join("");el.value=o.route||"";
-      el.onchange=()=>{o.route=el.value;o.dest="";const r=ROUTES[o.route];if(r){o.from=r.from;o.to=r.to;if(o.route!=="custom")o.stops=[...r.stops]}onchg(true)};
+      el.onchange=()=>{o.route=el.value;o.dest="";const r=ROUTES[o.route];if(r){o.from=r.from;o.to=r.to;if(o.route!=="custom")o.stops=[...r.stops]}onchg(true);if(o.route==="custom")setTimeout(()=>{const f=host.querySelector('[data-k="from"]');if(f){f.scrollIntoView({behavior:"smooth",block:"center"});f.focus()}},60)};
     }else if(type==="tour"){
       el=document.createElement("select");el.innerHTML='<option value="day">ডে ট্যুর (রুম সেটাপ ছাড়া)</option><option value="relax">রিল্যাক্স ট্যুর (রুম সেটাপ সহ)</option>';el.value=tourTypeOf(o);
       el.onchange=()=>{o.tourType=el.value;onchg(true)};
@@ -2046,18 +2046,17 @@ function busForm(host,o,onchg,editMode){
     el.dataset.k=k;
     if(RO)el.disabled=true;
     w.append(l,el);g.append(w);
+    /* অন্য রুট বাছলেই রুটের ঠিক নিচে থেকে/কোথায় লেখার ঘর */
+    if(k==="route"&&o.route==="custom"){
+      [["from","কোথা থেকে *","যেমন: মুন্সীগঞ্জ"],["to","কোথায় *","যেমন: সাজেক"]].forEach(([kk,lbl,ph])=>{
+        const w2=document.createElement("div");const l2=document.createElement("label");l2.textContent=lbl;
+        const el2=document.createElement("input");el2.type="text";el2.value=o[kk]||"";el2.dataset.k=kk;el2.placeholder=ph;el2.disabled=RO;el2.oninput=()=>{o[kk]=el2.value;onchg(false)};
+        if(editMode)el2.onchange=()=>{if(!el2.value.trim()){toast("রুটের এই ঘর ফাঁকা রাখা যাবে না — কোথা থেকে কোথায় যাবে তা দিতেই হবে।");el2.value=o[kk]||"";el2.focus()}};
+        w2.append(l2,el2);g.append(w2);
+      });
+    }
   });
   host.append(g);
-  if(o.route==="custom"){
-    const g2=document.createElement("div");g2.className="grid";g2.style.marginTop="10px";
-    [["from","কোথা থেকে *"],["to","কোথায় *"]].forEach(([k,lbl])=>{
-      const w=document.createElement("div");const l=document.createElement("label");l.textContent=lbl;
-      const el=document.createElement("input");el.type="text";el.value=o[k]||"";el.dataset.k=k;el.disabled=RO;el.oninput=()=>{o[k]=el.value;onchg(false)};
-      if(editMode)el.onchange=()=>{if(!el.value.trim()){toast("রুটের এই ঘর ফাঁকা রাখা যাবে না — কোথা থেকে কোথায় যাবে তা দিতেই হবে।");el.value=o[k]||"";el.focus()}};
-      w.append(l,el);g2.append(w);
-    });
-    host.append(g2);
-  }
   if(editMode){
     const reqMsg={date:"তারিখ ফাঁকা রাখা যাবে না — ট্রিপের তারিখ দিতেই হবে।",route:"রুট ফাঁকা রাখা যাবে না — কোথা থেকে কোথায় যাবে তা দিতেই হবে।",fare:"ইভেন্ট ফি ফাঁকা রাখা যাবে না — ফি ছাড়া বাকি (due) আর উত্তোলনের হিসাব পাওয়া যাবে না।"};
     ["date","route","fare"].forEach(k=>{
@@ -5220,7 +5219,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-login-hmac";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-other-route";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
