@@ -723,6 +723,17 @@ body.role-host #hostCard{display:none!important}
 .hostCardHead small{color:var(--mute);font-size:13.5px;word-break:break-all}
 .hostSub{margin:14px 0 2px;font-size:15px}
 .hostRow.off{opacity:.55}
+.hostRow{padding:0;overflow:hidden}
+.hostRow.open{border-color:var(--tea)}
+.hostHeadBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:13px 14px;cursor:pointer;color:var(--ink);font:inherit;min-height:56px}
+.hostHeadBtn .hcMain{flex:1;min-width:0}
+.hostHeadBtn b{font-size:16px;display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hostHeadBtn small{color:var(--mute);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hostHeadBtn .chev{flex:none;color:var(--mute);font-size:15px}
+.hostBody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+#gsChip{display:block;width:100%;text-align:right;background:none;border:0;color:var(--barink);opacity:.92;padding:2px 2px 0;font-size:12px;font-weight:600;cursor:pointer}
+#gsChip.bad{color:#ffd9d2;opacity:1}
+#gsChip[hidden]{display:none}
 .hostEdit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.hostEdit label{font-size:13px}.hostEdit input{width:100%}@media(max-width:480px){.hostEdit{grid-template-columns:1fr}}
 .who{flex:1}.brand{flex:1;min-width:0}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.role{flex:none}
 #pinLock .box{max-height:92dvh;overflow-y:auto}
@@ -821,6 +832,7 @@ small{line-height:1.45}
     <button class="brand" id="hBtn" type="button" aria-label="ট্রিপের তালিকায় যান"><div class="ttl" id="hTitle">ট্যুর হিসাব</div><div class="sub" id="hSub">লোড হচ্ছে…</div></button></div>
     <div class="role" id="role" hidden></div><button id="lockBtn" type="button" aria-label="লক করুন / ব্যবহারকারী বদলান" hidden>🔒</button><button id="themeBtn" type="button" aria-label="ডার্ক/লাইট মোড বদলান">🌙</button>
   </div>
+  <button id="gsChip" type="button" hidden title="সিঙ্ক অবস্থা — চাপলে এখনই সিঙ্ক হবে">সিঙ্ক</button>
   <div class="live" id="live" hidden>
     <div><small>মোট খরচ</small><b id="hTotal">০</b></div>
     <div><small><span id="lab1">ফাস্ট</span> · <span id="fN">০</span> জন</small><b id="first">–</b></div>
@@ -1005,8 +1017,13 @@ small{line-height:1.45}
         <h3 class="hostSecTitle">২. কমিশন ব্যবস্থা</h3>
         <div id="commSettings"></div>
       </section>
+      <section class="hostSection" id="featSection">
+        <h3 class="hostSecTitle">৩. ফিচার চালু / বন্ধ</h3>
+        <p class="hostSecNote">ট্রিপ তৈরি ও সিট বুকিংয়ে কোন ঘরগুলো থাকবে তা এখান থেকে ঠিক করুন। বন্ধ করলে সেই ঘর কারও কাছেই আসবে না (হোস্টদের কাছেও না)। পুরনো ডেটা মুছবে না — আবার চালু করলেই ফিরে আসবে। বদল সিঙ্কে Google Sheet হয়ে সব ডিভাইসে যাবে।</p>
+        <div class="permGrid" id="featToggles"></div>
+      </section>
       <section class="hostSection" id="newHostSection">
-        <h3 class="hostSecTitle">৩. নতুন হোস্ট যোগ করুন</h3>
+        <h3 class="hostSecTitle">৪. নতুন হোস্ট যোগ করুন</h3>
         <p class="hostSecNote">নতুন হোস্টের নাম, ইমেইল ও কোড দিয়ে অনুমতি ঠিক করুন।</p>
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
@@ -1024,8 +1041,8 @@ small{line-height:1.45}
       </div>
       </section>
       <section class="hostSection" id="hostListSection">
-        <h3 class="hostSecTitle">৪. হোস্টের তালিকা</h3>
-        <p class="hostSecNote">প্রতিটি হোস্টের সবকিছু তার নিজের কার্ডের ভেতরে — তথ্য, অনুমতি, কমিশন, নতুন কোড ও বাদ/মুছে ফেলা।</p>
+        <h3 class="hostSecTitle">৫. হোস্টের তালিকা</h3>
+        <p class="hostSecNote">তালিকায় প্রতিটি হোস্ট এক লাইনে। যার তথ্য বদলাতে চান তার নামে চাপ দিন — তার কার্ড খুলবে, বাকিগুলো গুটিয়ে থাকবে।</p>
         <div id="hostList"></div>
       </section>
       <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর কোড হলো চাবি। কোড Google Sheet-এর “হোস্ট লগইন” শিটের “কোড (PIN/কোড)” ঘরে লেখা থাকে — গায়েব হয় না, অটো-সিঙ্কে বদলায়ও না। বদলাতে ওই ঘরে নতুন কোড লিখে ঢেকে দিন, অথবা এখানকার প্যানেল থেকে বদলান (Sheet-এর ঘরেও লেখা হবে)। Sheet যার হাতে যাবে সে কোডগুলো দেখতে পাবে, তাই Sheet কারও সঙ্গে ভাগ করবেন না। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
@@ -1168,15 +1185,15 @@ small{line-height:1.45}
         <div class="grid" style="margin-top:8px">
           <div><label for="dec">দশমিক ঘর (০ = পূর্ণ টাকা)</label><input id="dec" type="text" inputmode="numeric"></div>
           <div><label for="lastRows">লাস্ট সিটের সারি (K বা JK)</label><input id="lastRows" type="text" maxlength="6"></div>
-          <div><label for="childPct">শিশু ভাড়া (পূর্ণ ভাড়ার %)</label><input id="childPct" type="text" inputmode="decimal"></div>
-          <div><label for="grpPct">গ্রুপ ছাড় (%)</label><input id="grpPct" type="text" inputmode="decimal"></div>
-          <div><label for="ebDate">আর্লি বার্ড শেষ তারিখ</label><input id="ebDate" type="date"></div>
-          <div><label for="ebPct">আর্লি বার্ড ছাড় (%)</label><input id="ebPct" type="text" inputmode="decimal"></div>
-          <div><label for="ebAmt">আর্লি বার্ড ছাড় (টাকা; % এর বদলে)</label><input id="ebAmt" type="text" inputmode="decimal"></div>
+          <div data-feat="fareType"><label for="childPct">শিশু ভাড়া (পূর্ণ ভাড়ার %)</label><input id="childPct" type="text" inputmode="decimal"></div>
+          <div data-feat="group"><label for="grpPct">গ্রুপ ছাড় (%)</label><input id="grpPct" type="text" inputmode="decimal"></div>
+          <div data-feat="earlyBird"><label for="ebDate">আর্লি বার্ড শেষ তারিখ</label><input id="ebDate" type="date"></div>
+          <div data-feat="earlyBird"><label for="ebPct">আর্লি বার্ড ছাড় (%)</label><input id="ebPct" type="text" inputmode="decimal"></div>
+          <div data-feat="earlyBird"><label for="ebAmt">আর্লি বার্ড ছাড় (টাকা; % এর বদলে)</label><input id="ebAmt" type="text" inputmode="decimal"></div>
           <div><label for="agentComm">এজেন্ট কমিশন (টাকা/জন, ডিফল্ট)</label><input id="agentComm" type="text" inputmode="decimal"></div>
         </div>
-        <p class="note">আর্লি বার্ড মানে: নির্দিষ্ট শেষ তারিখের আগে বুকিং করলেই যাত্রী ছাড় পাবেন। ছাড় টাকায় দিলে তত টাকা, নইলে শতকরা (%) হিসেবে কাটবে। যাত্রীর তথ্যে ছাড়ের টাকার পরিমাণ স্পষ্ট দেখাবে। পুরোনো যাত্রীর ক্ষেত্রে যাত্রীর তথ্যে আর্লি বার্ডের টিক দিতে হবে।</p>
-        <div style="margin-top:10px"><b>কুপন কোড</b>
+        <p class="note" data-feat="earlyBird">আর্লি বার্ড মানে: নির্দিষ্ট শেষ তারিখের আগে বুকিং করলেই যাত্রী ছাড় পাবেন। ছাড় টাকায় দিলে তত টাকা, নইলে শতকরা (%) হিসেবে কাটবে। যাত্রীর তথ্যে ছাড়ের টাকার পরিমাণ স্পষ্ট দেখাবে। পুরোনো যাত্রীর ক্ষেত্রে যাত্রীর তথ্যে আর্লি বার্ডের টিক দিতে হবে।</p>
+        <div style="margin-top:10px" data-feat="coupon"><b>কুপন কোড</b>
           <div class="grid" style="margin-top:6px">
             <div><label for="cpnCode">কোড</label><input id="cpnCode" type="text" placeholder="যেমন: EID500"></div>
             <div><label for="cpnPct">ছাড় (%)</label><input id="cpnPct" type="text" inputmode="decimal"></div>
@@ -1702,13 +1719,20 @@ function dbStore(db){
 
 /* ---------- sync ---------- */
 function dirtyMeta(){
-  if(!S)return;if(!cur){draftEdit();return}const id=cur;clearTimeout(pend.meta);
-  pend.meta=setTimeout(()=>{delete pend.meta;store.setMeta(id,{...metaOf(S),items:packItems(S.items),ts:S.ts||Date.now()}).catch(werr)},500);
+  if(!S)return;if(!cur){draftEdit();return}
+  /* ট্রিপের মেটা এখনো লোড না হলে (খালি ডিফল্ট অবস্থা) সেভ হবে না —
+     নইলে সিঙ্কে ট্রিপ আবার খোলার সময় ডিফল্ট মেটা আসল তথ্য ঢেকে দেয় */
+  if(!S.loaded)return;
+  const id=cur;clearTimeout(pend.meta);
+  /* স্ন্যাপশট এখনই — টাইমার চলার মধ্যে S বদলে গেলেও ভুল ডেটা যাবে না */
+  const snap={...metaOf(S),items:packItems(S.items),ts:S.ts||Date.now()};
+  pend.meta=setTimeout(()=>{delete pend.meta;store.setMeta(id,snap).catch(werr)},500);
 }
 function dirtyPerson(p,now){
   if(draftP&&p&&p.id===draftP.id)return; /* নতুন বুকিং খসড়া — আবশ্যক তথ্য পূরণ না হলে সেভ হবে না */
   if(!cur){draftEdit();return}const id=cur;clearTimeout(pend[p.id]);
-  const go=()=>{delete pend[p.id];store.setPerson(id,p.id,personData(p)).catch(werr)};
+  const snap=personData(p);
+  const go=()=>{delete pend[p.id];store.setPerson(id,p.id,snap).catch(werr)};
   if(now)go();else pend[p.id]=setTimeout(go,500);
 }
 function draftEdit(){
@@ -2470,7 +2494,7 @@ function buildSheet(p){
   pf.onchange=async()=>{const f=pf.files[0];if(!f)return;try{const im=await imgFromFile(f);p.photo=shrink(im,240,.8);dirtyPerson(p);paintPav();calc()}catch(e){toast("ছবিটি পড়া যায়নি")}pf.value=""};
   const pb=document.createElement("button");pb.type="button";pb.className="mini";pb.textContent="ছবি দিন / বদলান";pb.disabled=RO;pb.onclick=()=>pf.click();
   const pd=document.createElement("button");pd.type="button";pd.className="mini";pd.textContent="ছবি মুছুন";pd.disabled=RO;pd.onclick=()=>{p.photo="";dirtyPerson(p);paintPav();calc()};
-  prow.append(pav,pb,pd,pf);pn.append(prow);
+  if(featOn("photo"))prow.append(pav,pb,pd,pf);else prow.append(pav);pn.append(prow);
   const nameWrap=mkl("যাত্রীর নাম *",nm);pn.append(nameWrap);
   let pkEl=null;
   if(S.stops&&S.stops.length){pkEl=stopChips("কোথা থেকে উঠবে * (নিজে বেছে নিন)",p.pk||"",S.stops,v=>{p.pk=v;dirtyPerson(p);calc()});pn.append(pkEl)}
@@ -2515,14 +2539,14 @@ function buildSheet(p){
   feeBox.append(mkl("ইভেন্ট ফি (এই বুকিংয়ের মোট নির্ধারিত ফি)",feeInput));
   const payw=document.createElement("div");payw.className="sd";payw.style.paddingTop="10px";payw.append(feeBox);pn.append(payw);buildPays(payw,p);
   const ex=document.createElement("div");ex.className="sd";ex.style.paddingTop="10px";
-  ex.append(segRow("ভাড়ার ধরন",[["adult","প্রাপ্তবয়স্ক","sb"],["child","শিশু",""]],()=>p.fareType==="child"?"child":"adult",v=>{p.fareType=v;dirtyPerson(p);calc()}));
+  if(featOn("fareType"))ex.append(segRow("ভাড়ার ধরন",[["adult","প্রাপ্তবয়স্ক","sb"],["child","শিশু",""]],()=>p.fareType==="child"?"child":"adult",v=>{p.fareType=v;dirtyPerson(p);calc()}));
   const grpL=document.createElement("label");grpL.className="sw";grpL.style.color="var(--ink)";
   const grpC=document.createElement("input");grpC.type="checkbox";grpC.checked=!!p.grp;grpC.disabled=RO;
   grpC.onchange=()=>{p.grp=grpC.checked;dirtyPerson(p);calc()};
-  grpL.append(grpC,document.createTextNode("গ্রুপ ছাড় প্রযোজ্য"));ex.append(grpL);
+  grpL.append(grpC,document.createTextNode("গ্রুপ ছাড় প্রযোজ্য"));if(featOn("group"))ex.append(grpL);
   const roomI=document.createElement("input");roomI.type="text";roomI.value=p.room||"";roomI.placeholder="যেমন: রুম ৩০২ / কাপল রুম";roomI.disabled=RO;
   roomI.oninput=()=>{p.room=roomI.value;dirtyPerson(p);calc()};
-  if(isRelax())ex.append(mkl("রুম (রিল্যাক্স ট্যুর)",roomI));
+  if(isRelax()&&featOn("room"))ex.append(mkl("রুম (রিল্যাক্স ট্যুর)",roomI));
   const agG=document.createElement("div");agG.className="grid";
   const agI=document.createElement("input");agI.type="text";agI.value=p.agent||"";agI.placeholder="যেমন: রফিক ভাই";agI.disabled=RO;
   agI.oninput=()=>{p.agent=agI.value;dirtyPerson(p);calc()};
@@ -2534,18 +2558,18 @@ function buildSheet(p){
   const cpHint=document.createElement("div");cpHint.className="hint";
   const cpChk=()=>{const code=String(p.coupon||"").trim();if(!code){cpHint.textContent="";return}const cpn=couponOf(p);cpHint.className="hint "+(cpn?"ok":"bad");if(!cpn){cpHint.textContent="এই কোডের কুপন নেই (হিসাব → আরও সেটিংয়ে কুপন বানান)";return}const rr=rowOf(p,compute());cpHint.textContent="কুপন প্রযোজ্য ✓ — কুপনে ছাড় পাচ্ছেন ৳"+fp(rr.cpnAmt||0,0)};
   cpI.oninput=()=>{p.coupon=cpI.value.trim().toUpperCase();if(couponOf(p))p.eventFee=null;dirtyPerson(p);calc();cpChk()};cpChk();
-  const cpW=mkl("কুপন কোড",cpI);cpW.append(cpHint);ex.append(cpW);
+  const cpW=mkl("কুপন কোড",cpI);cpW.append(cpHint);if(featOn("coupon"))ex.append(cpW);
   const ebL=document.createElement("label");ebL.className="sw";ebL.style.color="var(--ink)";
   const ebC=document.createElement("input");ebC.type="checkbox";ebC.checked=!!p.ebMark;ebC.disabled=RO;
   ebC.onchange=()=>{p.ebMark=ebC.checked;if(ebC.checked)p.eventFee=null;dirtyPerson(p);calc()};
-  const ebTxt=document.createElement("span");ebL.append(ebC,ebTxt);ex.append(ebL);
+  const ebTxt=document.createElement("span");ebL.append(ebC,ebTxt);if(featOn("earlyBird"))ex.append(ebL);
   const ebPaint=()=>{const rr=rowOf(p,compute());const amt=rr.ebAmt||0;ebTxt.textContent="আর্লি বার্ড ছাড়"+(amt>0?": ৳"+fp(amt,0)+" ছাড় পাচ্ছেন ✓":(ebEligible(p)?" প্রযোজ্য ✓":" (এডমিন টিক দিলে প্রযোজ্য)"))};ebPaint();p._ebPaint=ebPaint;
   const fdG=document.createElement("div");fdG.className="grid";
   const mkSw=(lbl,key)=>{const l=document.createElement("label");l.className="sw";l.style.color="var(--ink)";const c=document.createElement("input");c.type="checkbox";c.checked=!!p[key];c.disabled=RO;c.onchange=()=>{p[key]=c.checked;dirtyPerson(p);calc()};l.append(c,document.createTextNode(lbl));return l};
   const tsI=document.createElement("input");tsI.type="text";tsI.value=p.tsize||"";tsI.placeholder="M / L / XL";tsI.disabled=RO;
   tsI.oninput=()=>{p.tsize=tsI.value;dirtyPerson(p);calc()};
-  fdG.append(mkSw("খাবার পেয়েছে","meal"),mkSw("টি-শার্ট পেয়েছে","tshirt"));
-  ex.append(fdG);ex.append(mkl("টি-শার্টের সাইজ",tsI));
+  if(featOn("food"))fdG.append(mkSw("খাবার পেয়েছে","meal"));if(featOn("tshirt"))fdG.append(mkSw("টি-শার্ট পেয়েছে","tshirt"));
+  if(fdG.children.length)ex.append(fdG);if(featOn("tshirt"))ex.append(mkl("টি-শার্টের সাইজ",tsI));
   const rfG=document.createElement("div");rfG.className="grid";
   const mkAmt=(lbl,key)=>{const w=document.createElement("div");const l=document.createElement("label");l.textContent=lbl;const i=document.createElement("input");i.type="text";i.inputMode="decimal";i.value=p[key]||"";i.placeholder="০";i.disabled=RO;i.oninput=()=>{p[key]=num(i.value);dirtyPerson(p);calc()};w.append(l,i);return w};
   rfG.append(mkAmt("ক্যান্সেল চার্জ (টাকা)","cancelFee"),mkAmt("ফেরত দেওয়া (টাকা)","refund"));
@@ -2554,11 +2578,11 @@ function buildSheet(p){
   pn.append(ex);
   const due=document.createElement("div");due.className="due";const due1=document.createElement("div");due1.style.fontSize="15px";const due2=document.createElement("div");due2.style.cssText="font-size:15px;margin-top:4px";const due3=document.createElement("div");due3.style.cssText="font-size:18px;font-weight:700;margin-top:5px";due.append(due1,due2,due3);pn.append(due);
   const dt=document.createElement("details");dt.className="sd";dt.open=true;
-  const dts=document.createElement("summary");dts.textContent="ফোন, বয়স ও ঠিকানা";dt.append(dts);
+  const dts=document.createElement("summary");dts.textContent=(featOn("age")&&featOn("addr"))?"বয়স ও ঠিকানা":featOn("age")?"বয়স":"ঠিকানা";dt.append(dts);
   const mkf=(lbl,key,hint,extra)=>{const i=document.createElement("input");i.type="text";i.value=p[key]||"";i.placeholder=hint;i.disabled=RO;if(extra)extra(i);i.oninput=()=>{p[key]=i.value;dirtyPerson(p);calc()};return mkl(lbl,i)};
-  dt.append(mkf("বয়স (টিকিটে থাকবে)","age","যেমন: ৩৫",i=>{i.inputMode="numeric"}));
-  dt.append(mkf("ঠিকানা (টিকিটে থাকবে)","addr","যেমন: মিরপুর, ঢাকা"));
-  pn.append(dt);
+  if(featOn("age"))dt.append(mkf("বয়স (টিকিটে থাকবে)","age","যেমন: ৩৫",i=>{i.inputMode="numeric"}));
+  if(featOn("addr"))dt.append(mkf("ঠিকানা (টিকিটে থাকবে)","addr","যেমন: মিরপুর, ঢাকা"));
+  if(featOn("age")||featOn("addr"))pn.append(dt);
   const dm=document.createElement("details");dm.className="sd";
   const dms=document.createElement("summary");dms.textContent="আরও (নোট, নিশ্চিত, সিট ধরে আলাদা নাম/ফোন)";dm.append(dms);
   const nt=document.createElement("textarea");nt.rows=2;nt.value=p.note||"";nt.disabled=RO;nt.placeholder="যেমন: জানালার পাশে, হুইলচেয়ার, শিশু সাথে, খাবার ফ্রি";nt.style.cssText=TA;
@@ -4194,6 +4218,7 @@ function applyPermissionVisibility(){
 
   /* Bottom menu; redirect away from a screen that has become unavailable. */
   document.querySelectorAll("nav button[data-t]").forEach(b=>showEl(b,tabVisible(b.dataset.t)));
+  try{applyFeatureVisibility()}catch(e){}
   const on=document.querySelector(".view.on");
   const curTab=on?on.id.replace(/^v-/,""):"trips";
   if(role&&!tabVisible(curTab)&&typeof go==="function")go("trips");
@@ -4293,22 +4318,68 @@ function renderCommSettings(){
   const cs=$("commSuper");
   if(cs&&sup){cs.innerHTML=commControlsHTML(sup);bindCommControls(cs,sup)}
 }
+/* ---------- ফিচার টগল (শুধু সুপার অ্যাডমিন) ----------
+   সেটিং সুপার অ্যাডমিনের রেকর্ডে থাকে, তাই হোস্ট-রেকর্ডের মতোই
+   PIN প্রমাণ ছাড়া Sheet-এ বদলানো যায় না এবং সিঙ্কে সব ডিভাইসে
+   যায়। বন্ধ ফিচারের ঘর ট্রিপ তৈরি/সম্পাদনা ও সিট বুকিংয়ে আসে
+   না; পুরনো ডেটা অক্ষত থাকে। */
+const FEATS=[["fareType","ভাড়ার ধরন","প্রাপ্তবয়স্ক / শিশু ভাড়া বাছাই ও শিশু ভাড়ার %"],
+["coupon","কুপন সিস্টেম","কুপন কোড বানানো ও বুকিংয়ে কুপন ঘর"],
+["earlyBird","আর্লি বার্ড ছাড়","আর্লি বার্ড তারিখ/ছাড় ও বুকিংয়ে টিক"],
+["group","গ্রুপ ছাড়","গ্রুপ ছাড়ের % ও বুকিংয়ে টিক"],
+["tshirt","টি-শার্ট","টি-শার্ট পেয়েছে টিক ও সাইজের ঘর"],
+["food","খাবার","খাবার পেয়েছে টিক ও খাবার চেকলিস্ট"],
+["age","বয়স","যাত্রীর বয়সের ঘর"],
+["addr","ঠিকানা","যাত্রীর ঠিকানার ঘর"],
+["photo","যাত্রীর ছবি","ছবি দেওয়া/বদলানোর বাটন"],
+["room","রুম","রিল্যাক্স ট্যুরে রুমের ঘর ও রুম বণ্টন"]];
+function featOn(k){const sup=(typeof superRecord==="function")?superRecord():null;const f=sup&&sup.features;return !f||f[k]!==false}
+function renderFeatToggles(){
+  const box=$("featToggles");if(!box)return;
+  box.innerHTML=FEATS.map(([k,lbl,desc])=>'<label class="permRow"><span class="pt"><b>'+esc(lbl)+'</b><small>'+esc(desc)+'</small></span><input type="checkbox" role="switch" aria-label="'+esc(lbl)+'" data-feat-toggle="'+k+'" '+(featOn(k)?"checked":"")+'><span class="pstate">'+(featOn(k)?"চালু":"বন্ধ")+'</span></label>').join("");
+  box.querySelectorAll("input[data-feat-toggle]").forEach(cb=>{
+    cb.disabled=!isSuper();
+    cb.onchange=()=>{
+      if(!isSuper()){cb.checked=!cb.checked;toast("শুধু সুপার অ্যাডমিন ফিচার চালু/বন্ধ করতে পারবেন");return}
+      const a=hostsRead();let t=a.find(x=>x.role==="super"&&!x.deleted);
+      if(!t){t={id:"super"+Date.now().toString(36),role:"super",createdAt:Date.now()};a.push(t)}
+      t.features={...(t.features||{})};t.features[cb.dataset.featToggle]=cb.checked;
+      hostTouch(t);hostsWrite(a);
+      applyFeatureVisibility();renderAll();
+      if(sheetId&&S){const pp=S.people.find(x=>x.id===sheetId)||(draftP&&draftP.id===sheetId?draftP:null);if(pp)buildSheet(pp)}
+      const lbl=(FEATS.find(x=>x[0]===cb.dataset.featToggle)||[])[1]||"ফিচার";
+      toast(lbl+" "+(cb.checked?"চালু":"বন্ধ")+" করা হয়েছে — সিঙ্কে সব ডিভাইসে যাবে");
+    };
+  });
+}
+function applyFeatureVisibility(){
+  document.querySelectorAll("[data-feat]").forEach(el=>{el.style.display=featOn(el.dataset.feat)?"":"none"});
+  const fc=$("foodCard");if(fc)fc.style.display=(featOn("food")||featOn("tshirt"))?"":"none";
+  const rc=$("roomCard");if(rc)rc.style.display=featOn("room")?"":"none";
+}
 function renderHosts(){preserveUI(renderHostsInner)}
+let openHostId="";
 function renderHostsInner(){
   renderSuperAcct();
   renderCommSettings();
+  renderFeatToggles();
   const form=$("hPerms");
   if(form&&!form.children.length)form.innerHTML=permChecksHTML(PERM_DEF);
   const box=$("hostList");if(!box)return;
   const list=visibleHosts();
   if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম, ইমেইল ও কোড দিয়ে হোস্ট যোগ করুন।</p>';return}
   box.innerHTML="";
+  if(openHostId&&!list.some(h=>h.id===openHostId))openHostId="";
   list.forEach(h=>{
-    const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");row.dataset.hostId=h.id;
-    const head=document.createElement("div");head.className="hostCardHead";
-    head.innerHTML='<div class="hcMain"><b>'+esc(h.name||"নামহীন হোস্ট")+'</b><small>'+esc(h.email)+'</small></div>'+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
+    const isOpen=openHostId===h.id;
+    const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"")+(isOpen?" open":"");row.dataset.hostId=h.id;
+    const head=document.createElement("button");head.type="button";head.className="hostHeadBtn";
+    head.setAttribute("aria-expanded",isOpen?"true":"false");
+    head.innerHTML='<span class="hcMain"><b>'+esc(h.name||"নামহীন হোস্ট")+'</b><small>'+esc(h.email)+'</small></span>'+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>')+'<span class="chev" aria-hidden="true">'+(isOpen?"▾":"▸")+'</span>';
+    head.onclick=()=>{openHostId=isOpen?"":h.id;renderHosts();if(!isOpen)setTimeout(()=>{const r=document.querySelector('.hostRow[data-host-id="'+h.id+'"]');if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},60)};
     row.append(head);
-    const ih=document.createElement("h4");ih.className="hostSub";ih.textContent="তথ্য ও কোড";row.append(ih);
+    const body=document.createElement("div");body.className="hostBody";body.hidden=!isOpen;row.append(body);
+    const ih=document.createElement("h4");ih.className="hostSub";ih.textContent="তথ্য ও কোড";body.append(ih);
     /* অ্যাডমিন প্যানেল থেকে নাম/ইমেইল/মোবাইল/কোড বদল (হোস্ট নিজে পারে না) */
     const ed=document.createElement("div");ed.className="hostEdit";
     ed.innerHTML=
@@ -4317,9 +4388,9 @@ function renderHostsInner(){
       '<div><label>মোবাইল / WhatsApp</label><input type="tel" inputmode="tel" data-hf="phone" value="'+esc(h.phone||"")+'"></div>'+
       '<div><label>কোড (বদলাতে নতুন লিখুন; ৬-১০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" value="'+esc(h.plainCode||"")+'" placeholder="Sheet-এর কোড ঘরে যা আছে সেটাই চলবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
-    row.append(ed);
-    const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
-    const pn=document.createElement("p");pn.className="permNote";pn.textContent="টগল বদলালেই সঙ্গে সঙ্গে সেভ হবে এবং সিঙ্কে Google Sheet-এও যাবে।";row.append(pn);
+    body.append(ed);
+    const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";body.append(ph);
+    const pn=document.createElement("p");pn.className="permNote";pn.textContent="টগল বদলালেই সঙ্গে সঙ্গে সেভ হবে এবং সিঙ্কে Google Sheet-এও যাবে।";body.append(pn);
     const pg=document.createElement("div");pg.className="permGrid";pg.innerHTML=permChecksHTML(h.perms||{});
     pg.querySelectorAll("input[data-perm]").forEach(cb=>{
       cb.disabled=!isSuper()||h.active===false;
@@ -4331,10 +4402,10 @@ function renderHostsInner(){
         toast("অনুমতি বদলে গেছে: "+lbl+" "+(cb.checked?"চালু":"বন্ধ")+" ("+(h.name||h.email)+")");
       };
     });
-    row.append(pg);
-    const ch=document.createElement("h4");ch.className="hostSub";ch.textContent="কমিশন — সুপার অ্যাডমিন ঠিক করবেন";row.append(ch);
-    const cw=document.createElement("div");cw.innerHTML=commControlsHTML(h);row.append(cw);bindCommControls(cw,h);
-    const ah=document.createElement("h4");ah.className="hostSub";ah.textContent="কাজ";row.append(ah);
+    body.append(pg);
+    const ch=document.createElement("h4");ch.className="hostSub";ch.textContent="কমিশন — সুপার অ্যাডমিন ঠিক করবেন";body.append(ch);
+    const cw=document.createElement("div");cw.innerHTML=commControlsHTML(h);body.append(cw);bindCommControls(cw,h);
+    const ah=document.createElement("h4");ah.className="hostSub";ah.textContent="কাজ";body.append(ah);
     const btns=document.createElement("div");btns.className="btns";btns.style.marginTop="4px";
     const mk=(txt,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=txt;b.onclick=fn;btns.append(b);return b};
     mk("তথ্য সংরক্ষণ করুন",async()=>{
@@ -4382,7 +4453,7 @@ function renderHostsInner(){
       t.deleted=true;t.active=false;hostTouch(t);hostsWrite(a);
       toast("হোস্ট মুছে ফেলা হয়েছে — সিঙ্কে Sheet থেকেও সারি মুছে যাবে");
     },"danger");
-    row.append(btns);box.append(row);
+    body.append(btns);box.append(row);
   });
 }
 async function addHost(){
@@ -4400,7 +4471,7 @@ async function addHost(){
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
   const salt=hostSalt(),now=Date.now();
   const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,plainCode:code,salt,verifier:await hostVerifier(salt,code),mustChange:false,createdAt:now,updatedAt:now};secretIntentMark("pw",h.id,h.verifier);
-  a.push(h);hostsWrite(a);
+  a.push(h);openHostId=h.id;hostsWrite(a);
   $("hName").value="";$("hEmail").value="";$("hPhone").value="";if($("hCode"))$("hCode").value="";
   showInvite(h,code);
   toast("হোস্ট যোগ হয়েছে — আমন্ত্রণ বার্তাটা পাঠিয়ে দিন, সিঙ্কে Sheet-এর “হোস্ট লগইন” শিটেও যাবে");
@@ -5079,9 +5150,20 @@ function secretIntentRead(){
   return out}
 function secretIntentMark(kind,id,verifier){if(!id||!verifier)return;try{const o=secretIntentRead();o[kind]=o[kind].filter(x=>x.id!==id);o[kind].push({id:id,at:Date.now(),v:secretFingerprint(verifier),kind:kind});localStorage.setItem("nexgo-secret-intent-v2",JSON.stringify(o))}catch(e){}}
 function secretIntentClear(){try{localStorage.removeItem("nexgo-secret-intent-v2");localStorage.removeItem("nexgo-secret-intent-v1")}catch(e){}}
-function gsState(t){const e=$("gsState");if(!e)return;let msg=String(t||"");
+function gsChipSet(txt,bad){
+  const c=$("gsChip");if(!c)return;
+  if(!gsCfg){c.hidden=true;return}
+  c.hidden=false;c.textContent=txt;c.classList.toggle("bad",!!bad);
+}
+function gsState(t){const e=$("gsState");let msg=String(t||"");
   if(gsVersionWarn&&msg.indexOf("কোড পুরনো")<0)msg+=" ⚠ Google Sheet-এর কোড পুরনো — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, নইলে হোস্টের বদল Sheet-এ নাও যেতে পারে।";
-  e.textContent=msg}
+  if(e)e.textContent=msg;
+  /* হেডারের ছোট অবস্থা-চিপ: চলছে / হয়েছে / ব্যর্থ / বাকি */
+  if(/ত্রুটি|যায়নি|যাচ্ছে না|পুরনো|ব্যর্থ|মিলছে না/.test(msg))gsChipSet("সিঙ্ক ব্যর্থ ⚠ — কারণ নিচে, চাপলে আবার চেষ্টা হবে",true);
+  else if(/সিঙ্ক হচ্ছে|পাঠানো হচ্ছে|আনা হচ্ছে|সংযোগ হচ্ছে/.test(msg))gsChipSet("সিঙ্ক হচ্ছে…");
+  else if(/বাকি|এখনো.*যায়নি|পাঠানো হবে/.test(msg))gsChipSet("বদল বাকি আছে — চাপলে এখনই সিঙ্ক হবে");
+  else if(/চালু ✓|হালনাগাদ আছে|গেছে ✓|এসেছে/.test(msg))gsChipSet("সিঙ্ক হয়েছে ✓ "+new Date().toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}));
+}
 function gsStable(v){
   if(Array.isArray(v))return "["+v.map(gsStable).join(",")+"]";
   if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+gsStable(v[k])).join(",")+"}";
@@ -5124,6 +5206,99 @@ function gsSig(storage){
   const o={};
   Object.keys(storage||{}).sort().forEach(k=>{try{o[k]=JSON.parse(storage[k])}catch(e){o[k]=storage[k]}});
   return gsStable(o);
+}
+/* শেষ সফল সিঙ্কের ছবি (base) ও বাকি-বদলের পতাকা ডিভাইসে থাকে।
+   আগে অ্যাপ খুললেই বর্তমান ডেটাকে "সিঙ্ক হয়ে গেছে" ধরা হতো — ফলে
+   আগের বার পাঠানো হয়নি এমন হোস্টের বুকিং/পেমেন্ট আর কখনো
+   Sheet-এ যেত না, উল্টে অন্য ডিভাইসের ডেটা এসে তা ঢেকে দিত।
+   এখন: base-এর সঙ্গে মিল না থাকলেই বদল বাকি, আর পাঠানোর আগে
+   Sheet-এর সর্বশেষ ডেটার সঙ্গে তিন-মুখী মার্জ হয় — দুই হোস্ট
+   একসঙ্গে সেভ করলেও কারও বুকিং হারায় না। */
+const GS_BASE_KEY="nexgo-gs-base",GS_DIRTY_KEY="nexgo-gs-dirty";
+function gsBaseRead(){try{const b=JSON.parse(localStorage.getItem(GS_BASE_KEY)||"null");return b&&typeof b==="object"?b:null}catch(e){return null}}
+function gsBaseWrite(storage){try{localStorage.setItem(GS_BASE_KEY,JSON.stringify(storage||{}))}catch(e){}gsDirtyRefresh()}
+function gsDirty(){try{return localStorage.getItem(GS_DIRTY_KEY)==="1"}catch(e){return false}}
+function gsDirtySet(v){try{if(v)localStorage.setItem(GS_DIRTY_KEY,"1");else localStorage.removeItem(GS_DIRTY_KEY)}catch(e){}}
+function gsDirtyRefresh(){
+  const base=gsBaseRead();
+  const dirty=!base||gsSig(gsPayload())!==gsSig(base);
+  gsDirtySet(dirty);
+  if(dirty&&gsCfg)gsChipSet("বদল বাকি আছে — চাপলে এখনই সিঙ্ক হবে");
+  return dirty;
+}
+let gsRetryTimer=null,gsSoonTimer=null;
+function gsRetrySoon(ms){
+  if(gsRetryTimer)clearTimeout(gsRetryTimer);
+  gsRetryTimer=setTimeout(()=>{gsRetryTimer=null;if(gsCfg&&(gsDirty()||gsHostPending()))gsPush(false)},ms||15000);
+}
+function gsPushSoon(){
+  if(gsSoonTimer)clearTimeout(gsSoonTimer);
+  gsSoonTimer=setTimeout(()=>{gsSoonTimer=null;if(gsCfg&&gsDirtyRefresh())gsPush(false)},2500);
+}
+function gsEq(a,b){return gsStable(a)===gsStable(b)}
+function gsMergeDict(base,local,remote){
+  const out={},keys={};
+  [base,local,remote].forEach(o=>Object.keys(o||{}).forEach(k=>keys[k]=1));
+  Object.keys(keys).forEach(k=>{
+    const b=base?base[k]:undefined,l=local?local[k]:undefined,r=remote?remote[k]:undefined;
+    if(l===undefined&&r===undefined)return;
+    if(b===undefined){out[k]=l!==undefined?l:r;return} /* নতুন — যেদিকে আছে সেদিকেরটা */
+    if(l===undefined){if(!gsEq(r,b))out[k]=r;return} /* এই ডিভাইসে মোছা, ওদিকে বদলালে থাকে */
+    if(r===undefined){if(!gsEq(l,b))out[k]=l;return} /* ওদিকে মোছা, এদিকে বদলালে থাকে */
+    out[k]=gsEq(l,b)?r:l; /* এদিকে বদল থাকলে এদিকেরটাই, নইলে ওদিকের */
+  });
+  return out;
+}
+function gsMergeArr(base,local,remote){
+  const byId=a=>{const o={};(Array.isArray(a)?a:[]).forEach((x,i)=>{o[x&&x.id?x.id:"__i"+i]=x});return o};
+  const merged=gsMergeDict(byId(base),byId(local),byId(remote));
+  const order=[];[...(local||[]),...(remote||[])].forEach(x=>{const id=x&&x.id?x.id:null;if(id&&merged[id]&&!order.includes(id))order.push(id)});
+  const out=order.map(id=>merged[id]);
+  Object.keys(merged).forEach(k=>{if(!order.includes(k))out.push(merged[k])});
+  return out;
+}
+function gsParseKey(storage,k,fb){try{const v=JSON.parse((storage||{})[k]||"null");return v===null||v===undefined?fb:v}catch(e){return fb}}
+function gsMerge3(base,local,remote){
+  const out={};
+  /* ট্রিপ: ট্রিপ ধরে, তার ভেতরে মেটা ও যাত্রী ধরে মার্জ */
+  const bm=gsParseKey(base,"trip-hisab-v5",{trips:{}}),lm=gsParseKey(local,"trip-hisab-v5",{trips:{}}),rm=gsParseKey(remote,"trip-hisab-v5",{trips:{}});
+  const bt=bm.trips||{},lt=lm.trips||{},rt=rm.trips||{};
+  const trips={};const tids={};
+  [bt,lt,rt].forEach(o=>Object.keys(o).forEach(k=>tids[k]=1));
+  Object.keys(tids).forEach(id=>{
+    const b=bt[id],l=lt[id],r=rt[id];
+    if(!l&&!r)return;
+    if(!b){trips[id]=l||r;return}
+    if(!l){if(!gsEq(r,b))trips[id]=r;return}
+    if(!r){if(!gsEq(l,b))trips[id]=l;return}
+    /* মেটা ও যাত্রী ঘর ধরে ধরে মার্জ — একদিকে খরচ, অন্যদিকে সিট
+       সংখ্যার মতো ছোট বদল হলেও কোনোটাই হারাবে না */
+    const normMeta=m=>{const o={...(m||{})};try{o.items=packItems(unpackItems(Array.isArray(o.items)?o.items:[]))}catch(e){}return o};
+    const meta=gsMergeDict(normMeta(b.meta),normMeta(l.meta),normMeta(r.meta));
+    meta.ts=Math.max(Number((l.meta||{}).ts)||0,Number((r.meta||{}).ts)||0,Number((b.meta||{}).ts)||0);
+    const people={};
+    const pids={};[b.people||{},l.people||{},r.people||{}].forEach(o=>Object.keys(o).forEach(k=>pids[k]=1));
+    Object.keys(pids).forEach(pid=>{
+      const bp=(b.people||{})[pid],lp=(l.people||{})[pid],rp=(r.people||{})[pid];
+      if(!lp&&!rp)return;
+      if(!bp){people[pid]=lp||rp;return}
+      if(!lp){if(!gsEq(rp,bp))people[pid]=rp;return}
+      if(!rp){if(!gsEq(lp,bp))people[pid]=lp;return}
+      people[pid]=gsMergeDict(bp,lp,rp);
+    });
+    trips[id]={...r,...l,meta:meta,people:people};
+  });
+  out["trip-hisab-v5"]=JSON.stringify({trips:trips});
+  /* প্রোফাইল: এদিকে বদল থাকলে এদিকেরটা, নইলে ওদিকের */
+  const bp=gsParseKey(base,"trip-prof",null),lp=gsParseKey(local,"trip-prof",null),rp=gsParseKey(remote,"trip-prof",null);
+  const prof=lp&&(!bp||!gsEq(lp,bp))?lp:(rp||lp);
+  if(prof)out["trip-prof"]=JSON.stringify(prof);
+  out["nexgo-contacts-v1"]=JSON.stringify(gsMergeArr(gsParseKey(base,"nexgo-contacts-v1",[]),gsParseKey(local,"nexgo-contacts-v1",[]),gsParseKey(remote,"nexgo-contacts-v1",[])));
+  out[TPL_KEY]=JSON.stringify(gsMergeArr(gsParseKey(base,TPL_KEY,[]),gsParseKey(local,TPL_KEY,[]),gsParseKey(remote,TPL_KEY,[])));
+  /* হোস্ট রেকর্ডের নিজস্ব সুরক্ষিত মার্জ */
+  const withHosts=mergeHostsStorage({...remote,"nexgo-hosts-v1":(remote||{})["nexgo-hosts-v1"]||"[]"});
+  out["nexgo-hosts-v1"]=withHosts["nexgo-hosts-v1"];
+  return out;
 }
 function gsHasData(storage){
   if(!storage)return false;
@@ -5219,7 +5394,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-other-route";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-autosync-features";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5297,16 +5472,43 @@ async function serverLoginVerify(email,code){
 }
 async function gsPush(force,manual){
   if(!gsCfg||gsApplying||gsBusy)return false;
+  /* টাইপ করার মধ্যে পাঠানো/মার্জ হবে না — লেখা শেষ হলে যাবে */
+  if(!manual&&typeof inInput==="function"&&inInput()){gsRetrySoon(4000);return false}
   /* লক অবস্থায় (লগইন ছাড়া) ডেটা Sheet-এ পাঠানো হবে না */
   try{if(hasAnyLock()&&!roleNow()){if(gsHostPending())gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — লগইন করে সিঙ্ক করুন।");return false}}catch(e){}
-  const storage=gsPayload(),sig=gsSig(storage);
-  if(!force&&sig===gsLastSig&&!gsHostPending())return false;
+  let storage=gsPayload(),sig=gsSig(storage);
+  const base0=gsBaseRead();
+  if(!force&&base0&&sig===gsSig(base0)&&!gsHostPending()){gsDirtySet(false);return false}
   /* একই বাকি বদল অটো-সিঙ্কে বারবার পাঠানো/ PIN চাওয়া হবে না —
      নতুন বদল (sig বদল) বা হাতে “এখনই সিঙ্ক করুন” হলেই আবার যাবে */
   if(!manual&&gsHostPending()&&sig===gsPushHoldSig&&Date.now()<gsPushHoldUntil)return false;
   gsBusy=true;
   const proofSent=!!superProofPin;
   try{
+    /* পাঠানোর আগে Sheet-এর সর্বশেষ ডেটা টেনে তিন-মুখী মার্জ —
+       অন্য হোস্টের সেভ করা বুকিং/পেমেন্ট এই পাঠানোয় ঢাকা পড়বে না */
+    try{
+      const remote0=await gsPull();
+      if(remote0&&remote0.storage){
+        const remoteSt=gsStripStorage(syncWhitelist(remote0.storage));
+        const merged=gsMerge3(base0,storage,remoteSt);
+        if(gsSig(merged)!==sig){
+          storage=merged;sig=gsSig(storage);
+          const withPhotos=gsRestorePhotos(merged);
+          preserveUI(()=>{Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});refreshInPlace()});
+        }
+        if(remote0.ts)gsKnownTs=Math.max(gsKnownTs,remote0.ts);
+      }
+    }catch(e0){
+      /* Sheet থেকে আনা না গেলে অন্ধভাবে পাঠানো হবে না — বদল বাকি
+         থাকবে, কারণসহ বার্তা যাবে, নিজে থেকে আবার চেষ্টা হবে */
+      gsDirtyRefresh();
+      gsState("সিঙ্কে ত্রুটি: "+gsErrText(e0)+" বদল এই ডিভাইসে সেভ আছে, Sheet-এ পাঠানো বাকি — আবার চেষ্টা হবে।");
+      if(manual)toast("ডেটা Sheet-এ পাঠানো যায়নি — "+gsErrText(e0));
+      gsRetrySoon(15000);
+      return false;
+    }
+    gsState("সিঙ্ক হচ্ছে… বদল Google Sheet-এ পাঠানো হচ্ছে");
     const ts=Math.max(Date.now(),gsKnownTs+1,gsLocalTs()+1);
     const body={secret:gsCfg.secret,ts:ts,storage:storage};
     if(superProofPin)body.hostProof={pin:superProofPin};
@@ -5393,7 +5595,7 @@ async function gsPush(force,manual){
       if(!gsApplyRemote(remote))gsState(gsHostPending()?"হোস্টের বদল এখনো Google Sheet-এ যায়নি — “এখনই সিঙ্ক করুন” চাপুন, PIN চাইলে PIN দিন।":"সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
       return false;
     }
-    gsLastSig=sig;gsSetTs(ts);secretIntentClear();
+    gsLastSig=sig;gsSetTs(ts);secretIntentClear();gsBaseWrite(storage);
     if(gsHostPending()){
       if(data.hostsApplied===true){
         gsHostPendingSet(false);gsClearHold();secretIntentClear();
@@ -5410,8 +5612,10 @@ async function gsPush(force,manual){
     return true;
   }catch(e){
     if(gsHostPending())gsHoldPush(sig,30*1000);
-    gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""));
+    gsDirtyRefresh();
+    gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+" বদল এই ডিভাইসে সেভ আছে, Sheet-এ পাঠানো বাকি — নিজে থেকে আবার চেষ্টা হবে।"+(gsHostPending()?" হোস্টের বদলও এখনো Google Sheet-এ যায়নি।":""));
     if(manual)toast("ডেটা Sheet-এ পাঠানো যায়নি — "+gsErrText(e));
+    gsRetrySoon(15000);
     return false;
   }finally{gsBusy=false}
 }
@@ -5474,7 +5678,10 @@ function refreshInPlace(){
 }
 function gsApplyRemote(data){
   if(!data||!data.storage||!data.ts)return false;
-  if(data.ts<=gsLocalTs())return false;
+  if(data.ts<=gsLocalTs()&&!gsDirty())return false;
+  /* এই ডিভাইসে পাঠানো-বাকি বদল থাকলে অন্য ডিভাইসের ডেটা এসে তা
+     ঢাকবে না — মার্জ করে পাঠানোর পথে যাবে */
+  if(gsDirty()||gsHostPending()){gsPush(false);return true}
   /* টাইপ করার মধ্যে remote এলে এখনই বসানো হবে না — লেখা শেষ হলে বসবে */
   if(inInput()||Date.now()-lastInputAt<600){
     if(!gsPendingRemote||data.ts>gsPendingRemote.ts)gsPendingRemote=data;
@@ -5496,7 +5703,7 @@ function gsApplyRemote(data){
       gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — সিঙ্কে পাঠানো হচ্ছে। PIN চাইলে সুপার অ্যাডমিন PIN দিন।");
       return false;
     }
-    gsLastSig=gsSig(remote);gsHostPendingSet(false);secretIntentClear();
+    gsLastSig=gsSig(remote);gsHostPendingSet(false);secretIntentClear();gsBaseWrite(remote);
     gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
   try{
@@ -5506,7 +5713,7 @@ function gsApplyRemote(data){
       refreshInPlace();
     });
   }finally{gsApplying=false}
-  gsSetTs(data.ts);gsLastSig=gsSig(remote);secretIntentClear();
+  gsSetTs(data.ts);gsLastSig=gsSig(remote);secretIntentClear();gsBaseWrite(remote);
   gsState("সিঙ্ক চালু ✓ · অন্য ফোন থেকে নতুন তথ্য এসেছে।");
   return true;
 }
@@ -5517,9 +5724,11 @@ async function gsSyncNow(manual){
   try{
     /* হোস্টের বদল বাকি থাকলে আগে পাঠানো হয় — PIN লাগলে সঙ্গে সঙ্গে
        চাওয়া হবে, pull-এর রিলোডে প্রমাণ হারিয়ে বদল আটকে থাকবে না */
-    if(manual&&gsHostPending()){
-      await gsPush(true,true);
-      if(gsHostPending())return;
+    if(gsDirtyRefresh()||gsHostPending()){
+      await gsPush(true,manual);
+      if(gsHostPending()||gsDirty())return;
+      if(manual)gsState("সিঙ্ক চালু ✓ · বদল Google Sheet-এ গেছে।");
+      return;
     }
     const remote=await gsPull();
     if(remote.ts&&remote.ts>gsLocalTs()&&gsHasData(remote.storage)){
@@ -5527,7 +5736,7 @@ async function gsSyncNow(manual){
     }
     const pushed=await gsPush(!!manual||gsHostPending(),manual);
     if(manual&&!pushed&&!gsApplying&&!gsHostPending())gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
-  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""))}
+  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+" আবার চেষ্টা হবে।"+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""));gsRetrySoon(15000)}
 }
 async function gsFirstSync(){
   try{
@@ -5547,7 +5756,7 @@ async function gsFirstSync(){
       if(gsApplyRemote(remote))return;
     }
     if(gsSig(gsPayload())!==remoteSig)await gsPush(true,true);
-    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
+    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsBaseWrite(gsStripStorage(syncWhitelist(remote.storage||{})));gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
   }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
 }
 function gsStopTimers(){gsTimers.forEach(t=>clearInterval(t));gsTimers=[]}
@@ -5563,12 +5772,21 @@ function gsInit(){
   gsStopTimers();
   if(!gsCfg||!gsCfg.url||!gsCfg.secret){gsState("সিঙ্ক বন্ধ আছে।");return}
   if(window.claude){gsState("এই শেয়ার্ড সংস্করণে ডেটা এমনিতেই লাইভ শেয়ার হয়; Google Sheet সিঙ্ক দরকার নেই।");return}
-  gsLastSig=gsHostPending()?"":gsSig(gsPayload());
   gsKnownTs=gsLocalTs();
+  gsDirtyRefresh();
+  gsChipSet(gsDirty()?"বদল বাকি আছে — চাপলে এখনই সিঙ্ক হবে":"সিঙ্ক চালু ✓");
   gsFirstSync();
-  gsTimers.push(setInterval(()=>{gsPush(false)},6000));
-  gsTimers.push(setInterval(()=>{gsSyncNow(false)},15000));
-  if(!gsVisBound){gsVisBound=true;document.addEventListener("visibilitychange",()=>{if(document.hidden)gsPush(false)})}
+  /* অটো সিঙ্ক: প্রতি ৩০ সেকেন্ডে নিজে থেকে; বদল হলেই কয়েক
+     সেকেন্ডের মধ্যে পাঠানো হয়; ম্যানুয়াল "এখনই সিঙ্ক করুন" ও
+     হেডারের চিপে চাপ দিলেও সঙ্গে সঙ্গে সিঙ্ক হয় */
+  gsTimers.push(setInterval(()=>{gsSyncNow(false)},30000));
+  if(!gsVisBound){gsVisBound=true;
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){if(gsDirtyRefresh()||gsHostPending())gsPush(false)}else gsSyncNow(false)});
+    document.addEventListener("input",()=>{gsPushSoon()},true);
+    document.addEventListener("change",()=>{gsPushSoon()},true);
+    window.addEventListener("online",()=>{gsSyncNow(false)});
+    const chip=$("gsChip");if(chip)chip.onclick=()=>{gsSyncNow(true)};
+  }
 }
 
 function initNew(){
