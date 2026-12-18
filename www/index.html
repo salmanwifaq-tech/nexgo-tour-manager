@@ -5047,7 +5047,15 @@ function stripHostSecretsLocal(storage,keepIds){
 function gsPayload(){
   const storage={};
   ["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
-  const keep=(typeof superProofPin!=="undefined"&&superProofPin)?"all":(typeof ownProof!=="undefined"&&ownProof?[ownProof.id]:null);
+  /* পাসওয়ার্ড/PIN-এর যাচাই-মান শুধু সেই হোস্টেরই পাঠানো হয় যাকে এই
+     ফোনে শেষ সিঙ্কের পর বদলানো হয়েছে (প্যানেলের বদল)। পুরনো রেকর্ডের
+     যাচাই-মান পাঠালে Sheet-এ হাতে করা reset উল্টে যেতে পারে। */
+  let keep=null;
+  if(typeof superProofPin!=="undefined"&&superProofPin){
+    const known=Math.max(typeof gsKnownTs!=="undefined"?gsKnownTs:0,gsLocalTs());
+    keep=[];
+    try{JSON.parse(storage["nexgo-hosts-v1"]||"[]").forEach(h=>{if(h&&h.id&&(Number(h.updatedAt)||0)>known)keep.push(h.id)})}catch(e){}
+  }else if(typeof ownProof!=="undefined"&&ownProof)keep=[ownProof.id];
   return gsStripStorage(stripHostSecretsLocal(storage,keep));
 }
 function gsSig(storage){
@@ -5131,7 +5139,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingLoginPass="",pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-login-gate";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-reset-guard";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5216,6 +5224,17 @@ async function gsPush(force,manual){
       if(!gsOldCodeNotified||manual){gsOldCodeNotified=true;toast("Sheet-এর কোড পুরনো — নতুন কোড deploy করুন। PIN বারবার দিতে হবে না।")}
       return false;
     }
+    if(data.sheetManualWins){
+      /* Sheet-এ হাতে করা বদল (reset/ইমেইল/অনুমতি) জিতেছে — এই ফোনের
+         পুরনো তথ্য তা উল্টাতে পারেনি। হালনাগাদ তথ্য টেনে নেওয়া হয়;
+         প্যানেলের কোনো বদল আটকে থাকলে আবার করে সিঙ্ক করতে হবে। */
+      gsHostPendingSet(false);gsClearHold();
+      gsState("Google Sheet-এ হাতে করা বদল রাখা হয়েছে — হালনাগাদ তথ্য আনা হচ্ছে…");
+      toast("Sheet-এর হাতে করা বদল রাখা হয়েছে");
+      gsBusy=false;
+      try{const remote=await gsPull();if(!gsApplyRemote(remote))gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}catch(e){}
+      return false;
+    }
     if(data.hostsIgnored){
       gsHostPendingSet(true);
       /* হোস্টের বদল Sheet-এ যায়নি — নীরবে সফল বলা হবে না */
@@ -5298,7 +5317,12 @@ function mergeHostsStorage(remote){
       if(!h||!h.id)return;
       const r=byId[h.id];
       if(!r||(Number(h.updatedAt)||0)>(Number(r.updatedAt)||0))byId[h.id]=h;
-      else if(r&&!r.verifier&&h.verifier){const c={...r};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(h[f])c[f]=h[f]});byId[h.id]=c}
+      /* Sheet-এর রেকর্ড নতুন হলে (বিশেষ করে হাতে reset-এর ছাপ থাকলে)
+         এই ফোনের পুরনো যাচাই-মান তাতে বসানো হবে না — নইলে পরের
+         সিঙ্কে reset উল্টে যাবে। লগইন তখন সার্ভারেই যাচাই হবে। */
+      else if(r&&!r.verifier&&h.verifier&&(Number(h.updatedAt)||0)>=(Number(r.updatedAt)||0)&&
+        (Number(r.sheetEditAt)||0)<=(Number(h.sheetEditAt)||0)){
+        const c={...r};["salt","verifier","pinSalt","pinVerifier"].forEach(f=>{if(h[f])c[f]=h[f]});byId[h.id]=c}
     });
     remote={...remote,"nexgo-hosts-v1":JSON.stringify(Object.values(byId))};
   }catch(e){}
