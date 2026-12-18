@@ -3968,14 +3968,15 @@ const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা","�
 const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:true,report:false,backup:false,settings:false};
 function normEmail(e){return String(e||"").trim().toLowerCase()}
 function hostsRead(){try{const a=JSON.parse(localStorage.getItem(HOST_KEY)||"[]");return Array.isArray(a)?a.filter(h=>h&&(h.email||h.deleted)):[]}catch(e){return[]}}
-function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
+function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){toast("হোস্টের তথ্য সংরক্ষণ করা যায়নি (জায়গা শেষ?)")}try{localStorage.setItem("nexgo-host-pending","1")}catch(e){}try{if(isSuper()&&!gsCfg)toast("সিঙ্ক চালু নেই — এই বদল শুধু এই ডিভাইসেই থাকবে, Sheet-এ যাবে না")}catch(e){}try{proofPromptSnoozeUntil=0}catch(e){}renderHosts();applyRole();try{if(gsCfg)setTimeout(()=>gsPush(false),300)}catch(e){}}
 /* পেজ রিলোডের পর সুপার অ্যাডমিনের PIN-প্রমাণ মনে থাকে না (নিরাপত্তা)।
    তখন হোস্ট বাদ/মোছা/অনুমতি বদলের মতো কাজ Sheet-এ পাঠাতে PIN চাওয়া হয় —
    নইলে সার্ভার বদল গ্রহণ করে না আর Sheet-এ পুরনো তথ্যই থেকে যায়। */
-let proofPromptOpen=false;
-function askSuperProof(){
+let proofPromptOpen=false,proofPromptSnoozeUntil=0;
+function askSuperProof(force){
   if(proofPromptOpen||superProofPin)return;
-  const sup=superRecord();if(!sup)return;
+  if(!force&&Date.now()<proofPromptSnoozeUntil)return;
+  const sup=superRecord();
   proofPromptOpen=true;
   const ov=document.createElement("div");
   ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
@@ -3988,12 +3989,13 @@ function askSuperProof(){
   document.body.append(ov);
   const inp=ov.querySelector("#proofPinIn"),err=ov.querySelector("#proofPinErr");
   const close=()=>{proofPromptOpen=false;ov.remove()};
-  ov.querySelector("#proofPinCancel").onclick=()=>{close();toast("PIN দেওয়া হয়নি — হোস্টের বদল এখনো Sheet-এ যায়নি। সিঙ্ক করতে PIN লাগবে।")};
+  ov.querySelector("#proofPinCancel").onclick=()=>{close();proofPromptSnoozeUntil=Date.now()+10*60*1000;try{gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — পাঠাতে সুপার অ্যাডমিন PIN লাগবে। “এখনই সিঙ্ক করুন” চাপলে আবার PIN চাওয়া হবে।")}catch(e){}toast("PIN দেওয়া হয়নি — হোস্টের বদল এখনো Sheet-এ যায়নি। সিঙ্ক করতে PIN লাগবে।")};
   const submit=async()=>{
     const v=(inp.value||"").trim();
     if(!v){err.textContent="PIN দিন।";return}
-    const ok=await verifySuperPin(sup,v);
-    if(!ok){err.textContent="PIN সঠিক নয়, আবার চেষ্টা করুন।";inp.value="";inp.focus();return}
+    const ok=sup?await verifySuperPin(sup,v):false;
+    /* স্থানীয় যাচাই না মিললেও PIN অন্য ডিভাইসে বদলে থাকতে পারে —
+       সার্ভারই শেষ বিচার করবে; ভুল হলে সিঙ্কের জবাবে স্পষ্ট বার্তা আসবে */
     superProofPin=v;close();
     toast("PIN মিলেছে — হোস্টের বদল Sheet-এ পাঠানো হচ্ছে…");
     gsLastSig="";gsPush(true);
@@ -4006,7 +4008,7 @@ function superRecord(){return hostsRead().find(h=>h&&h.role==="super"&&!h.delete
 function visibleHosts(){return hostsRead().filter(h=>!h.deleted&&h.role!=="super")}
 function activeHosts(){return visibleHosts().filter(h=>h.active!==false)}
 function currentHost(){if(!isHost())return null;let id="";try{id=sessionStorage.getItem("nexgo-host-id")||""}catch(e){}return visibleHosts().find(h=>h.id===id&&h.active!==false)||null}
-function hostTouch(t){t.updatedAt=Math.max(Date.now(),(Number(t.updatedAt)||0)+1)}
+function hostTouch(t){let seen=0;try{hostsRead().forEach(h=>{seen=Math.max(seen,Number(h.updatedAt)||0)})}catch(e){}t.updatedAt=Math.max(Date.now(),seen+1,(Number(t.updatedAt)||0)+1)}
 function isSuper(){const r=roleNow();if(r==="admin")return true;if(r==="staff"||r==="host")return false;if(hasAnyLock()||setupNeeded())return false;try{if(gsCfgRead())return false}catch(e){}return !hasExistingData()}
 function can(k){
   if(isSuper())return true;
@@ -4704,6 +4706,7 @@ function lockApp(switchUser){
   try{sessionStorage.removeItem("nexgo-role");sessionStorage.removeItem("nexgo-host-id")}catch(e){}
   if(switchUser||role!=="admin")rememberClear();
   authOverlay="";pendingSuperId="";setupForce=false;setupDismissed=false;
+  try{superProofPin="";ownProof=null;pendingProofPin=""}catch(e){}
   applyRole();
 }
 function openPasswordChange(first){
@@ -4804,6 +4807,7 @@ function renderSuperAcct(){
     if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
     if(pass&&(pass.length<8||pass.length>64)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
     if(pin&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
+    if(pin){try{pendingProofPin=pin}catch(e){}}
     const {rec,list}=await upsertSuperRecord(name,email,pass||null,pin||null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
     saveProfilePatch({superName:name,superEmail:email});
@@ -4982,7 +4986,12 @@ async function fbInit(){
 const GS_KEY="nexgo-gsheet-v1",GS_TS_KEY="nexgo-gsheet-ts";
 let gsCfg=null,gsLastSig="",gsApplying=false,gsBusy=false,gsTimers=[],gsVisBound=false,gsKnownTs=0;
 function gsCfgRead(){try{return JSON.parse(localStorage.getItem(GS_KEY)||"null")}catch(e){return null}}
-function gsState(t){const e=$("gsState");if(e)e.textContent=t}
+let gsVersionWarn=false;
+function gsHostPending(){try{return localStorage.getItem("nexgo-host-pending")==="1"}catch(e){return false}}
+function gsHostPendingSet(v){try{if(v)localStorage.setItem("nexgo-host-pending","1");else localStorage.removeItem("nexgo-host-pending")}catch(e){}}
+function gsState(t){const e=$("gsState");if(!e)return;let msg=String(t||"");
+  if(gsVersionWarn&&msg.indexOf("কোড পুরনো")<0)msg+=" ⚠ Google Sheet-এর কোড পুরনো — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, নইলে হোস্টের বদল Sheet-এ নাও যেতে পারে।";
+  e.textContent=msg}
 function gsStable(v){
   if(Array.isArray(v))return "["+v.map(gsStable).join(",")+"]";
   if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+gsStable(v[k])).join(",")+"}";
@@ -5093,11 +5102,12 @@ function gsUrlWith(action){
   const sep=gsCfg.url.indexOf("?")>=0?"&":"?";
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
-let superProofPin="",ownProof=null,pendingLoginPass="";
-const EXPECTED_SCRIPT_VERSION="2026-12-17-host-cards";
+let superProofPin="",ownProof=null,pendingLoginPass="",pendingProofPin="";
+const EXPECTED_SCRIPT_VERSION="2026-12-17-admin-sync";
 let gsScriptVersion="";
 function gsVersionNote(){
-  if(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION)
+  gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
+  if(gsVersionWarn)
     gsState("সতর্কতা: Google Sheet-এর কোড পুরনো ("+gsScriptVersion+") — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন। হোস্টের বদল Sheet-এ নাও যেতে পারে।");
 }
 async function gsPull(){
@@ -5134,29 +5144,73 @@ async function serverLoginVerify(email,password,pin){
 async function gsPush(force){
   if(!gsCfg||gsApplying||gsBusy)return false;
   /* লক অবস্থায় (লগইন ছাড়া) ডেটা Sheet-এ পাঠানো হবে না */
-  try{if(hasAnyLock()&&!roleNow())return false}catch(e){}
+  try{if(hasAnyLock()&&!roleNow()){if(gsHostPending())gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — লগইন করে সিঙ্ক করুন।");return false}}catch(e){}
   const storage=gsPayload(),sig=gsSig(storage);
-  if(!force&&sig===gsLastSig)return false;
+  if(!force&&sig===gsLastSig&&!gsHostPending())return false;
   gsBusy=true;
+  const proofSent=!!superProofPin;
   try{
     const ts=Math.max(Date.now(),gsKnownTs+1,gsLocalTs()+1);
     const body={secret:gsCfg.secret,ts:ts,storage:storage};
     if(superProofPin)body.hostProof={pin:superProofPin};
     if(ownProof)body.ownProof=ownProof;
     const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
-    if(data.hostsIgnored&&isSuper()&&!superProofPin){gsBusy=false;askSuperProof();return false}
+    if(data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
+    else{gsScriptVersion="পুরনো";gsVersionNote()}
+    if(data.hostsIgnored){
+      /* হোস্টের বদল Sheet-এ যায়নি — নীরবে সফল বলা হবে না */
+      if(proofSent&&data.proofStatus==="ok"){
+        /* PIN ঠিক ছিল, কিন্তু Sheet-এ হাতে করা বদল জিতেছে */
+        gsState("Google Sheet-এ হাতে করা বদল আছে, সেটাই রাখা হয়েছে — অ্যাপের বদলটা Sheet-এ যায়নি। হালনাগাদ তথ্য আনা হচ্ছে; দরকার হলে আবার বদলে সিঙ্ক করুন।");
+        toast("Sheet-এর হাতে করা বদল রাখা হয়েছে");
+        gsBusy=false;
+        try{const remote=await gsPull();gsApplyRemote(remote)}catch(e){}
+      }else if(proofSent&&data.proofStatus==="blocked"){
+        superProofPin="";
+        gsState("অনেকবার ভুল PIN দেওয়া হয়েছে — প্রায় ১০ মিনিট অপেক্ষা করে আবার সিঙ্ক করুন। হোস্টের বদল এখনো Sheet-এ যায়নি।");
+        toast("PIN সাময়িকভাবে বন্ধ — কিছুক্ষণ পরে চেষ্টা করুন");
+      }else if(proofSent){
+        superProofPin="";
+        gsState("হোস্টের বদল Google Sheet-এ যায়নি — PIN মিলছে না। ঠিক PIN দিয়ে আবার চেষ্টা করুন।");
+        toast("হোস্টের বদল Sheet-এ যায়নি — PIN আবার দিন");
+        gsBusy=false;if(isSuper())askSuperProof(true);
+      }else if(isSuper()){
+        gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — পাঠাতে সুপার অ্যাডমিন PIN লাগবে।");
+        gsBusy=false;askSuperProof();
+      }else{
+        gsState("হোস্টের বদল Google Sheet-এ যায়নি — সুপার অ্যাডমিনকে জানান।");
+      }
+      return false;
+    }
     if(data.ignored){
+      if(gsHostPending()&&data.hostsApplied===true){
+        gsHostPendingSet(false);
+        if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
+        toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
+      }
       gsState("Sheet-এ আরও নতুন তথ্য আছে — সেটাই আনা হচ্ছে…");
       gsBusy=false;
       const remote=await gsPull();
-      if(!gsApplyRemote(remote))gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
+      if(!gsApplyRemote(remote))gsState(gsHostPending()?"হোস্টের বদল এখনো Google Sheet-এ যায়নি — “এখনই সিঙ্ক করুন” চাপুন, PIN চাইলে PIN দিন।":"সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
       return false;
     }
     gsLastSig=sig;gsSetTs(ts);
-    gsState("সিঙ্ক চালু ✓ · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
+    if(gsHostPending()){
+      if(data.hostsApplied===true){
+        gsHostPendingSet(false);
+        if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
+        toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
+        gsState("সিঙ্ক চালু ✓ · হোস্টের বদল Google Sheet-এ গেছে · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
+      }else{
+        /* পুরনো কোড হোস্ট-বদল গৃহীত হয়েছে কিনা জানায় না */
+        gsState("সিঙ্ক হয়েছে, কিন্তু হোস্টের বদল Sheet-এ গেছে কিনা নিশ্চিত নয় — Sheet-এর কোড পুরনো। সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করে আবার সিঙ্ক করুন।");
+      }
+    }else{
+      gsState("সিঙ্ক চালু ✓ · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
+    }
     return true;
   }catch(e){
-    gsState("সিঙ্কে ত্রুটি: "+gsErrText(e));
+    gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""));
     return false;
   }finally{gsBusy=false}
 }
@@ -5179,11 +5233,26 @@ function mergeHostsStorage(remote){
 }
 const SYNC_KEYS=["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"];
 function syncWhitelist(storage){const out={};SYNC_KEYS.forEach(k=>{if(storage&&Object.prototype.hasOwnProperty.call(storage,k))out[k]=storage[k]});return out}
+function hostsStorageEqual(a,b){
+  const norm=st=>{try{const arr=JSON.parse((st||{})[HOST_KEY]||"[]");
+    return JSON.stringify((Array.isArray(arr)?arr:[]).map(h=>{const c=Object.assign({},h);
+      delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;delete c.updatedAt;return c})
+      .sort((x,y)=>String(x.id)<String(y.id)?-1:1))}catch(e){return ""}};
+  const na=norm(a);return !!na&&na===norm(b);
+}
 function gsApplyRemote(data){
   if(!data||!data.storage||!data.ts)return false;
   if(data.ts<=gsLocalTs())return false;
   const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(data.storage)));
-  if(gsSig(remote)===gsSig(gsPayload())){gsSetTs(data.ts);gsLastSig=gsSig(remote);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
+  if(gsSig(remote)===gsSig(gsPayload())){
+    gsSetTs(data.ts);
+    if(gsHostPending()&&!hostsStorageEqual(remote,data.storage)){
+      gsLastSig="";
+      gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — সিঙ্কে পাঠানো হচ্ছে। PIN চাইলে সুপার অ্যাডমিন PIN দিন।");
+      return false;
+    }
+    gsLastSig=gsSig(remote);gsHostPendingSet(false);
+    gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
   const withPhotos=gsRestorePhotos(remote);
   Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
@@ -5195,15 +5264,21 @@ function gsApplyRemote(data){
 async function gsSyncNow(manual){
   if(!gsCfg){if(manual)toast("আগে Web App URL ও গোপন কোড দিয়ে সিঙ্ক চালু করুন");return}
   if(gsBusy||gsApplying)return;
-  if(manual)gsState("সিঙ্ক হচ্ছে…");
+  if(manual){gsState("সিঙ্ক হচ্ছে…");try{proofPromptSnoozeUntil=0}catch(e){}}
   try{
+    /* হোস্টের বদল বাকি থাকলে আগে পাঠানো হয় — PIN লাগলে সঙ্গে সঙ্গে
+       চাওয়া হবে, pull-এর রিলোডে প্রমাণ হারিয়ে বদল আটকে থাকবে না */
+    if(manual&&gsHostPending()){
+      await gsPush(true);
+      if(gsHostPending())return;
+    }
     const remote=await gsPull();
     if(remote.ts&&remote.ts>gsLocalTs()&&gsHasData(remote.storage)){
       if(gsApplyRemote(remote))return;
     }
-    const pushed=await gsPush(!!manual);
-    if(manual&&!pushed&&!gsApplying)gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
-  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
+    const pushed=await gsPush(!!manual||gsHostPending());
+    if(manual&&!pushed&&!gsApplying&&!gsHostPending())gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
+  }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""))}
 }
 async function gsFirstSync(){
   try{
@@ -5223,7 +5298,7 @@ async function gsFirstSync(){
       if(gsApplyRemote(remote))return;
     }
     if(gsSig(gsPayload())!==remoteSig)await gsPush(true);
-    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
+    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
   }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
 }
 function gsStopTimers(){gsTimers.forEach(t=>clearInterval(t));gsTimers=[]}
@@ -5232,7 +5307,7 @@ function gsInit(){
   gsStopTimers();
   if(!gsCfg||!gsCfg.url||!gsCfg.secret){gsState("সিঙ্ক বন্ধ আছে।");return}
   if(window.claude){gsState("এই শেয়ার্ড সংস্করণে ডেটা এমনিতেই লাইভ শেয়ার হয়; Google Sheet সিঙ্ক দরকার নেই।");return}
-  gsLastSig=gsSig(gsPayload());
+  gsLastSig=gsHostPending()?"":gsSig(gsPayload());
   gsKnownTs=gsLocalTs();
   gsFirstSync();
   gsTimers.push(setInterval(()=>{gsPush(false)},6000));
@@ -5294,6 +5369,7 @@ function initNew(){
     if(pins.admin&&pins.staff&&pins.admin===pins.staff){toast("এডমিন ও স্টাফ PIN আলাদা হতে হবে");return}
     const firstAdmin=!!a&&!pinsRead().admin;
     pinsWrite(pins);try{sessionStorage.setItem("nexgo-role","admin")}catch(e){}
+    if(a){try{pendingProofPin=a}catch(e){}}
     if(a&&superRecord()){const sup=superRecord();await setSuperPin(sup,a);const ha=hostsRead(),t=ha.find(x=>x.id===sup.id);if(t){Object.assign(t,sup);hostTouch(t);hostsWrite(ha)}}
     $("pinAdmin").value="";$("pinStaff").value="";
     applyRole();toast("PIN সংরক্ষণ হয়েছে");
