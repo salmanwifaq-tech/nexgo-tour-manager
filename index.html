@@ -1549,6 +1549,70 @@ const metaOf=s=>{const o={};META.forEach(k=>{let v=s[k];if(v===undefined||v===nu
 const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",byHostId:p.byHostId||"",byHostName:p.byHostName||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
 const inInput=()=>{const e=document.activeElement;return !!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)};
+/* অটো-সিঙ্ক/re-render-এ ব্যবহারকারীর অবস্থা রক্ষা: স্ক্রল, খোলা অংশ
+   (details), টাইপ করা অর্ধেক তথ্য ও ফোকাস যেন নষ্ট না হয়। আগে remote
+   ডেটা এলেই পুরো পেজ reload হতো — স্ক্রল ওপরে লাফ দিত, খোলা প্যানেল
+   বন্ধ হয়ে যেত, টাইপ করা লেখা হারিয়ে যেত (Md-এর ভিডিও)। */
+let lastInputAt=0;
+document.addEventListener("input",e=>{lastInputAt=Date.now();const t=e.target;
+  if(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))t.dataset.uiDirty="1"},true);
+function uiFieldKey(el){
+  if(el.id)return "#"+el.id;
+  const row=el.closest?el.closest("[data-host-id]"):null;
+  if(row&&el.dataset.hf)return "host:"+row.dataset.hostId+":"+el.dataset.hf;
+  if(el.dataset&&el.dataset.hf)return "hf:"+el.dataset.hf;
+  return "";
+}
+function uiSnapshot(){
+  const snap={y:window.scrollY,details:[],fields:{},focus:null};
+  document.querySelectorAll("details").forEach(d=>snap.details.push(!!d.open));
+  document.querySelectorAll("input,select,textarea").forEach(el=>{
+    const k=uiFieldKey(el);if(!k)return;
+    if(el.dataset.uiDirty||el===document.activeElement)
+      snap.fields[k]={v:el.value,checked:!!el.checked};
+  });
+  const a=document.activeElement;
+  if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){
+    const k=uiFieldKey(a);
+    if(k)snap.focus={k,s:a.selectionStart,e:a.selectionEnd};
+  }
+  return snap;
+}
+function uiFindField(k){
+  if(k[0]==="#")return document.getElementById(k.slice(1));
+  const m=k.match(/^host:([^:]+):(.+)$/);
+  if(m){const row=document.querySelector('[data-host-id="'+m[1]+'"]');
+    return row?row.querySelector('[data-hf="'+m[2]+'"]'):null}
+  return null;
+}
+function uiRestore(snap){
+  if(!snap)return;
+  document.querySelectorAll("details").forEach((d,i)=>{
+    if(i<snap.details.length)d.open=snap.details[i]});
+  Object.keys(snap.fields).forEach(k=>{
+    const el=uiFindField(k);if(!el)return;
+    const f=snap.fields[k];
+    if(el.type==="checkbox"||el.type==="radio")el.checked=f.checked;
+    else el.value=f.v;
+    el.dataset.uiDirty="1";
+  });
+  if(snap.focus){
+    const el=uiFindField(snap.focus.k);
+    if(el&&document.activeElement!==el){
+      try{el.focus({preventScroll:true});
+        if(snap.focus.s!=null&&el.setSelectionRange)
+          el.setSelectionRange(snap.focus.s,snap.focus.e)}catch(e){}
+    }
+  }
+  window.scrollTo(0,snap.y);
+  requestAnimationFrame(()=>window.scrollTo(0,snap.y));
+}
+let uiPreserving=false;
+function preserveUI(fn){
+  if(uiPreserving)return fn();
+  const snap=uiSnapshot();uiPreserving=true;
+  try{return fn()}finally{uiPreserving=false;uiRestore(snap)}
+}
 const byOrder=(a,b)=>ALL.indexOf(a)-ALL.indexOf(b);
 function toast(t,actLabel,actFn){const e=$("toast");$("toastTxt").textContent=t;const b=$("toastAct");if(actLabel&&actFn){b.textContent=actLabel;b.hidden=false;b.onclick=()=>{e.classList.remove("on");actFn()}}else{b.hidden=true;b.onclick=null}e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),actLabel?7000:3200)}
 const werr=e=>{const m=e&&e.code==="permission_denied"?"লেখার অনুমতি নেই":"সংরক্ষণ করা যায়নি"+(e&&e.code?" ("+e.code+")":"");toast(m);setSync(m+" — শেয়ার হচ্ছে না",true)};
@@ -4230,7 +4294,8 @@ function renderCommSettings(){
   const cs=$("commSuper");
   if(cs&&sup){cs.innerHTML=commControlsHTML(sup);bindCommControls(cs,sup)}
 }
-function renderHosts(){
+function renderHosts(){preserveUI(renderHostsInner)}
+function renderHostsInner(){
   renderSuperAcct();
   renderCommSettings();
   const form=$("hPerms");
@@ -4240,7 +4305,7 @@ function renderHosts(){
   if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম, ইমেইল ও কোড দিয়ে হোস্ট যোগ করুন।</p>';return}
   box.innerHTML="";
   list.forEach(h=>{
-    const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");
+    const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");row.dataset.hostId=h.id;
     const head=document.createElement("div");head.className="hostCardHead";
     head.innerHTML='<div class="hcMain"><b>'+esc(h.name||"নামহীন হোস্ট")+'</b><small>'+esc(h.email)+'</small></div>'+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
     row.append(head);
@@ -4933,11 +4998,18 @@ function fbApplyRemote(data){
   if(data.ts<=localTs)return;
   const sig=JSON.stringify(data.storage);
   if(sig===JSON.stringify(fbPayload())){try{localStorage.setItem(FB_TS_KEY,String(data.ts))}catch(e){}return}
+  if(inInput()||Date.now()-lastInputAt<600){
+    setTimeout(()=>fbApplyRemote(data),800);return;
+  }
   fbApplying=true;
-  Object.entries(mergeHostsStorage(syncWhitelist(data.storage))).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
+  try{
+    preserveUI(()=>{
+      Object.entries(mergeHostsStorage(syncWhitelist(data.storage))).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch(e){}});
+      refreshInPlace();
+    });
+  }finally{fbApplying=false}
   try{localStorage.setItem(FB_TS_KEY,String(data.ts))}catch(e){}
-  fbState("অন্য ডিভাইস থেকে নতুন তথ্য এসেছে — রিফ্রেশ হচ্ছে…");
-  setTimeout(()=>location.reload(),600);
+  fbState("সিঙ্ক চালু ✓ · অন্য ডিভাইস থেকে নতুন তথ্য এসেছে।");
 }
 function fbLoadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function fbInit(){
@@ -5334,9 +5406,44 @@ function hostsStorageEqual(a,b){
       .sort((x,y)=>String(x.id)<String(y.id)?-1:1))}catch(e){return ""}};
   const na=norm(a);return !!na&&na===norm(b);
 }
+/* Remote ডেটা পেজ reload ছাড়াই বসানো হয় — স্ক্রল, খোলা অংশ, টাইপ করা
+   তথ্য ও ফোকাস অক্ষত থাকে। টাইপ করার মধ্যে এলে প্রয়োগ পিছিয়ে যায়,
+   টাইপ থামলে/ঘর ছাড়লে তখন বসে। */
+let gsPendingRemote=null,gsPendingTimer=null;
+function refreshInPlace(){
+  const keepCur=cur,keepSheet=sheetId;
+  if(store&&store.kind==="local")store=localStore();
+  try{watchProf()}catch(e){}
+  try{startTrips()}catch(e){}
+  if(keepCur){
+    if(TRIPS.some(t=>t.id===keepCur))openTrip(keepCur);
+    else{cur=null;S=draft();draftDirty=false;renderAll()}
+  }
+  try{applyRole()}catch(e){}
+  try{renderContacts()}catch(e){}
+  try{renderTemplates()}catch(e){}
+  try{renderTrash()}catch(e){}
+  try{gsCfgRender()}catch(e){}
+  if(keepSheet&&S&&S.people&&S.people.some(p=>p.id===keepSheet)){
+    try{openSheet(keepSheet)}catch(e){}
+  }
+}
 function gsApplyRemote(data){
   if(!data||!data.storage||!data.ts)return false;
   if(data.ts<=gsLocalTs())return false;
+  /* টাইপ করার মধ্যে remote এলে এখনই বসানো হবে না — লেখা শেষ হলে বসবে */
+  if(inInput()||Date.now()-lastInputAt<600){
+    if(!gsPendingRemote||data.ts>gsPendingRemote.ts)gsPendingRemote=data;
+    if(!gsPendingTimer){
+      gsPendingTimer=setInterval(()=>{
+        if(inInput()||Date.now()-lastInputAt<600)return;
+        clearInterval(gsPendingTimer);gsPendingTimer=null;
+        const d=gsPendingRemote;gsPendingRemote=null;
+        if(d)gsApplyRemote(d);
+      },500);
+    }
+    return true;
+  }
   const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(data.storage)));
   if(gsSig(remote)===gsSig(gsPayload())){
     gsSetTs(data.ts);
@@ -5348,11 +5455,15 @@ function gsApplyRemote(data){
     gsLastSig=gsSig(remote);gsHostPendingSet(false);secretIntentClear();
     gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
-  const withPhotos=gsRestorePhotos(remote);
-  Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
+  try{
+    const withPhotos=gsRestorePhotos(remote);
+    preserveUI(()=>{
+      Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
+      refreshInPlace();
+    });
+  }finally{gsApplying=false}
   gsSetTs(data.ts);gsLastSig=gsSig(remote);secretIntentClear();
-  gsState("অন্য ফোন থেকে নতুন তথ্য এসেছে — রিফ্রেশ হচ্ছে…");
-  setTimeout(()=>location.reload(),600);
+  gsState("সিঙ্ক চালু ✓ · অন্য ফোন থেকে নতুন তথ্য এসেছে।");
   return true;
 }
 async function gsSyncNow(manual){
