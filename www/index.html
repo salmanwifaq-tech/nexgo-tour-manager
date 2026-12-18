@@ -1564,7 +1564,7 @@ const packItems=a=>a.map(i=>{const o={n:String(i[0]||""),a:num(i[1])};if(i[2])o.
 const unpackItems=a=>a.map(x=>Array.isArray(x)?[x[0]||"",num(x[1]),x[2]||""]:[x&&x.n||"",num(x&&x.a),x&&x.r||""]);
 const metaOf=s=>{const o={};META.forEach(k=>{let v=s[k];if(v===undefined||v===null)v=dfl(k);o[k]=v});return o};
 const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",byHostId:p.byHostId||"",byHostName:p.byHostName||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
+const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",byHostId:p.byHostId||"",byHostName:p.byHostName||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,updatedAt:p.updatedAt||p.ts||p.createdAt||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
 const inInput=()=>{const e=document.activeElement;return !!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)};
 /* অটো-সিঙ্ক/re-render-এ ব্যবহারকারীর অবস্থা রক্ষা: স্ক্রল, খোলা অংশ
    (details), টাইপ করা অর্ধেক তথ্য ও ফোকাস যেন নষ্ট না হয়। আগে remote
@@ -1679,25 +1679,31 @@ function renderHead(){
 
 /* ---------- stores ---------- */
 function localStore(){
-  const K="trip-hisab-v5";let L;try{L=JSON.parse(localStorage.getItem(K))}catch(e){}
-  if(!L||!L.trips)L={trips:{}};
-  if(Array.isArray(L.trips)){const o={};L.trips.forEach((t,i)=>{if(t&&typeof t==="object")o[t.id||("t"+i)]=t});L.trips=o}
-  Object.values(L.trips).forEach(t=>{if(t&&typeof t==="object"){if(!t.meta||typeof t.meta!=="object")t.meta={};if(!t.people||typeof t.people!=="object")t.people={}}});
+  const K="trip-hisab-v5";let L;
+  /* একাধিক ট্যাব: প্রতিটি ট্যাবের মেমরির পুরনো ছবি পুরোটা লিখলে
+     অন্য ট্যাবের নতুন বুকিং মুছে যায়, তারপর সিঙ্ক সেটাকে মোছা ধরে
+     Sheet থেকেও মুছে দেয়। তাই প্রতিটি ছোট বদলের আগে ভাগ করা
+     storage আবার পড়ে শুধু ওই বদলটাই বসানো হয়। */
+  const reload=()=>{try{L=JSON.parse(localStorage.getItem(K))}catch(e){L=null}
+    if(!L||!L.trips)L={trips:{}};
+    if(Array.isArray(L.trips)){const o={};L.trips.forEach((t,i)=>{if(t&&typeof t==="object")o[t.id||("t"+i)]=t});L.trips=o}
+    Object.values(L.trips).forEach(t=>{if(t&&typeof t==="object"){if(!t.meta||typeof t.meta!=="object")t.meta={};if(!t.people||typeof t.people!=="object")t.people={}}})};
+  reload();
   const tl=[];
   const persist=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
   const list=()=>Object.entries(L.trips).filter(([,t])=>t&&typeof t==="object").map(([id,t])=>({id,...(t.meta||{})})).sort((a,b)=>(b.ts||0)-(a.ts||0));
   const emit=()=>tl.forEach(f=>f(list()));
   return{kind:"local",
-    watchTrips(cb){tl.push(cb);cb(list());return()=>tl.splice(tl.indexOf(cb),1)},
+    watchTrips(cb){tl.push(cb);reload();cb(list());return()=>tl.splice(tl.indexOf(cb),1)},
     watchProf(cb){let o={};try{o=JSON.parse(localStorage.getItem("trip-prof"))||{}}catch(e){}cb(o);return()=>{}},
     async setProf(o){try{localStorage.setItem("trip-prof",JSON.stringify(o))}catch(e){}},
-    async loadPeople(id){const t=L.trips[id];return t?Object.entries(t.people||{}).map(([pid,p])=>({id:pid,...p})):[]},
-    watchTrip(id,cm,cp){const t=L.trips[id];if(!t){cm(null);cp([]);return()=>{}}cm(t.meta||{});cp(Object.entries(t.people||{}).map(([pid,p])=>({id:pid,...p})).sort((a,b)=>(a.ts||0)-(b.ts||0)));return()=>{}},
-    async setMeta(id,m){if(L.trips[id]){L.trips[id].meta=m;persist();emit()}},
-    async setPerson(id,pid,p){if(L.trips[id]){L.trips[id].people=L.trips[id].people||{};L.trips[id].people[pid]=p;persist()}},
-    async delPerson(id,pid){if(L.trips[id]&&L.trips[id].people){delete L.trips[id].people[pid];persist()}},
-    async newTrip(m){const id="t"+Date.now().toString(36);L.trips[id]={meta:m,people:{}};persist();emit();return id},
-    async delTrip(id){delete L.trips[id];persist();emit()}};
+    async loadPeople(id){reload();const t=L.trips[id];return t?Object.entries(t.people||{}).map(([pid,p])=>({id:pid,...p})):[]},
+    watchTrip(id,cm,cp){reload();const t=L.trips[id];if(!t){cm(null);cp([]);return()=>{}}cm(t.meta||{});cp(Object.entries(t.people||{}).map(([pid,p])=>({id:pid,...p})).sort((a,b)=>(a.ts||0)-(b.ts||0)));return()=>{}},
+    async setMeta(id,m){reload();if(L.trips[id]){L.trips[id].meta=m;persist();emit()}},
+    async setPerson(id,pid,p){reload();if(L.trips[id]){L.trips[id].people=L.trips[id].people||{};L.trips[id].people[pid]=p;persist()}},
+    async delPerson(id,pid){reload();if(L.trips[id]&&L.trips[id].people){delete L.trips[id].people[pid];persist()}},
+    async newTrip(m){reload();const id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);L.trips[id]={meta:m,people:{}};persist();emit();return id},
+    async delTrip(id){reload();delete L.trips[id];persist();emit()}};
 }
 function dbStore(db){
   const arr=s=>s.docs.map(d=>({id:d.id,...d.data()}));
@@ -1725,14 +1731,14 @@ function dirtyMeta(){
   if(!S.loaded)return;
   const id=cur;clearTimeout(pend.meta);
   /* স্ন্যাপশট এখনই — টাইমার চলার মধ্যে S বদলে গেলেও ভুল ডেটা যাবে না */
-  const snap={...metaOf(S),items:packItems(S.items),ts:S.ts||Date.now()};
+  S.ts=Date.now();const snap={...metaOf(S),items:packItems(S.items),ts:S.ts};
   pend.meta=setTimeout(()=>{delete pend.meta;store.setMeta(id,snap).catch(werr)},500);
   try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
 }
 function dirtyPerson(p,now){
   if(draftP&&p&&p.id===draftP.id)return; /* নতুন বুকিং খসড়া — আবশ্যক তথ্য পূরণ না হলে সেভ হবে না */
   if(!cur){draftEdit();return}const id=cur;clearTimeout(pend[p.id]);
-  const snap=personData(p);
+  p.updatedAt=Date.now();const snap=personData(p);
   const go=()=>{delete pend[p.id];store.setPerson(id,p.id,snap).catch(werr)};
   if(now)go();else pend[p.id]=setTimeout(go,500);
   try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
@@ -1842,6 +1848,7 @@ function removePerson(id,skipTrash){
     logAct("যাত্রী মুছে ফেলা: "+(gone.n||"নামহীন"));
     toast("যাত্রী মুছে ট্র্যাশে রাখা হয়েছে","ফেরত আনুন",()=>restoreTrash(entry,true));
   }
+  try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
 }
 
 /* ---------- calculation ---------- */
@@ -2142,6 +2149,7 @@ async function deleteTripById(id){
     await store.delTrip(id);
     if(cur===id){if(unsub){unsub();unsub=null}cur=null;S=draft();draftDirty=false;renderAll();go("trips")}
     toast("ট্রিপ ট্র্যাশে রাখা হয়েছে","ফেরত আনুন",()=>restoreTrash(entry,true));
+    try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
   }catch(e){werr(e)}
 }
 function editTrip(id){
@@ -4713,8 +4721,17 @@ function loginServerProblem(sv,err){
 function applyServerLoginStorage(sv){
   if(sv&&sv.storage){
     const remote=mergeHostsStorage(gsStripStorage(syncWhitelist(sv.storage)));
-    Object.keys(remote).forEach(k=>{try{localStorage.setItem(k,remote[k])}catch(e){}});
+    /* লগইনের সময় এই ডিভাইসের পাঠানো-বাকি বুকিং ঢাকা পড়বে না —
+       মার্জ করে বসানো হয়, base হয় সার্ভারের অবস্থা */
+    let apply=remote;
+    try{
+      const local=gsPayload();
+      if(gsHasData(local)&&gsSig(local)!==gsSig(remote))apply=gsMerge3(gsBaseRead(),local,remote);
+    }catch(e){}
+    const withPhotos=gsRestorePhotos(apply);
+    Object.keys(withPhotos).forEach(k=>{try{localStorage.setItem(k,withPhotos[k])}catch(e){}});
     if(sv.ts)gsSetTs(sv.ts);
+    try{gsBaseWrite(remote,sv.ts||0)}catch(e){}
   }
 }
 async function refreshLocalVerifier(id,code){
@@ -5216,9 +5233,23 @@ function gsSig(storage){
    এখন: base-এর সঙ্গে মিল না থাকলেই বদল বাকি, আর পাঠানোর আগে
    Sheet-এর সর্বশেষ ডেটার সঙ্গে তিন-মুখী মার্জ হয় — দুই হোস্ট
    একসঙ্গে সেভ করলেও কারও বুকিং হারায় না। */
-const GS_BASE_KEY="nexgo-gs-base",GS_DIRTY_KEY="nexgo-gs-dirty";
+const GS_BASE_KEY="nexgo-gs-base",GS_DIRTY_KEY="nexgo-gs-dirty",GS_BASE_TS_KEY="nexgo-gs-base-ts";
 function gsBaseRead(){try{const b=JSON.parse(localStorage.getItem(GS_BASE_KEY)||"null");return b&&typeof b==="object"?b:null}catch(e){return null}}
-function gsBaseWrite(storage){try{localStorage.setItem(GS_BASE_KEY,JSON.stringify(storage||{}))}catch(e){}gsDirtyRefresh()}
+function gsBaseTs(){try{return num(localStorage.getItem(GS_BASE_TS_KEY))}catch(e){return 0}}
+function gsBaseWrite(storage,ts){
+  /* base লেখা ব্যর্থ হলে (জায়গা শেষ) পুরনো base রেখে দেওয়া যাবে না —
+     পুরনো base-এর সঙ্গে মিলিয়ে নতুন ডাটাকে "মোছা" ধরা হতে পারে।
+     তখন base মুছে দেওয়া হয়; base ছাড়া মার্জ এখন union-নিরাপদ। */
+  try{
+    localStorage.setItem(GS_BASE_KEY,JSON.stringify(storage||{}));
+    if(gsSig(gsBaseRead()||{})!==gsSig(storage||{}))throw new Error("base verify");
+    if(ts)localStorage.setItem(GS_BASE_TS_KEY,String(ts));
+  }catch(e){
+    try{localStorage.removeItem(GS_BASE_KEY);localStorage.removeItem(GS_BASE_TS_KEY)}catch(e2){}
+    gsDirtyRefresh();return false;
+  }
+  gsDirtyRefresh();return true;
+}
 function gsDirty(){try{return localStorage.getItem(GS_DIRTY_KEY)==="1"}catch(e){return false}}
 function gsDirtySet(v){try{if(v)localStorage.setItem(GS_DIRTY_KEY,"1");else localStorage.removeItem(GS_DIRTY_KEY)}catch(e){}}
 function gsDirtyRefresh(){
@@ -5255,9 +5286,50 @@ function gsMergeDict(base,local,remote){
   });
   return out;
 }
+function gsPaysUnion(a,b){
+  /* পেমেন্ট কখনো হারাবে না: দুই দিকের জমা মিলিয়ে, একই জমা দুইবার নয় */
+  const key=x=>JSON.stringify([num(x&&x.a),String((x&&x.d)||""),String((x&&x.m)||""),String((x&&x.r)||"")]);
+  const counts={},out=[];
+  (Array.isArray(a)?a:[]).forEach(x=>{counts[key(x)]=(counts[key(x)]||0)+1;out.push(x)});
+  (Array.isArray(b)?b:[]).forEach(x=>{const k=key(x);if(counts[k]>0){counts[k]--}else out.push(x)});
+  return out;
+}
+function gsNewerOf(l,r){
+  const lt=Date.parse((l&&l.updatedAt)||"")||Number(l&&l.updatedAt)||Number(l&&l.ts)||0;
+  const rt=Date.parse((r&&r.updatedAt)||"")||Number(r&&r.updatedAt)||Number(r&&r.ts)||0;
+  if(lt||rt)return lt>rt?l:r;
+  return r; /* সময় জানা না থাকলে Sheet-এরটাই — পুরনো ডিভাইস ঢাকবে না */
+}
+function gsMergePerson(bp,lp,rp){
+  if(!lp)return rp;if(!rp)return lp;
+  if(gsEq(lp,rp))return lp;
+  let out;
+  if(!bp){
+    /* base নেই (নতুন/আপডেট হওয়া ডিভাইস): পুরনো ডিভাইসের কপি
+       Sheet-এর নতুন বুকিং/পেমেন্ট ঢাকতে পারবে না — নতুনটাই জেতে,
+       পেমেন্ট দুই দিকেরই থাকে */
+    out={...gsNewerOf(lp,rp)};
+  }else{
+    out=gsMergeDict(bp,lp,rp);
+    /* দুই দিকেই পেমেন্ট বদলালে একদিকের জমা হারাবে না */
+    if(!gsEq(lp.pays,bp.pays)&&!gsEq(rp.pays,bp.pays))out.pays=gsPaysUnion(lp.pays,rp.pays);
+  }
+  if(!bp)out.pays=gsPaysUnion(lp.pays,rp.pays);
+  out.updatedAt=Math.max(Number(lp.updatedAt)||0,Number(rp.updatedAt)||0,Number(lp.ts)||0,Number(rp.ts)||0);
+  return out;
+}
 function gsMergeArr(base,local,remote){
   const byId=a=>{const o={};(Array.isArray(a)?a:[]).forEach((x,i)=>{o[x&&x.id?x.id:"__i"+i]=x});return o};
-  const merged=gsMergeDict(byId(base),byId(local),byId(remote));
+  const bd=byId(base),ld=byId(local),rd=byId(remote),merged={};
+  const keys={};[bd,ld,rd].forEach(o=>Object.keys(o).forEach(k=>keys[k]=1));
+  Object.keys(keys).forEach(k=>{
+    const b=bd[k],l=ld[k],r=rd[k];
+    if(l===undefined&&r===undefined)return;
+    if(b===undefined){merged[k]=(l!==undefined&&r!==undefined&&!gsEq(l,r))?gsNewerOf(l,r):(l!==undefined?l:r);return}
+    if(l===undefined){if(!gsEq(r,b))merged[k]=r;return}
+    if(r===undefined){if(!gsEq(l,b))merged[k]=l;return}
+    merged[k]=gsEq(l,b)?r:l;
+  });
   const order=[];[...(local||[]),...(remote||[])].forEach(x=>{const id=x&&x.id?x.id:null;if(id&&merged[id]&&!order.includes(id))order.push(id)});
   const out=order.map(id=>merged[id]);
   Object.keys(merged).forEach(k=>{if(!order.includes(k))out.push(merged[k])});
@@ -5274,30 +5346,44 @@ function gsMerge3(base,local,remote){
   Object.keys(tids).forEach(id=>{
     const b=bt[id],l=lt[id],r=rt[id];
     if(!l&&!r)return;
-    if(!b){trips[id]=l||r;return}
-    if(!l){if(!gsEq(r,b))trips[id]=r;return}
-    if(!r){if(!gsEq(l,b))trips[id]=l;return}
+    if(!l||!r){
+      /* একদিকে নেই: base-এ ছিল আর অন্যদিকে বদলায়নি মানেই সত্যিই
+         মোছা হয়েছে। base-এ না থাকলে অন্য দিকেরটা নতুন — থাকবে।
+         base-ই না থাকলে (আপডেট হওয়া ডিভাইস) মোছা ধরা হবে না। */
+      const only=l||r;
+      if(!base||!b||!gsEq(only,b))trips[id]=only;
+      return;
+    }
     /* মেটা ও যাত্রী ঘর ধরে ধরে মার্জ — একদিকে খরচ, অন্যদিকে সিট
        সংখ্যার মতো ছোট বদল হলেও কোনোটাই হারাবে না */
     const normMeta=m=>{const o={...(m||{})};try{o.items=packItems(unpackItems(Array.isArray(o.items)?o.items:[]))}catch(e){}return o};
-    const meta=gsMergeDict(normMeta(b.meta),normMeta(l.meta),normMeta(r.meta));
-    meta.ts=Math.max(Number((l.meta||{}).ts)||0,Number((r.meta||{}).ts)||0,Number((b.meta||{}).ts)||0);
+    let meta;
+    if(!b){
+      /* base ছাড়া দুই দিকেই ট্রিপ আছে: নতুন মেটা (ts বড়) জেতে,
+         পুরনো ডিভাইসের মেটা Sheet-এর নতুন তথ্য ঢাকবে না */
+      const lm=normMeta(l.meta),rm=normMeta(r.meta);
+      meta=(Number(lm.ts)||0)>(Number(rm.ts)||0)?{...rm,...lm}:{...lm,...rm};
+    }else meta=gsMergeDict(normMeta(b.meta),normMeta(l.meta),normMeta(r.meta));
+    meta.ts=Math.max(Number((l.meta||{}).ts)||0,Number((r.meta||{}).ts)||0,Number(((b||{}).meta||{}).ts)||0);
     const people={};
-    const pids={};[b.people||{},l.people||{},r.people||{}].forEach(o=>Object.keys(o).forEach(k=>pids[k]=1));
+    const bPeople=(b&&b.people)||{};
+    const pids={};[bPeople,l.people||{},r.people||{}].forEach(o=>Object.keys(o).forEach(k=>pids[k]=1));
     Object.keys(pids).forEach(pid=>{
-      const bp=(b.people||{})[pid],lp=(l.people||{})[pid],rp=(r.people||{})[pid];
+      const bp=bPeople[pid],lp=(l.people||{})[pid],rp=(r.people||{})[pid];
       if(!lp&&!rp)return;
-      if(!bp){people[pid]=lp||rp;return}
-      if(!lp){if(!gsEq(rp,bp))people[pid]=rp;return}
-      if(!rp){if(!gsEq(lp,bp))people[pid]=lp;return}
-      people[pid]=gsMergeDict(bp,lp,rp);
+      if(!lp||!rp){
+        const only=lp||rp;
+        if(!base||!bp||!gsEq(only,bp))people[pid]=only;
+        return;
+      }
+      people[pid]=gsMergePerson(bp,lp,rp);
     });
     trips[id]={...r,...l,meta:meta,people:people};
   });
   out["trip-hisab-v5"]=JSON.stringify({trips:trips});
   /* প্রোফাইল: এদিকে বদল থাকলে এদিকেরটা, নইলে ওদিকের */
   const bp=gsParseKey(base,"trip-prof",null),lp=gsParseKey(local,"trip-prof",null),rp=gsParseKey(remote,"trip-prof",null);
-  const prof=lp&&(!bp||!gsEq(lp,bp))?lp:(rp||lp);
+  const prof=!base?(rp||lp):(lp&&(!bp||!gsEq(lp,bp))?lp:(rp||lp));
   if(prof)out["trip-prof"]=JSON.stringify(prof);
   out["nexgo-contacts-v1"]=JSON.stringify(gsMergeArr(gsParseKey(base,"nexgo-contacts-v1",[]),gsParseKey(local,"nexgo-contacts-v1",[]),gsParseKey(remote,"nexgo-contacts-v1",[])));
   out[TPL_KEY]=JSON.stringify(gsMergeArr(gsParseKey(base,TPL_KEY,[]),gsParseKey(local,TPL_KEY,[]),gsParseKey(remote,TPL_KEY,[])));
@@ -5400,7 +5486,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-autosync-30s";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-data-safe";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5516,7 +5602,7 @@ async function gsPush(force,manual){
     }
     gsState("সিঙ্ক হচ্ছে… বদল Google Sheet-এ পাঠানো হচ্ছে");
     const ts=Math.max(Date.now(),gsKnownTs+1,gsLocalTs()+1);
-    const body={secret:gsCfg.secret,ts:ts,storage:storage};
+    const body={secret:gsCfg.secret,ts:ts,storage:storage,baseTs:gsBaseTs()};
     if(superProofPin)body.hostProof={pin:superProofPin};
     if(ownProof)body.ownProof=ownProof;
     const intentIds=secretIntentRead();
@@ -5601,7 +5687,19 @@ async function gsPush(force,manual){
       if(!gsApplyRemote(remote))gsState(gsHostPending()?"হোস্টের বদল এখনো Google Sheet-এ যায়নি — “এখনই সিঙ্ক করুন” চাপুন, PIN চাইলে PIN দিন।":"সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
       return false;
     }
-    gsLastSig=sig;gsSetTs(ts);secretIntentClear();gsBaseWrite(storage);
+    gsLastSig=sig;gsSetTs(ts);secretIntentClear();
+    if(data.preserved&&data.storage){
+      /* সার্ভার পুরনো ডিভাইসের পাঠানোয় Sheet-এর ডাটা মুছতে দেয়নি —
+         সার্ভারের চূড়ান্ত অবস্থাই base, এই ডিভাইসেও বসানো হয় */
+      const finalSt=gsStripStorage(syncWhitelist(data.storage));
+      const merged2=gsMerge3(storage,gsPayload(),finalSt);
+      const withPhotos2=gsRestorePhotos(merged2);
+      preserveUI(()=>{Object.keys(withPhotos2).forEach(k=>{try{localStorage.setItem(k,withPhotos2[k])}catch(e){}});refreshInPlace()});
+      gsBaseWrite(finalSt,ts);
+      gsState("সিঙ্ক চালু ✓ · Sheet-এর ডাটা রাখা হয়েছে, হালনাগাদ তথ্য এই ডিভাইসে এসেছে।");
+      return true;
+    }
+    gsBaseWrite(storage,ts);
     if(gsHostPending()){
       if(data.hostsApplied===true){
         gsHostPendingSet(false);gsClearHold();secretIntentClear();
@@ -5709,7 +5807,7 @@ function gsApplyRemote(data){
       gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — সিঙ্কে পাঠানো হচ্ছে। PIN চাইলে সুপার অ্যাডমিন PIN দিন।");
       return false;
     }
-    gsLastSig=gsSig(remote);gsHostPendingSet(false);secretIntentClear();gsBaseWrite(remote);
+    gsLastSig=gsSig(remote);gsHostPendingSet(false);secretIntentClear();gsBaseWrite(remote,data.ts);
     gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");return false}
   gsApplying=true;
   try{
@@ -5719,7 +5817,7 @@ function gsApplyRemote(data){
       refreshInPlace();
     });
   }finally{gsApplying=false}
-  gsSetTs(data.ts);gsLastSig=gsSig(remote);secretIntentClear();gsBaseWrite(remote);
+  gsSetTs(data.ts);gsLastSig=gsSig(remote);secretIntentClear();gsBaseWrite(remote,data.ts);
   gsState("সিঙ্ক চালু ✓ · অন্য ফোন থেকে নতুন তথ্য এসেছে।");
   return true;
 }
@@ -5751,9 +5849,9 @@ async function gsFirstSync(){
     const remoteHas=!!(remote.ts&&gsHasData(remote.storage));
     const local=gsPayload(),localHas=gsHasData(local);
     const remoteSig=remoteHas?gsSig(gsStripStorage(remote.storage)):"";
-    if(remoteHas&&localHas&&remoteSig!==gsSig(local)&&!gsLocalTs()){
-      const useSheet=confirm("Google Sheet-এ আগের তথ্য আছে, আবার এই ফোনেও আলাদা তথ্য আছে।\n\nOK চাপলে Sheet-এর তথ্য এই ফোনে আসবে (এই ফোনের বর্তমান তথ্য বদলে যাবে)।\nCancel চাপলে এই ফোনের তথ্য Sheet-এ পাঠানো হবে (Sheet-এর আগের তথ্য বদলে যাবে)।\n\nকোনটা রাখবেন?");
-      if(useSheet){gsApplyRemote(remote);return}
+    if(remoteHas&&localHas&&remoteSig!==gsSig(local)){
+      /* দুই দিকেই ডাটা থাকলে একদিক মুছে অন্যদিক বসানো হবে না —
+         মার্জ করে দুই দিকের বুকিং/যাত্রীই রাখা হয়, তারপর পাঠানো হয় */
       gsKnownTs=Math.max(gsKnownTs,remote.ts||0);
       await gsPush(true,true);
       return;
@@ -5762,7 +5860,7 @@ async function gsFirstSync(){
       if(gsApplyRemote(remote))return;
     }
     if(gsSig(gsPayload())!==remoteSig)await gsPush(true,true);
-    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsBaseWrite(gsStripStorage(syncWhitelist(remote.storage||{})));gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
+    else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsBaseWrite(gsStripStorage(syncWhitelist(remote.storage||{})),remote.ts||0);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
   }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
 }
 function gsStopTimers(){gsTimers.forEach(t=>clearInterval(t));gsTimers=[]}
@@ -5788,6 +5886,13 @@ function gsInit(){
   gsTimers.push(setInterval(()=>{gsSyncNow(false)},30000));
   if(!gsVisBound){gsVisBound=true;
     document.addEventListener("visibilitychange",()=>{if(document.hidden){if(gsDirtyRefresh()||gsHostPending())gsPush(false)}else gsSyncNow(false)});
+    window.addEventListener("storage",e=>{
+      if(!e.key||["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"].indexOf(e.key)<0)return;
+      /* অন্য ট্যাবের বদল এই ট্যাবে দেখানো হয় — পুরনো ছবি ধরে
+         এই ট্যাব সেভ করলে অন্য ট্যাবের বুকিং মুছবে না */
+      clearTimeout(window.__gsStorageT);
+      window.__gsStorageT=setTimeout(()=>{try{gsDirtyRefresh();preserveUI(()=>refreshInPlace())}catch(err){}},300);
+    });
     document.addEventListener("input",()=>{gsPushSoon()},true);
     document.addEventListener("change",()=>{gsPushSoon()},true);
     window.addEventListener("online",()=>{gsSyncNow(false)});
