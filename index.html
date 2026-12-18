@@ -1727,6 +1727,7 @@ function dirtyMeta(){
   /* স্ন্যাপশট এখনই — টাইমার চলার মধ্যে S বদলে গেলেও ভুল ডেটা যাবে না */
   const snap={...metaOf(S),items:packItems(S.items),ts:S.ts||Date.now()};
   pend.meta=setTimeout(()=>{delete pend.meta;store.setMeta(id,snap).catch(werr)},500);
+  try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
 }
 function dirtyPerson(p,now){
   if(draftP&&p&&p.id===draftP.id)return; /* নতুন বুকিং খসড়া — আবশ্যক তথ্য পূরণ না হলে সেভ হবে না */
@@ -1734,6 +1735,7 @@ function dirtyPerson(p,now){
   const snap=personData(p);
   const go=()=>{delete pend[p.id];store.setPerson(id,p.id,snap).catch(werr)};
   if(now)go();else pend[p.id]=setTimeout(go,500);
+  try{if(typeof gsPushSoon==="function")gsPushSoon()}catch(e){}
 }
 function draftEdit(){
   /* খসড়ায় লিখলেই নিজে থেকে ট্রিপ তৈরি হবে না — শুধু "সংরক্ষণ করুন" বাটনে তৈরি হবে */
@@ -5232,6 +5234,10 @@ function gsRetrySoon(ms){
   gsRetryTimer=setTimeout(()=>{gsRetryTimer=null;if(gsCfg&&(gsDirty()||gsHostPending()))gsPush(false)},ms||15000);
 }
 function gsPushSoon(){
+  /* ইনপুট দিলেই ডিভাইসে সেভ হয়, সঙ্গে সঙ্গে "বদল বাকি" দেখায়;
+     তারপর পাঠানো হয় — না গেলে প্রতি ৩০ সেকেন্ডের অটো সিঙ্কে
+     আবার চেষ্টা হবে, বদল ডিভাইসেই থেকে যাবে, হারাবে না */
+  setTimeout(()=>{try{if(gsCfg)gsDirtyRefresh()}catch(e){}},600);
   if(gsSoonTimer)clearTimeout(gsSoonTimer);
   gsSoonTimer=setTimeout(()=>{gsSoonTimer=null;if(gsCfg&&gsDirtyRefresh())gsPush(false)},2500);
 }
@@ -5394,7 +5400,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-autosync-features";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-autosync-30s";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
