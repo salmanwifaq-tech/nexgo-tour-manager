@@ -3975,6 +3975,16 @@ function hostsWrite(a){try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catc
 let proofPromptOpen=false,proofPromptSnoozeUntil=0;
 function askSuperProof(force){
   if(proofPromptOpen||superProofPin)return;
+  /* Sheet-এর কোড পুরনো জানা থাকলে PIN চেয়ে লাভ নেই — পুরনো কোড
+     বদল গৃহীত হয়েছে কিনা জানায় না, তাই বারবার PIN চাওয়ার লুপ হতো।
+     PIN না চেয়ে deploy-এর বার্তা দেখিয়ে থামা হয়। */
+  try{
+    if(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION&&!gsProofCapable){
+      gsState("হোস্টের বদল Sheet-এ গেছে কিনা নিশ্চিত করা যাচ্ছে না — Google Sheet-এর কোড পুরনো ("+gsScriptVersion+")। সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর “এখনই সিঙ্ক করুন” চাপুন। PIN বারবার দিতে হবে না।");
+      toast("Sheet-এর কোড পুরনো — নতুন কোড deploy করুন। PIN বারবার দিতে হবে না।");
+      return;
+    }
+  }catch(e){}
   if(!force&&Date.now()<proofPromptSnoozeUntil)return;
   const sup=superRecord();
   proofPromptOpen=true;
@@ -3997,8 +4007,8 @@ function askSuperProof(force){
     /* স্থানীয় যাচাই না মিললেও PIN অন্য ডিভাইসে বদলে থাকতে পারে —
        সার্ভারই শেষ বিচার করবে; ভুল হলে সিঙ্কের জবাবে স্পষ্ট বার্তা আসবে */
     superProofPin=v;close();
-    toast("PIN মিলেছে — হোস্টের বদল Sheet-এ পাঠানো হচ্ছে…");
-    gsLastSig="";gsPush(true);
+    toast("PIN দেওয়া হয়েছে — হোস্টের বদল Sheet-এ পাঠানো হচ্ছে…");
+    gsLastSig="";gsPush(true,true);
   };
   ov.querySelector("#proofPinOk").onclick=submit;
   inp.onkeydown=e=>{if(e.key==="Enter")submit()};
@@ -4987,6 +4997,13 @@ const GS_KEY="nexgo-gsheet-v1",GS_TS_KEY="nexgo-gsheet-ts";
 let gsCfg=null,gsLastSig="",gsApplying=false,gsBusy=false,gsTimers=[],gsVisBound=false,gsKnownTs=0;
 function gsCfgRead(){try{return JSON.parse(localStorage.getItem(GS_KEY)||"null")}catch(e){return null}}
 let gsVersionWarn=false;
+/* PIN লুপ ঠেকানো: সার্ভার proofStatus/hostsApplied পাঠালে তবেই
+   হোস্ট-বদল নিশ্চিত করা যায় (নতুন কোড)। পুরনো কোড এগুলো পাঠায় না —
+   তখন PIN বারবার না চেয়ে deploy-এর বার্তা দেখিয়ে থামতে হয়, আর
+   অটো-সিঙ্ক একই ডেটা প্রতি কয়েক সেকেন্ডে আবার পাঠাবে না (hold)। */
+let gsProofCapable=false,gsPushHoldUntil=0,gsPushHoldSig="",gsOldCodeNotified=false;
+function gsHoldPush(sig,ms){gsPushHoldSig=sig;gsPushHoldUntil=Date.now()+ms}
+function gsClearHold(){gsPushHoldUntil=0;gsPushHoldSig=""}
 function gsHostPending(){try{return localStorage.getItem("nexgo-host-pending")==="1"}catch(e){return false}}
 function gsHostPendingSet(v){try{if(v)localStorage.setItem("nexgo-host-pending","1");else localStorage.removeItem("nexgo-host-pending")}catch(e){}}
 function gsState(t){const e=$("gsState");if(!e)return;let msg=String(t||"");
@@ -5107,6 +5124,7 @@ const EXPECTED_SCRIPT_VERSION="2026-12-17-admin-sync";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
+  if(gsScriptVersion===EXPECTED_SCRIPT_VERSION){gsProofCapable=true;gsOldCodeNotified=false}
   if(gsVersionWarn)
     gsState("সতর্কতা: Google Sheet-এর কোড পুরনো ("+gsScriptVersion+") — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন। হোস্টের বদল Sheet-এ নাও যেতে পারে।");
 }
@@ -5141,12 +5159,15 @@ async function serverLoginVerify(email,password,pin){
     return {ok:false,loginState:"offline",error:m};
   }
 }
-async function gsPush(force){
+async function gsPush(force,manual){
   if(!gsCfg||gsApplying||gsBusy)return false;
   /* লক অবস্থায় (লগইন ছাড়া) ডেটা Sheet-এ পাঠানো হবে না */
   try{if(hasAnyLock()&&!roleNow()){if(gsHostPending())gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — লগইন করে সিঙ্ক করুন।");return false}}catch(e){}
   const storage=gsPayload(),sig=gsSig(storage);
   if(!force&&sig===gsLastSig&&!gsHostPending())return false;
+  /* একই বাকি বদল অটো-সিঙ্কে বারবার পাঠানো/ PIN চাওয়া হবে না —
+     নতুন বদল (sig বদল) বা হাতে “এখনই সিঙ্ক করুন” হলেই আবার যাবে */
+  if(!manual&&gsHostPending()&&sig===gsPushHoldSig&&Date.now()<gsPushHoldUntil)return false;
   gsBusy=true;
   const proofSent=!!superProofPin;
   try{
@@ -5157,7 +5178,24 @@ async function gsPush(force){
     const data=await gsFetchJson(gsCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
     if(data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
     else{gsScriptVersion="পুরনো";gsVersionNote()}
+    const proofCapable=data.proofStatus!==undefined&&data.hostsApplied!==undefined;
+    gsProofCapable=proofCapable;
+    if(proofCapable)gsOldCodeNotified=false;
+    if(!proofCapable&&(gsHostPending()||data.hostsIgnored)){
+      gsHostPendingSet(true);
+      /* পুরনো Sheet কোড (যেমন host-cards) হোস্ট-বদল গৃহীত হয়েছে
+         কিনা জানায় না, আর নতুন হোস্ট যোগ হলেও hostsIgnored=true
+         পাঠায়। আগে অ্যাপ সেটাকে "PIN মিলছে না" ধরে বারবার PIN
+         চাইত। এখন: PIN আর চাওয়া হবে না, প্রমাণও মোছা হবে না,
+         deploy-এর স্পষ্ট বার্তা একবার দেখিয়ে থামা হবে। deploy-এর
+         পর “এখনই সিঙ্ক করুন” চাপলেই নতুন কোড নিশ্চিত করবে। */
+      gsHoldPush(sig,5*60*1000);
+      gsState("হোস্টের বদল Sheet-এ গেছে কিনা নিশ্চিত করা যাচ্ছে না — Google Sheet-এর কোড পুরনো ("+gsScriptVersion+")। সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর “এখনই সিঙ্ক করুন” চাপুন। PIN বারবার দিতে হবে না।");
+      if(!gsOldCodeNotified||manual){gsOldCodeNotified=true;toast("Sheet-এর কোড পুরনো — নতুন কোড deploy করুন। PIN বারবার দিতে হবে না।")}
+      return false;
+    }
     if(data.hostsIgnored){
+      gsHostPendingSet(true);
       /* হোস্টের বদল Sheet-এ যায়নি — নীরবে সফল বলা হবে না */
       if(proofSent&&data.proofStatus==="ok"){
         /* PIN ঠিক ছিল, কিন্তু Sheet-এ হাতে করা বদল জিতেছে */
@@ -5165,26 +5203,37 @@ async function gsPush(force){
         toast("Sheet-এর হাতে করা বদল রাখা হয়েছে");
         gsBusy=false;
         try{const remote=await gsPull();gsApplyRemote(remote)}catch(e){}
-      }else if(proofSent&&data.proofStatus==="blocked"){
-        superProofPin="";
-        gsState("অনেকবার ভুল PIN দেওয়া হয়েছে — প্রায় ১০ মিনিট অপেক্ষা করে আবার সিঙ্ক করুন। হোস্টের বদল এখনো Sheet-এ যায়নি।");
+      }else if(data.proofStatus==="blocked"){
+        superProofPin="";proofPromptSnoozeUntil=Date.now()+10*60*1000;gsHoldPush(gsSig(gsPayload()),5*60*1000);
+        gsState("অনেকবার ভুল PIN দেওয়া হয়েছে — প্রায় ১০ মিনিট অপেক্ষা করে “এখনই সিঙ্ক করুন” চাপুন। হোস্টের বদল এখনো Sheet-এ যায়নি।");
         toast("PIN সাময়িকভাবে বন্ধ — কিছুক্ষণ পরে চেষ্টা করুন");
+      }else if(proofSent&&data.proofStatus==="wrong"){
+        /* ভুল PIN: কারণ একবার জানিয়ে থামা — সঙ্গে সঙ্গে আবার PIN
+           চাওয়া হবে না (লুপ)। হাতে সিঙ্ক করলে আবার চাওয়া হবে। */
+        superProofPin="";proofPromptSnoozeUntil=Date.now()+10*60*1000;gsHoldPush(gsSig(gsPayload()),5*60*1000);
+        gsState("হোস্টের বদল Google Sheet-এ যায়নি — PIN মিলছে না। ঠিক PIN দিয়ে আবার চেষ্টা করতে “এখনই সিঙ্ক করুন” চাপুন।");
+        toast("PIN মিলছে না — হোস্টের বদল Sheet-এ যায়নি");
+      }else if(data.proofStatus==="no-super"||data.proofStatus==="no-pin"){
+        superProofPin="";proofPromptSnoozeUntil=Date.now()+10*60*1000;gsHoldPush(gsSig(gsPayload()),5*60*1000);
+        gsState("হোস্টের বদল Google Sheet-এ যায়নি — Sheet-এ সুপার অ্যাডমিনের PIN পাওয়া যাচ্ছে না। সুপার অ্যাডমিন হিসেবে লগইন করে PIN ঠিক আছে কিনা দেখে আবার সিঙ্ক করুন।");
+        toast("Sheet-এ সুপার অ্যাডমিনের PIN পাওয়া যাচ্ছে না");
       }else if(proofSent){
-        superProofPin="";
-        gsState("হোস্টের বদল Google Sheet-এ যায়নি — PIN মিলছে না। ঠিক PIN দিয়ে আবার চেষ্টা করুন।");
-        toast("হোস্টের বদল Sheet-এ যায়নি — PIN আবার দিন");
-        gsBusy=false;if(isSuper())askSuperProof(true);
+        superProofPin="";proofPromptSnoozeUntil=Date.now()+10*60*1000;gsHoldPush(gsSig(gsPayload()),5*60*1000);
+        gsState("হোস্টের বদল Google Sheet-এ যায়নি। “এখনই সিঙ্ক করুন” চেপে PIN দিয়ে আবার চেষ্টা করুন।");
+        toast("হোস্টের বদল Sheet-এ যায়নি");
       }else if(isSuper()){
         gsState("হোস্টের বদল এখনো Google Sheet-এ যায়নি — পাঠাতে সুপার অ্যাডমিন PIN লাগবে।");
+        gsHoldPush(sig,10*60*1000);
         gsBusy=false;askSuperProof();
       }else{
+        gsHoldPush(sig,5*60*1000);
         gsState("হোস্টের বদল Google Sheet-এ যায়নি — সুপার অ্যাডমিনকে জানান।");
       }
       return false;
     }
     if(data.ignored){
       if(gsHostPending()&&data.hostsApplied===true){
-        gsHostPendingSet(false);
+        gsHostPendingSet(false);gsClearHold();
         if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
         toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
       }
@@ -5197,7 +5246,7 @@ async function gsPush(force){
     gsLastSig=sig;gsSetTs(ts);
     if(gsHostPending()){
       if(data.hostsApplied===true){
-        gsHostPendingSet(false);
+        gsHostPendingSet(false);gsClearHold();
         if(pendingProofPin){superProofPin=pendingProofPin;pendingProofPin=""}
         toast("হোস্টের বদল Google Sheet-এ গেছে ✓");
         gsState("সিঙ্ক চালু ✓ · হোস্টের বদল Google Sheet-এ গেছে · শেষ পাঠানো: "+new Date(ts).toLocaleTimeString("bn-BD"));
@@ -5210,7 +5259,9 @@ async function gsPush(force){
     }
     return true;
   }catch(e){
+    if(gsHostPending())gsHoldPush(sig,30*1000);
     gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""));
+    if(manual)toast("ডেটা Sheet-এ পাঠানো যায়নি — "+gsErrText(e));
     return false;
   }finally{gsBusy=false}
 }
@@ -5269,14 +5320,14 @@ async function gsSyncNow(manual){
     /* হোস্টের বদল বাকি থাকলে আগে পাঠানো হয় — PIN লাগলে সঙ্গে সঙ্গে
        চাওয়া হবে, pull-এর রিলোডে প্রমাণ হারিয়ে বদল আটকে থাকবে না */
     if(manual&&gsHostPending()){
-      await gsPush(true);
+      await gsPush(true,true);
       if(gsHostPending())return;
     }
     const remote=await gsPull();
     if(remote.ts&&remote.ts>gsLocalTs()&&gsHasData(remote.storage)){
       if(gsApplyRemote(remote))return;
     }
-    const pushed=await gsPush(!!manual||gsHostPending());
+    const pushed=await gsPush(!!manual||gsHostPending(),manual);
     if(manual&&!pushed&&!gsApplying&&!gsHostPending())gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।");
   }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e)+(gsHostPending()?" হোস্টের বদল এখনো Google Sheet-এ যায়নি।":""))}
 }
@@ -5291,13 +5342,13 @@ async function gsFirstSync(){
       const useSheet=confirm("Google Sheet-এ আগের তথ্য আছে, আবার এই ফোনেও আলাদা তথ্য আছে।\n\nOK চাপলে Sheet-এর তথ্য এই ফোনে আসবে (এই ফোনের বর্তমান তথ্য বদলে যাবে)।\nCancel চাপলে এই ফোনের তথ্য Sheet-এ পাঠানো হবে (Sheet-এর আগের তথ্য বদলে যাবে)।\n\nকোনটা রাখবেন?");
       if(useSheet){gsApplyRemote(remote);return}
       gsKnownTs=Math.max(gsKnownTs,remote.ts||0);
-      await gsPush(true);
+      await gsPush(true,true);
       return;
     }
     if(remoteHas&&remote.ts>gsLocalTs()){
       if(gsApplyRemote(remote))return;
     }
-    if(gsSig(gsPayload())!==remoteSig)await gsPush(true);
+    if(gsSig(gsPayload())!==remoteSig)await gsPush(true,true);
     else{if(remote.ts)gsSetTs(remote.ts);gsLastSig=remoteSig;gsHostPendingSet(false);gsState("সিঙ্ক চালু ✓ · তথ্য হালনাগাদ আছে।")}
   }catch(e){gsState("সিঙ্কে ত্রুটি: "+gsErrText(e))}
 }
