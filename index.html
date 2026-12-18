@@ -847,7 +847,6 @@ small{line-height:1.45}
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="profCard" data-dscroll="pSw"><span class="di">থ</span><span>থিমের রঙ<small>অ্যাপের রঙ বদলান</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard"><span class="di">P</span><span>PIN ও স্টাফ<small>কে কী করতে পারবে</small></span></button>
     <button class="ditem staffHide" id="drawerHost" type="button" data-dgo="more" data-dtarget="hostCard"><span class="di">হ</span><span>হোস্ট ও অ্যাক্সেস<small>হোস্ট যোগ, অনুমতি, বাদ দেওয়া</small></span></button>
-    <button class="ditem" id="drawerHostCode" type="button" hidden><span class="di">প</span><span>আমার পাসওয়ার্ড<small>পাসওয়ার্ড বদলান (ইমেইল বদলানো যাবে না)</small></span></button>
     <button class="ditem" id="drawerLogout" type="button" hidden><span class="di">ব</span><span>লগআউট / ব্যবহারকারী বদল<small>অন্য ইমেইল দিয়ে লগইন করুন</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard" data-dscroll="gsBox"><span class="di">G</span><span>Google Sheet সিঙ্ক<small>সব ফোনে একই ডেটা</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="settings" data-dgo="more" data-dtarget="settingsCard" data-dscroll="fbBox"><span class="di">F</span><span>Firebase সিঙ্ক<small>ঐচ্ছিক ক্লাউড সিঙ্ক</small></span></button>
@@ -863,14 +862,14 @@ small{line-height:1.45}
 
   <div id="loginMain">
     <h2>লগইন করুন</h2>
-    <p class="lead">আপনার ইমেইল ও পাসওয়ার্ড দিন। সুপার অ্যাডমিন হলে এরপর PIN চাইবে; হোস্ট হলে সরাসরি ঢুকবেন।</p>
+    <p class="lead">আপনার ইমেইল দিন। সুপার অ্যাডমিন হলে PIN দিন; হোস্ট হলে সুপার অ্যাডমিনের দেওয়া কোড দিন।</p>
     <label for="hostEmail">ইমেইল</label>
     <input id="hostEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com">
-    <label for="hostCode">পাসওয়ার্ড</label>
-    <input id="hostCode" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড দিন">
+    <label for="hostCode">PIN / কোড</label>
+    <input id="hostCode" type="password" autocomplete="current-password" placeholder="PIN / কোড দিন">
     <div class="err" id="hostErr" role="alert"></div>
     <button class="btn" id="hostGo" type="button">লগইন</button>
-    <div class="loginLinks"><a href="#" id="loginForgot">পাসওয়ার্ড ভুলে গেছেন?</a></div>
+    <div class="loginLinks"><a href="#" id="loginForgot">PIN / কোড ভুলে গেছেন?</a></div>
     <div class="loginAlt">
       <button class="btn o" id="legacyPinToggle" type="button" hidden>PIN দিয়ে ঢুকুন</button>
       <div class="loginLinks" style="margin-top:14px"><button class="loginLink" id="loginToSetup" type="button" hidden style="font-size:13px;color:var(--mute);font-weight:400">প্রথম সেটআপ (শুধু মালিকের জন্য)</button></div>
@@ -914,9 +913,7 @@ small{line-height:1.45}
       <p class="note">গোপন কোড ঠিক থাকলে ও Sheet-এ সুপার অ্যাডমিন না থাকলেই কেবল নিচের তথ্যে সুপার অ্যাডমিন তৈরি হবে।</p>
       <label for="suName">সুপার অ্যাডমিনের নাম</label><input id="suName" type="text" autocomplete="name" placeholder="আপনার নাম">
       <label for="suEmail">ইমেইল</label><input id="suEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com">
-      <label for="suPass">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="suPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড">
-      <label for="suPass2">পাসওয়ার্ড আবার দিন</label><input id="suPass2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড">
-      <label for="suPin">PIN (৪-৮ সংখ্যা)</label><input id="suPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      <label for="suPin">PIN (৬-৮ সংখ্যা)</label><input id="suPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
       <label for="suPin2">PIN আবার দিন</label><input id="suPin2" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
       <div class="err" id="setupErr" role="alert"></div>
       <button class="btn" id="setupNext1" type="button">পরের ধাপ</button>
@@ -933,22 +930,11 @@ small{line-height:1.45}
     <div class="loginAlt"><button class="btn o" id="setupToLogin" type="button">আমার অ্যাক্সেস আছে — লগইন করুন</button></div>
   </div>
 
-  <div id="hostPassMain" hidden>
-    <h2>নতুন পাসওয়ার্ড বসান</h2>
-    <p class="lead" id="hostPassLead">চাইলে নিজের পাসওয়ার্ড বদলে নিন। ইমেইল বদলানো যাবে না।</p>
-    <label for="hpCur">বর্তমান পাসওয়ার্ড</label><input id="hpCur" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড">
-    <label for="hpNew">নতুন পাসওয়ার্ড</label><input id="hpNew" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড">
-    <label for="hpNew2">নতুন পাসওয়ার্ড আবার দিন</label><input id="hpNew2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড">
-    <div class="err" id="hpErr" role="alert"></div>
-    <button class="btn" id="hpSave" type="button">পাসওয়ার্ড সংরক্ষণ করুন</button>
-    <div class="loginLinks"><button class="loginLink" id="hpSkip" type="button">এখন নয়</button></div>
-  </div>
-
   <div id="pinRec" hidden>
     <h2>PIN উদ্ধার</h2>
-    <p class="lead">রিকভারি কোড দিন এবং নতুন সুপার অ্যাডমিন PIN বসান।</p>
+    <p class="lead">সুপার অ্যাডমিনের জন্য: রিকভারি কোড দিন এবং নতুন PIN বসান। হোস্ট হলে এখানে কিছু করার নেই — সুপার অ্যাডমিনের কাছে নতুন কোড চান, তারপর লগইনে ফিরুন।</p>
     <label for="recIn">রিকভারি কোড</label><input id="recIn" class="txt" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase">
-    <label for="recNewPin">নতুন PIN (৪-৮ সংখ্যা)</label><input id="recNewPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+    <label for="recNewPin">নতুন PIN (৬-৮ সংখ্যা)</label><input id="recNewPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
     <label style="display:flex;gap:8px;align-items:center;font-weight:400;font-size:14.5px;margin-top:14px"><input type="checkbox" id="recClearStaff" style="width:auto;min-height:0;margin:0"> স্টাফ PIN-ও তুলে দিন</label>
     <div class="err" id="recErr" role="alert"></div>
     <button class="btn" id="recGo" type="button">PIN রিসেট করে খুলুন</button>
@@ -1009,7 +995,7 @@ small{line-height:1.45}
   <details class="card" id="hostCard">
     <summary>হোস্ট ও অ্যাক্সেস (শুধু সুপার অ্যাডমিন)</summary>
     <div class="body">
-      <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন। বাকিরা হোস্ট/মডারেটর — ইমেইল দিয়ে হোস্ট যোগ করুন, পাসওয়ার্ড দিন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে তার ইমেইল ও পাসওয়ার্ড দিয়ে; <b>ইমেইল হোস্ট নিজে বদলাতে পারবে না</b> — ইমেইল বা পাসওয়ার্ড বদলাতে হলে এখান থেকে (অ্যাডমিন প্যানেল) অথবা Google Sheet-এর <b>“হোস্ট লগইন”</b> শিট থেকে বদলান, সিঙ্ক হলেই হোস্টের ফোনে পৌঁছে যাবে। হোস্টের ফোনে Google Sheet সিঙ্ক আপনিই বসিয়ে দেবেন (URL ও গোপন কোড হোস্টকে দেবেন না)।</p>
+      <p class="note" style="margin-top:0">আপনি সুপার অ্যাডমিন — আপনি ঢুকবেন ইমেইল ও PIN দিয়ে। বাকিরা হোস্ট/মডারেটর — ইমেইল দিয়ে হোস্ট যোগ করুন, একটা কোড দিন, কে কী করতে পারবে তা ঠিক করুন, চাইলে যেকোনো হোস্টকে বাদ দিন। হোস্ট লগইন করবে তার ইমেইল ও আপনার দেওয়া কোড দিয়ে; <b>ইমেইল বা কোড হোস্ট নিজে বদলাতে পারবে না</b> — ইমেইল বা কোড বদলাতে হলে এখান থেকে (অ্যাডমিন প্যানেল) অথবা Google Sheet-এর <b>“হোস্ট লগইন”</b> শিট থেকে বদলান, সিঙ্ক হলেই হোস্টের ফোনে পৌঁছে যাবে। হোস্টের ফোনে Google Sheet সিঙ্ক আপনিই বসিয়ে দেবেন (URL ও গোপন কোড হোস্টকে দেবেন না)।</p>
       <section class="hostSection" id="superSection">
         <h3 class="hostSecTitle">১. সুপার অ্যাডমিনের অ্যাক্সেস</h3>
         <p class="hostSecNote">এটা শুধু আপনার নিজের লগইনের তথ্য।</p>
@@ -1021,11 +1007,11 @@ small{line-height:1.45}
       </section>
       <section class="hostSection" id="newHostSection">
         <h3 class="hostSecTitle">৩. নতুন হোস্ট যোগ করুন</h3>
-        <p class="hostSecNote">নতুন হোস্টের নাম, ইমেইল ও পাসওয়ার্ড দিয়ে অনুমতি ঠিক করুন।</p>
+        <p class="hostSecNote">নতুন হোস্টের নাম, ইমেইল ও কোড দিয়ে অনুমতি ঠিক করুন।</p>
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
         <div><label for="hEmail">হোস্টের ইমেইল *</label><input id="hEmail" type="email" inputmode="email" placeholder="host@example.com"></div>
-        <div><label for="hPass">হোস্টের পাসওয়ার্ড (ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hPass" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
+        <div><label for="hCode">হোস্টের কোড (৬-১০ অক্ষর; ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hCode" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
         <div><label for="hPhone">হোস্টের মোবাইল / WhatsApp নম্বর (ঐচ্ছিক)</label><input id="hPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
       </div>
       <h3 class="permHead">অনুমতি — টগল অন/অফ করুন</h3><p class="permNote">যে টগল চালু থাকবে, এই হোস্ট শুধু সেই কাজগুলোই করতে পারবে।</p>
@@ -1039,10 +1025,10 @@ small{line-height:1.45}
       </section>
       <section class="hostSection" id="hostListSection">
         <h3 class="hostSecTitle">৪. হোস্টের তালিকা</h3>
-        <p class="hostSecNote">প্রতিটি হোস্টের সবকিছু তার নিজের কার্ডের ভেতরে — তথ্য, অনুমতি, কমিশন, পাসওয়ার্ড reset ও বাদ/মুছে ফেলা।</p>
+        <p class="hostSecNote">প্রতিটি হোস্টের সবকিছু তার নিজের কার্ডের ভেতরে — তথ্য, অনুমতি, কমিশন, নতুন কোড ও বাদ/মুছে ফেলা।</p>
         <div id="hostList"></div>
       </section>
-      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর পাসওয়ার্ড হলো চাবি। পাসওয়ার্ড Google Sheet-এ খোলা লেখা হিসেবে থাকে না (একমুখী যাচাই-মান থাকে); Sheet-এর “হোস্ট লগইন” শিটে নতুন পাসওয়ার্ড লিখলেই সিঙ্কের সময় তা কার্যকর হয়ে ঘরটি খালি হয়ে যাবে। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
+      <p class="note">জেনে রাখুন: হোস্টিং/সার্ভার ছাড়া ইমেইলে সত্যিকারের যাচাই (OTP) পাঠানো যায় না — এখানে ইমেইল হলো হোস্টের পরিচয়, আর কোড হলো চাবি। কোড Google Sheet-এ খোলা লেখা হিসেবে থাকে না (একমুখী যাচাই-মান থাকে); Sheet-এর “হোস্ট লগইন” শিটে নতুন কোড লিখলেই সিঙ্কের সময় তা কার্যকর হয়ে ঘরটি খালি হয়ে যাবে। Google Sheet-এর URL ও গোপন কোড যার কাছে থাকবে সে সব ডেটা দেখতে পারবে, তাই সেটা হোস্টকে দেবেন না — হোস্টের ফোনে সিঙ্ক নিজে বসিয়ে দিন।</p>
     </div>
   </details>
   <details class="card" id="settingsCard">
@@ -1051,14 +1037,14 @@ small{line-height:1.45}
       <h2 style="margin-top:0">সুপার অ্যাডমিন PIN ও স্টাফ প্রবেশাধিকার</h2>
       <p class="note" style="margin-top:0">এডমিন PIN দিলে অ্যাপ খুলতে PIN লাগবে। স্টাফ PIN দিয়ে ঢুকলে শুধু দেখা, বোর্ডিং চেক-ইন, জমা যোগ আর মেসেজ পাঠানো যাবে — ট্রিপ/যাত্রী মোছা, খরচ, প্রোফাইল, ব্যাকআপ ও লাভের হিসাব বন্ধ থাকবে। PIN না দিলে আগের মতোই সবাই সব পারবে।</p>
       <div class="grid">
-        <div><label for="pinAdmin">সুপার অ্যাডমিন PIN (৪-৮ সংখ্যা)</label><input id="pinAdmin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
+        <div><label for="pinAdmin">সুপার অ্যাডমিন PIN (৬-৮ সংখ্যা)</label><input id="pinAdmin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
         <div><label for="pinStaff">স্টাফ PIN (ঐচ্ছিক)</label><input id="pinStaff" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
       </div>
       <div class="btns"><button class="btn" id="pinSave" type="button">PIN সংরক্ষণ</button><button class="btn o" id="recGen" type="button">🗝️ রিকভারি কোড তৈরি/নতুন করুন</button><button class="btn o" id="pinClear" type="button">সব PIN তুলে দিন</button></div><p class="note">রিকভারি কোড লিখে নিরাপদ জায়গায় রাখুন — এডমিন PIN ভুলে গেলে লক স্ক্রিনের "PIN ভুলে গেছেন?" থেকে কোড দিয়ে নতুন PIN বসানো যাবে। নতুন কোড বানালে আগের কোড বাতিল হয়ে যাবে।</p>
       <p class="note" id="pinState"></p>
       <div id="gsBox" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
         <h2>Google Sheet সিঙ্ক</h2>
-        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, নতুন পাসওয়ার্ড, অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
+        <p class="note" style="margin-top:0">সব ফোনের ডেটা আপনার নিজের Google Sheet-এ জমা হবে, আর Sheet খুলে ট্রিপ/যাত্রী/জমা দেখা যাবে। প্রথমে Sheet-এ Apps Script বসিয়ে <b>Web App URL</b> ও <b>গোপন কোড</b> তৈরি করতে হবে (ধাপে ধাপে গাইড অনুযায়ী), তারপর সব ফোনে একই URL ও কোড বসান। <b>সতর্কতা:</b> URL ও কোড যার কাছে থাকবে সে ডেটা দেখতে ও বদলাতে পারবে — শুধু বিশ্বস্ত স্টাফকে দিন। ট্রিপ/যাত্রী/জমা/খরচ/যোগাযোগ শিট শুধু দেখার জন্য — ওখানে হাতে বদলালে অ্যাপে ফিরবে না। তবে <b>“হোস্ট লগইন”</b> শিটে হোস্টের নাম, ইমেইল, নতুন কোড (সুপার অ্যাডমিনের সারিতে নতুন PIN), অবস্থা (চালু/বাদ) ও অনুমতি বদলালে পরের সিঙ্কে তা অ্যাপে আসবে। ছবি (যাত্রীর ছবি, লোগো, রসিদ) Sheet-এ যায় না, শুধু ওই ফোনেই থাকে। Firebase সিঙ্ক চালু থাকলে সেটা বন্ধ করে এটা চালান — দুটো একসঙ্গে নয়।</p>
         <p class="note" id="gsCfgState" style="margin:8px 0 2px"></p>
         <div class="btns"><button class="btn o" id="gsEdit" type="button">সিঙ্ক সেটিং বদলান</button><button class="btn o" id="gsSyncNow" type="button">এখনই সিঙ্ক করুন</button><button class="btn o" id="gsOff" type="button">সিঙ্ক বন্ধ করুন</button></div>
         <div id="gsEditBox" hidden>
@@ -1474,9 +1460,7 @@ function handleBackButton(){
   /* PIN লক: ব্যাকে লক বাইপাস হবে না — রিকভারি অংশে থাকলে PIN অংশে ফিরবে, নাহলে minimize */
   if(!$("pinLock").hidden){
     if(!$("pinRec").hidden){showAuthSection(roleNow()?"pinMain":"loginMain");applyRole();return}
-    if(!$("hostPassMain").hidden&&roleNow()){authOverlay="";applyRole();return}
     if(!$("setupMain").hidden&&setupStep>1){showSetupStep(setupStep-1);return}
-    if(!$("pinMain").hidden&&pinMode==="super"){pendingSuperId="";showAuthSection("loginMain");return}
     minimize();return;
   }
   /* রিকভারি কোড ডায়ালগ: কোড না দেখে বন্ধ হবে না, minimize হবে */
@@ -3157,7 +3141,7 @@ async function fullBackupShare(){
     await new Promise(r=>setTimeout(r,700));
     const keys=["trip-hisab-v5","trip-prof","trip-last","nexgo-contacts-v1","nexgo-trash-v1","nexgo-last-backup","nexgo-ticket-show-v1","nexgo-theme-mode","nexgo-templates-v1","nexgo-hosts-v1"],storage={};
     keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
-    /* ব্যাকআপ ফাইলে পাসওয়ার্ড/PIN-এর যাচাই-মান যাবে না */
+    /* ব্যাকআপ ফাইলে কোড/PIN-এর যাচাই-মান যাবে না */
     try{const hs=JSON.parse(storage["nexgo-hosts-v1"]||"[]");if(Array.isArray(hs))storage["nexgo-hosts-v1"]=JSON.stringify(hs.map(h=>{const c={...h};delete c.salt;delete c.verifier;delete c.pinSalt;delete c.pinVerifier;return c}))}catch(e){}
     let main={};try{main=JSON.parse(storage["trip-hisab-v5"]||"{}")}catch(e){throw new Error("ডেটা পড়া যায়নি")}
     if(!main||!main.trips||typeof main.trips!=="object")throw new Error("ট্রিপের ডেটা পাওয়া যায়নি");
@@ -3938,11 +3922,12 @@ async function tryRecover(){
     return;
   }
   authTryOk("rec");
-  if(!/^\d{4,8}$/.test(np)){err.textContent="নতুন PIN ৪-৮ সংখ্যার হতে হবে।";return}
+  if(!/^\d{6,8}$/.test(np)){err.textContent="নতুন PIN ৬-৮ সংখ্যার হতে হবে।";return}
   if(pins.staff&&!$("recClearStaff").checked&&pinHash(np)===pins.staff){err.textContent="নতুন এডমিন PIN স্টাফ PIN-এর মতো হতে পারবে না।";return}
   pins.admin=pinHash(np);
   if($("recClearStaff").checked)delete pins.staff;
   pinsWrite(pins);
+  try{superProofPin=np}catch(e){}
   const rec=superRecord();
   if(rec){await setSuperPin(rec,np);const a=hostsRead(),t=a.find(x=>x.id===rec.id);if(t){Object.assign(t,rec);hostTouch(t);hostsWrite(a)}}
   try{sessionStorage.setItem("nexgo-role","admin")}catch(e){}
@@ -3956,17 +3941,19 @@ function roleNow(){try{return sessionStorage.getItem("nexgo-role")||""}catch(e){
 function isStaff(){return roleNow()==="staff"}
 function isHost(){return roleNow()==="host"}
 /* ---------- সুপার অ্যাডমিন ও হোস্ট লগইন ----------
-   একজন সুপার অ্যাডমিন (এডমিন PIN)। হোস্ট/মডারেটর লগইন করে তার ইমেইল (পরিচয়,
-   হোস্ট নিজে বদলাতে পারে না) + পাসওয়ার্ড দিয়ে। হোস্টের তথ্য "nexgo-hosts-v1"-এ
-   থাকে এবং Google Sheet সিঙ্কে যায় — Sheet-এর "হোস্ট লগইন" শিট থেকে সুপার
-   অ্যাডমিন ইমেইল/পাসওয়ার্ড/অনুমতি/অবস্থা বদলাতে পারেন, অ্যাপ (অ্যাডমিন প্যানেল)
-   থেকে বদলালেও Sheet-এ যায়। দ্বন্দ্বে প্রতি হোস্টের সর্বশেষ বদল (updatedAt) জেতে।
-   পাসওয়ার্ড খোলা অবস্থায় কোথাও থাকে না — শুধু লবণসহ একমুখী যাচাই-মান (verifier)।
-   নতুন যাচাই-মান ইমেইলের ওপর নির্ভর করে না, তাই ইমেইল বদলালেও পাসওয়ার্ড একই
-   থাকে। পুরনো (ইমেইল-নির্ভর) যাচাই-মান লগইনের সময় নিজে থেকে নতুন রূপে বদলে যায়।
-   অফলাইনে শেষ সিঙ্কের তথ্যে লগইন চলে; reset করা পাসওয়ার্ড সিঙ্কের পর থেকে কার্যকর।
-   মুছে ফেলা হোস্ট tombstone (deleted:true) হিসেবে থাকে যাতে পুরনো ফোন থেকে
-   আবার ফিরে না আসে। সুপার অ্যাডমিন/স্টাফ PIN আগের মতোই শুধু এই ফোনে। */
+   একজন সুপার অ্যাডমিন: লগইন ইমেইল + PIN দিয়ে। হোস্ট/মডারেটর লগইন করে তার
+   ইমেইল (পরিচয়, হোস্ট নিজে বদলাতে পারে না) + সুপার অ্যাডমিনের দেওয়া কোড দিয়ে।
+   হোস্টের তথ্য "nexgo-hosts-v1"-এ থাকে এবং Google Sheet সিঙ্কে যায় — Sheet-এর
+   "হোস্ট লগইন" শিট থেকে সুপার অ্যাডমিন ইমেইল/কোড/অনুমতি/অবস্থা বদলাতে পারেন,
+   অ্যাপ (অ্যাডমিন প্যানেল) থেকে বদলালেও Sheet-এ যায়। দ্বন্দ্বে প্রতি হোস্টের
+   সর্বশেষ বদল (updatedAt) জেতে। কোড/PIN খোলা অবস্থায় কোথাও থাকে না — শুধু
+   লবণসহ একমুখী যাচাই-মান (হোস্টের verifier, সুপারের pinVerifier; আগের
+   সংস্করণের যাচাই-মানই কোড হিসেবে চলতে থাকে, ডেটা বদলাতে হয় না)।
+   নতুন যাচাই-মান ইমেইলের ওপর নির্ভর করে না, তাই ইমেইল বদলালেও কোড একই থাকে।
+   পুরনো (ইমেইল-নির্ভর) যাচাই-মান লগইনের সময় নিজে থেকে নতুন রূপে বদলে যায়।
+   অফলাইনে শেষ সিঙ্কের তথ্যে লগইন চলে; Sheet-এ বসানো নতুন কোড/PIN সিঙ্কের
+   পর থেকে কার্যকর। মুছে ফেলা হোস্ট tombstone (deleted:true) হিসেবে থাকে যাতে
+   পুরনো ফোন থেকে আবার ফিরে না আসে। স্টাফ PIN আগের মতোই শুধু এই ফোনে। */
 const HOST_KEY="nexgo-hosts-v1";
 const PERMS=[["pax","যাত্রী যোগ / সম্পাদনা","নতুন যাত্রী যোগ ও তথ্য বদলাতে পারবে"],["pay","পেমেন্ট নেওয়া","যাত্রীর টাকা জমা নিতে পারবে"],["expense","খরচ দেখা / যোগ","ট্রিপের খরচ দেখতে ও যোগ করতে পারবে"],["delPax","যাত্রী মুছে ফেলা","যাত্রী ও ট্র্যাশ থেকে মুছতে পারবে"],["ticket","টিকিট / রসিদ পাঠানো","টিকিট ও মানি রসিদ বানিয়ে পাঠাতে পারবে"],["msg","বার্তা পাঠানো","WhatsApp/SMS বার্তা পাঠাতে পারবে"],["report","রিপোর্ট / লাভ দেখা","সাপ্তাহিক রিপোর্ট ও লাভের হিসাব দেখতে পারবে"],["backup","ব্যাকআপ","ডেটার ব্যাকআপ নিতে ও ফিরিয়ে আনতে পারবে"],["settings","সেটিংস / প্রোফাইল","প্রতিষ্ঠানের প্রোফাইল ও সিঙ্ক সেটিং বদলাতে পারবে"]];
 const PERM_DEF={pax:false,pay:true,expense:false,delPax:false,ticket:false,msg:true,report:false,backup:false,settings:false};
@@ -4064,7 +4051,6 @@ function applyPermissionVisibility(){
   show("drawerWeek",tripCreate);
   show("drawerHost",sup);
   show("drawerHelp",sup);
-  const dc=$("drawerHostCode");if(dc)dc.hidden=role!=="host";
   const dl=$("drawerLogout");if(dl)dl.hidden=!role;
   show("drawerDailyHead",true);
   show("drawerReportHead",can("report")||can("backup")||can("delPax")||tripCreate);
@@ -4160,8 +4146,9 @@ async function hostHash(text,prefix){
   let h1=5381,h2=52711;for(let i=0;i<text.length;i++){h1=((h1<<5)+h1+text.charCodeAt(i))>>>0;h2=((h2<<5)+h2+text.charCodeAt(i)*7)>>>0}
   return (prefix==="s256v2:"?"h2:":prefix==="s256pin:"?"hpin:":"h:")+h1.toString(36)+"."+h2.toString(36);
 }
-/* নতুন যাচাই-মান: ইমেইল-নিরপেক্ষ (Sheet/প্যানেল থেকে ইমেইল বদলালেও পাসওয়ার্ড থাকে)।
-   Apps Script-ও ঠিক এই সূত্রেই হ্যাশ করে: "nexgo-host2::salt::password" */
+/* হোস্টের কোডের যাচাই-মান: ইমেইল-নিরপেক্ষ (Sheet/প্যানেল থেকে ইমেইল বদলালেও
+   কোড থাকে)। আগের সংস্করণের সূত্রই রাখা হয়েছে, তাই পুরনো কোডই চলবে।
+   Apps Script-ও ঠিক এই সূত্রেই হ্যাশ করে। */
 const PBKDF2_ITER=10000;
 async function pbkdf2Hex(material,salt,iter){
   if(crypto&&crypto.subtle&&crypto.subtle.importKey){
@@ -4171,32 +4158,32 @@ async function pbkdf2Hex(material,salt,iter){
   }
   return hostHash(material+"::"+salt+"::"+iter,"h2:");
 }
-async function hostVerifier(salt,password){return "pbkdf2:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-host3::"+String(password||"").trim(),salt,PBKDF2_ITER))}
-function hostVerifierV2(salt,password){return hostHash("nexgo-host2::"+salt+"::"+String(password||"").trim(),"s256v2:")}
+async function hostVerifier(salt,code){return "pbkdf2:"+PBKDF2_ITER+":"+(await pbkdf2Hex("nexgo-host3::"+String(code||"").trim(),salt,PBKDF2_ITER))}
+function hostVerifierV2(salt,code){return hostHash("nexgo-host2::"+salt+"::"+String(code||"").trim(),"s256v2:")}
 /* পুরনো যাচাই-মান (আগের সংস্করণ): ইমেইল-নির্ভর — শুধু লগইন যাচাইয়ে ব্যবহার হয় */
-function hostVerifierLegacy(salt,email,password){return hostHash("nexgo-host::"+salt+"::"+String(email||"").trim().toLowerCase()+"::"+String(password||"").trim(),"s256:")}
-async function verifyHostPassword(h,email,password){
+function hostVerifierLegacy(salt,email,code){return hostHash("nexgo-host::"+salt+"::"+String(email||"").trim().toLowerCase()+"::"+String(code||"").trim(),"s256:")}
+async function verifyHostCode(h,email,code){
   if(!h||!h.verifier)return "";
   if(String(h.verifier).indexOf("pbkdf2:")===0){
     const iter=Number(String(h.verifier).split(":")[1])||PBKDF2_ITER;
-    const v="pbkdf2:"+iter+":"+(await pbkdf2Hex("nexgo-host3::"+String(password||"").trim(),h.salt||"",iter));
+    const v="pbkdf2:"+iter+":"+(await pbkdf2Hex("nexgo-host3::"+String(code||"").trim(),h.salt||"",iter));
     return v===h.verifier?"v3":"";
   }
-  if(await hostVerifierV2(h.salt||"",password)===h.verifier)return "v2";
-  if(await hostVerifierLegacy(h.salt||"",email,password)===h.verifier)return "legacy";
+  if(await hostVerifierV2(h.salt||"",code)===h.verifier)return "v2";
+  if(await hostVerifierLegacy(h.salt||"",email,code)===h.verifier)return "legacy";
   return "";
 }
-function genHostPassword(){const abc="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";try{const b=new Uint8Array(10);crypto.getRandomValues(b);return [...b].map(x=>abc[x%abc.length]).join("")}catch(e){let o="";for(let i=0;i<10;i++)o+=abc[Math.floor(Math.random()*abc.length)];return o}}
-function validHostPassword(pw){return typeof pw==="string"&&pw.trim().length>=8&&pw.trim().length<=64}
+function genHostCode(){const abc="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";try{const b=new Uint8Array(8);crypto.getRandomValues(b);return [...b].map(x=>abc[x%abc.length]).join("")}catch(e){let o="";for(let i=0;i<8;i++)o+=abc[Math.floor(Math.random()*abc.length)];return o}}
+function validHostCode(code){return typeof code==="string"&&code.trim().length>=6&&code.trim().length<=10}
 let lastInvite=null;
-function inviteText(h,password){
+function inviteText(h,code){
   const brand=(PROF&&PROF.brand)||"NexGo Tour Manager";
-  return "আসসালামু আলাইকুম "+(h.name||"")+",\n"+brand+" অ্যাপে আপনাকে হোস্ট হিসেবে অ্যাক্সেস দেওয়া হয়েছে।\n\nলগইন ইমেইল: "+h.email+"\nপাসওয়ার্ড: "+password+"\n\nকী করবেন:\n১) পাঠানো APK ইনস্টল করুন\n২) আপনার ফোনে Google Sheet সিঙ্ক সুপার অ্যাডমিন বসিয়ে দেবেন — সিঙ্ক হয়ে ডেটা এলে অ্যাপ আবার খুলুন\n৩) লগইন পেজে উপরের ইমেইল ও পাসওয়ার্ড দিন\n৪) চাইলে প্রথম লগইনের পর নিজের পাসওয়ার্ড বদলে নিতে পারবেন। ইমেইল বদলানো যাবে না; পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন\n\nপাসওয়ার্ড কারও সঙ্গে ভাগ করবেন না।";
+  return "আসসালামু আলাইকুম "+(h.name||"")+",\n"+brand+" অ্যাপে আপনাকে হোস্ট হিসেবে অ্যাক্সেস দেওয়া হয়েছে।\n\nলগইন ইমেইল: "+h.email+"\nকোড: "+code+"\n\nকী করবেন:\n১) পাঠানো APK ইনস্টল করুন\n২) আপনার ফোনে Google Sheet সিঙ্ক সুপার অ্যাডমিন বসিয়ে দেবেন — সিঙ্ক হয়ে ডেটা এলে অ্যাপ আবার খুলুন\n৩) লগইন পেজে উপরের ইমেইল ও কোড দিন\n\nইমেইল বা কোড নিজে বদলানো যাবে না; কোড ভুলে গেলে সুপার অ্যাডমিন নতুন কোড দেবেন। কোড কারও সঙ্গে ভাগ করবেন না।";
 }
-function showInvite(h,password){
-  lastInvite={host:h,code:password};
+function showInvite(h,code){
+  lastInvite={host:h,code:code};
   const box=$("hInvite");if(!box)return;
-  $("hInviteTxt").textContent=inviteText(h,password);
+  $("hInviteTxt").textContent=inviteText(h,code);
   box.hidden=false;box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function permChecksHTML(perms){
@@ -4250,21 +4237,21 @@ function renderHosts(){
   if(form&&!form.children.length)form.innerHTML=permChecksHTML(PERM_DEF);
   const box=$("hostList");if(!box)return;
   const list=visibleHosts();
-  if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম, ইমেইল ও পাসওয়ার্ড দিয়ে হোস্ট যোগ করুন।</p>';return}
+  if(!list.length){box.innerHTML='<p class="note" style="margin:0">এখনও কোনো হোস্ট নেই। উপরে নাম, ইমেইল ও কোড দিয়ে হোস্ট যোগ করুন।</p>';return}
   box.innerHTML="";
   list.forEach(h=>{
     const row=document.createElement("div");row.className="hostRow"+(h.active===false?" off":"");
     const head=document.createElement("div");head.className="hostCardHead";
     head.innerHTML='<div class="hcMain"><b>'+esc(h.name||"নামহীন হোস্ট")+'</b><small>'+esc(h.email)+'</small></div>'+(h.active===false?'<span class="bdg c">বাদ দেওয়া</span>':'<span class="bdg o">চালু</span>');
     row.append(head);
-    const ih=document.createElement("h4");ih.className="hostSub";ih.textContent="তথ্য ও পাসওয়ার্ড";row.append(ih);
-    /* অ্যাডমিন প্যানেল থেকে নাম/ইমেইল/মোবাইল/পাসওয়ার্ড বদল (হোস্ট নিজে পারে না) */
+    const ih=document.createElement("h4");ih.className="hostSub";ih.textContent="তথ্য ও কোড";row.append(ih);
+    /* অ্যাডমিন প্যানেল থেকে নাম/ইমেইল/মোবাইল/কোড বদল (হোস্ট নিজে পারে না) */
     const ed=document.createElement("div");ed.className="hostEdit";
     ed.innerHTML=
       '<div><label>নাম</label><input type="text" data-hf="name" value="'+esc(h.name||"")+'"></div>'+
       '<div><label>লগইন ইমেইল</label><input type="email" inputmode="email" data-hf="email" value="'+esc(h.email||"")+'"></div>'+
       '<div><label>মোবাইল / WhatsApp</label><input type="tel" inputmode="tel" data-hf="phone" value="'+esc(h.phone||"")+'"></div>'+
-      '<div><label>নতুন পাসওয়ার্ড (reset করতে লিখুন)</label><input type="text" autocomplete="off" data-hf="pass" placeholder="ফাঁকা = আগেরটাই থাকবে"></div>';
+      '<div><label>নতুন কোড (বদলাতে লিখুন; ৬-১০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" placeholder="ফাঁকা = আগের কোডই থাকবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
     row.append(ed);
     const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";row.append(ph);
@@ -4289,28 +4276,28 @@ function renderHosts(){
     mk("তথ্য সংরক্ষণ করুন",async()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
       const get=k=>{const el=ed.querySelector('[data-hf="'+k+'"]');return el?(el.value||"").trim():""};
-      const name=get("name"),email=get("email").toLowerCase(),phone=get("phone"),pass=get("pass");
+      const name=get("name"),email=get("email").toLowerCase(),phone=get("phone"),code=get("code");
       if(!name){toast("হোস্টের নাম লিখুন");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
       if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
       if(visibleHosts().some(x=>x.id!==h.id&&normEmail(x.email)===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
-      if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
+      if(code&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");return}
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
       const emailChanged=email!==t.email;
-      const legacy=t.verifier&&t.verifier.indexOf("s256v2:")!==0&&t.verifier.indexOf("h2:")!==0;
-      if(emailChanged&&legacy&&!pass){toast("এই হোস্টের পাসওয়ার্ড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন পাসওয়ার্ডও দিন।");return}
+      const legacy=t.verifier&&(t.verifier.indexOf("s256:")===0||t.verifier.indexOf("h:")===0);
+      if(emailChanged&&legacy&&!code){toast("এই হোস্টের কোড পুরনো পদ্ধতিতে আছে — ইমেইল বদলাতে হলে সঙ্গে নতুন কোডও দিন।");return}
       t.name=name;t.email=email;t.phone=phone;
-      if(pass){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true;secretIntentMark("pw",t.id,t.verifier)}
+      if(code){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier)}
       hostTouch(t);hostsWrite(a);
       toast("হোস্টের তথ্য সংরক্ষণ হয়েছে — সিঙ্কে Google Sheet-এও যাবে");
-      if(pass)showInvite(t,pass);
+      if(code)showInvite(t,code);
     });
-    if(h.active!==false)mk("নতুন পাসওয়ার্ড বানিয়ে আমন্ত্রণ",async()=>{
+    if(h.active!==false)mk("নতুন কোড বানিয়ে আমন্ত্রণ",async()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
-      if(!confirm((h.name||h.email)+"-এর পুরনো পাসওয়ার্ড বাতিল হয়ে নতুন পাসওয়ার্ড তৈরি হবে। চালিয়ে যাবেন?"))return;
-      const pass=genHostPassword(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
-      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);t.mustChange=true;secretIntentMark("pw",t.id,t.verifier);hostTouch(t);hostsWrite(a);showInvite(t,pass);
-      toast("নতুন পাসওয়ার্ড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
+      if(!confirm((h.name||h.email)+"-এর পুরনো কোড বাতিল হয়ে নতুন কোড তৈরি হবে। চালিয়ে যাবেন?"))return;
+      const code=genHostCode(),a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
+      t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);t.mustChange=false;secretIntentMark("pw",t.id,t.verifier);hostTouch(t);hostsWrite(a);showInvite(t,code);
+      toast("নতুন কোড তৈরি — আমন্ত্রণ বার্তা পাঠিয়ে দিন");
     });
     if(h.active!==false)mk("বাদ দিন",()=>{
       if(!isSuper()){toast("শুধু সুপার অ্যাডমিন পারবেন");return}
@@ -4335,34 +4322,34 @@ function renderHosts(){
 }
 async function addHost(){
   if(!isSuper()){toast("শুধু সুপার অ্যাডমিন হোস্ট যোগ করতে পারবেন");return}
-  if(!superRecord()&&!pinsRead().admin){toast("আগে সুপার অ্যাডমিনের ইমেইল, পাসওয়ার্ড ও PIN সেট করুন (ওপরের অংশে) — তারপর হোস্ট যোগ করুন।");const hc=$("hostCard");if(hc){hc.open=true;hc.scrollIntoView({behavior:"smooth"})}return}
+  if(!superRecord()&&!pinsRead().admin){toast("আগে সুপার অ্যাডমিনের ইমেইল ও PIN সেট করুন (ওপরের অংশে) — তারপর হোস্ট যোগ করুন।");const hc=$("hostCard");if(hc){hc.open=true;hc.scrollIntoView({behavior:"smooth"})}return}
   const name=($("hName").value||"").trim(),email=($("hEmail").value||"").trim().toLowerCase(),phone=($("hPhone").value||"").trim();
-  let pass=($("hPass")?$("hPass").value:""||"").trim();
+  let code=($("hCode")?$("hCode").value:""||"").trim();
   if(!name){toast("হোস্টের নাম লিখুন");$("hName").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");$("hEmail").focus();return}
   if(email===String(PROF.superEmail||"").trim().toLowerCase()||(superRecord()&&normEmail(superRecord().email)===email)){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
   const a=hostsRead();
-  if(a.some(h=>!h.deleted&&normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/পাসওয়ার্ড বদলান");return}
-  if(pass&&!validHostPassword(pass)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");$("hPass").focus();return}
-  if(!pass)pass=genHostPassword();
+  if(a.some(h=>!h.deleted&&normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/কোড বদলান");return}
+  if(code&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");$("hCode").focus();return}
+  if(!code)code=genHostCode();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
   const salt=hostSalt(),now=Date.now();
-  const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,salt,verifier:await hostVerifier(salt,pass),mustChange:true,createdAt:now,updatedAt:now};
+  const h={id:"h"+now.toString(36)+Math.random().toString(36).slice(2,6),name,email,phone,perms,active:true,salt,verifier:await hostVerifier(salt,code),mustChange:false,createdAt:now,updatedAt:now};
   a.push(h);hostsWrite(a);
-  $("hName").value="";$("hEmail").value="";$("hPhone").value="";if($("hPass"))$("hPass").value="";
-  showInvite(h,pass);
+  $("hName").value="";$("hEmail").value="";$("hPhone").value="";if($("hCode"))$("hCode").value="";
+  showInvite(h,code);
   toast("হোস্ট যোগ হয়েছে — আমন্ত্রণ বার্তাটা পাঠিয়ে দিন, সিঙ্কে Sheet-এর “হোস্ট লগইন” শিটেও যাবে");
 }
 /* ---------- একটাই লগইন পেজ + প্রথম সেটআপ ----------
    সুপার অ্যাডমিনের রেকর্ড হোস্ট তালিকার (nexgo-hosts-v1) ভেতরেই role:"super"
    হিসেবে থাকে, তাই Google Sheet/Firebase সিঙ্ক ও ব্যাকআপে নিজে থেকেই যায়।
    Sheet-এর "হোস্ট লগইন" শিটে সেটা সুপার অ্যাডমিন সারি হিসেবে দেখা যায়;
-   সেখান থেকে নাম/ইমেইল/পাসওয়ার্ড reset করা যায়। পাসওয়ার্ড ও PIN কোথাও
+   সেখান থেকে নাম/ইমেইল বদলানো ও নতুন PIN বসানো যায়। কোড ও PIN কোথাও
    খোলা থাকে না — শুধু লবণসহ একমুখী হ্যাশ (verifier / pinVerifier)।
    এই ডিভাইসে মনে রাখা (nexgo-remember-v1): সুপার অ্যাডমিন হলে পরের বার
    শুধু PIN, হোস্ট হলে সরাসরি প্রবেশ। লগআউট/ব্যবহারকারী বদলে মনে রাখা মুছে যায়। */
 const REMEMBER_KEY="nexgo-remember-v1";
-let pendingSuperId="",pinMode="legacy",authOverlay="",setupStep=1,setupForce=false,setupDismissed=false;
+let pendingSuperId="",pinMode="legacy",setupStep=1,setupForce=false,setupDismissed=false;
 function rememberRead(){try{const r=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null");if(r&&r.at&&Date.now()-r.at>30*24*3600*1000){localStorage.removeItem(REMEMBER_KEY);return null}return r}catch(e){return null}}
 function rememberWrite(o){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({...o,at:Date.now()}))}catch(e){}}
 function rememberClear(){try{localStorage.removeItem(REMEMBER_KEY)}catch(e){}}
@@ -4417,7 +4404,7 @@ function gsCfgRender(){
   const eb=$("gsEditBox");if(eb)eb.hidden=true;
 }
 function showAuthSection(name){
-  ["loginMain","pinMain","setupMain","hostPassMain","pinRec"].forEach(id=>{const e=$(id);if(e)e.hidden=id!==name});
+  ["loginMain","pinMain","setupMain","pinRec"].forEach(id=>{const e=$(id);if(e)e.hidden=id!==name});
   if(name==="loginMain")loginSyncReset();
   loginBrandRender();
 }
@@ -4467,14 +4454,13 @@ function saveProfilePatch(patch){
   try{localStorage.setItem("trip-prof",JSON.stringify({...localProfile(),...patch}))}catch(e){}
   try{fillProf();renderHead()}catch(e){}
 }
-async function upsertSuperRecord(name,email,password,pin,phone){
+async function upsertSuperRecord(name,email,pin,phone){
   const a=hostsRead();let rec=a.find(h=>h.role==="super"&&!h.deleted);
   const now=Date.now();
   if(!rec){rec={id:"super"+now.toString(36),role:"super",createdAt:now};a.push(rec)}
   rec.name=name;rec.email=email;rec.phone=phone||rec.phone||"";
   rec.active=true;rec.deleted=false;
   rec.perms={};PERMS.forEach(([k])=>rec.perms[k]=true);
-  if(password){rec.salt=hostSalt();rec.verifier=await hostVerifier(rec.salt,password);rec.mustChange=false;secretIntentMark("pw",rec.id,rec.verifier)}
   if(pin)await setSuperPin(rec,pin);
   hostTouch(rec);
   return {rec,list:a};
@@ -4483,22 +4469,23 @@ async function upsertSuperRecord(name,email,password,pin,phone){
    ওয়েব পেজ যে কেউ খুলতে পারলেও সুপার অ্যাডমিন বানানো যাবে না:
    Apps Script গোপন কোড (SECRET) যাচাই করে এবং Sheet-এ আগে থেকে
    সুপার অ্যাডমিন থাকলে দাবি প্রত্যাখ্যান করে। গোপন কোড ছাড়া বা
-   ভুল কোডে লোকাল-অনলি সুপার অ্যাডমিন তৈরির কোনো পথ নেই। */
-async function buildSuperRecord(name,email,password,pin,phone){
+   ভুল কোডে লোকাল-অনলি সুপার অ্যাডমিন তৈরির কোনো পথ নেই।
+   সুপার অ্যাডমিনের লগইন শুধু ইমেইল + PIN — রেকর্ডে শুধু PIN-এর
+   যাচাই-মান (pinSalt/pinVerifier) থাকে। */
+async function buildSuperRecord(name,email,pin,phone){
   const now=Date.now();
   const rec={id:"super"+now.toString(36),role:"super",name,email,phone:phone||"",
     active:true,deleted:false,mustChange:false,perms:{},createdAt:now,updatedAt:now};
   PERMS.forEach(([k])=>rec.perms[k]=true);
-  rec.salt=hostSalt();rec.verifier=await hostVerifier(rec.salt,password);
   rec.pinSalt=hostSalt();rec.pinVerifier=await superPinVerifier(rec.pinSalt,pin);
   return rec;
 }
-async function claimSuperOnSheet(url,secret,rec,profile){
+async function claimSuperOnSheet(url,secret,rec,profile,pin){
   const ctl=("AbortController" in window)?new AbortController():null;
   const timer=ctl?setTimeout(()=>ctl.abort(),25000):null;
   try{
     const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({secret,action:"claimSuper",super:rec,profile:profile||{}}),
+      body:JSON.stringify({secret,action:"claimSuper",super:rec,pin:String(pin||"").trim(),profile:profile||{}}),
       signal:ctl?ctl.signal:undefined,redirect:"follow"});
     const txt=await res.text();
     let data=null;try{data=JSON.parse(txt)}catch(e){throw new Error("html response")}
@@ -4509,7 +4496,7 @@ async function claimSuperOnSheet(url,secret,rec,profile){
 function claimErrText(e){
   const m=String(e&&e.message?e.message:e||"");
   if(/secret mismatch/i.test(m))return "গোপন কোড মিলছে না — Apps Script-এর SECRET আর এখানে দেওয়া কোড একই কিনা দেখুন। গোপন কোড ছাড়া সুপার অ্যাডমিন তৈরি হবে না।";
-  if(/super exists/i.test(m))return "Google Sheet-এ আগেই সুপার অ্যাডমিন আছে — নতুন সেটআপ বন্ধ। লগইন পেজে ইমেইল ও পাসওয়ার্ড দিয়ে ঢুকুন।";
+  if(/super exists/i.test(m))return "Google Sheet-এ আগেই সুপার অ্যাডমিন আছে — নতুন সেটআপ বন্ধ। লগইন পেজে ইমেইল ও PIN দিয়ে ঢুকুন।";
   if(/email in use/i.test(m))return "এই ইমেইলে আগেই হোস্ট আছে — সুপার অ্যাডমিনের আলাদা ইমেইল দিন।";
   try{return gsErrText(e)}catch(_){return m||"অজানা ত্রুটি"}
 }
@@ -4549,7 +4536,7 @@ function applyClaimedSuper(data,url,secret,rec,pin){
    (যেমন সেটিংস/অ্যাডমিন প্যানেল) যেন ফাঁকা পর্দা না দেখায়। render-এ
    কোথাও ত্রুটি হলেও লগইন পর্দা সরে মূল পর্দা দেখাবে। */
 function landHome(){
-  authOverlay="";pendingSuperId="";
+  pendingSuperId="";
   try{applyRole()}catch(e){}
   $("pinLock").hidden=true;
   try{go("trips")}catch(e){}
@@ -4562,24 +4549,21 @@ function finishLogin(role,id,msg){
   $("hostCode").value="";$("pinIn").value="";$("hostErr").textContent="";$("pinErr").textContent="";
   landHome();
   if(msg)toast(msg);
-  const rec=role==="admin"?superRecord():role==="host"?currentHost():null;
-  if(rec&&rec.mustChange)setTimeout(()=>openPasswordChange(true),350);
 }
-/* সার্ভার লগইন যাচাইয়ের ফলাফল আলাদা করা: ভুল পাসওয়ার্ড আর
+/* সার্ভার লগইন যাচাইয়ের ফলাফল আলাদা করা: ভুল PIN/কোড আর
    পুরনো Apps Script / ভুল গোপন কোড / সংযোগ সমস্যা এক নয়।
    সমস্যা হলে ভুল তথ্য বলা হবে না, লকআউটেও গোনা হবে না। */
 function loginServerProblem(sv,err){
   if(!sv||sv.ok)return false;
   const st=sv.loginState||"";
-  if(st==="bad")return false; /* সত্যিই ইমেইল/পাসওয়ার্ড মেলেনি */
-  if(st==="resetpending")err.textContent="Google Sheet-এ নতুন পাসওয়ার্ড লেখা আছে, কিন্তু তা এখনো কার্যকর হয়নি (পাসওয়ার্ডের ঘর খালি হয়নি)। Sheet-এর “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারিতে (সবার ওপরে) ইমেইল ঠিক আছে কিনা দেখুন, তারপর অ্যাপে আবার লগইন করুন — সিঙ্ক হলেই ঘর খালি হয়ে নতুন পাসওয়ার্ড চলবে।";
-  else if(st==="badold")err.textContent="লগইন মেলেনি, আর Google Sheet-এর কোডও পুরনো ("+(sv.scriptVersion||"")+") — Sheet-এ পাসওয়ার্ড reset করে থাকলে তা কার্যকর হয়েছে কিনা নিশ্চিত নয়। প্রথমে Sheet-এর “হোস্ট লগইন” শিটে দেখুন পাসওয়ার্ডের ঘর খালি হয়েছে কিনা; ঘরে লেখা থাকলে reset এখনো কার্যকর হয়নি। তারপর Apps Script-এ সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন (শিরোনামে কোড সংস্করণ: "+EXPECTED_SCRIPT_VERSION+" আসবে), এরপর আবার লগইন করুন।";
-  else if(st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো — Apps Script-এ নতুন কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর আবার লগইন করুন। আপনার ইমেইল/পাসওয়ার্ড ভুল বলা হচ্ছে না।";
-  else if(st==="secret")err.textContent="Google Sheet সিঙ্কের গোপন কোড মিলছে না — সুপার অ্যাডমিনকে সিঙ্ক সেটিং (URL ও গোপন কোড) ঠিক করে দিতে বলুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  if(st==="bad")return false; /* সত্যিই ইমেইল/PIN/কোড মেলেনি */
+  if(st==="resetpending")err.textContent="Google Sheet-এ নতুন PIN/কোড লেখা আছে, কিন্তু তা এখনো কার্যকর হয়নি (ঘরটি খালি হয়নি)। Sheet-এর “হোস্ট লগইন” শিটে আপনার সারিতে ইমেইল ঠিক আছে কিনা দেখুন, তারপর অ্যাপে আবার লগইন করুন — সিঙ্ক হলেই ঘর খালি হয়ে নতুন PIN/কোড চলবে।";
+  else if(st==="badold"||st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো"+(sv.scriptVersion?" ("+sv.scriptVersion+")":"")+" — নতুন PIN/কোড লগইনের জন্য Apps Script-এ সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → Version: New version করুন (কোড সংস্করণ: "+EXPECTED_SCRIPT_VERSION+" আসবে), তারপর আবার লগইন করুন। আপনার PIN/কোড ভুল বলা হচ্ছে না।";
+  else if(st==="secret")err.textContent="Google Sheet সিঙ্কের গোপন কোড মিলছে না — সুপার অ্যাডমিনকে সিঙ্ক সেটিং (URL ও গোপন কোড) ঠিক করে দিতে বলুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="ratelimit"){const m=Math.max(1,Math.ceil((Number(sv.retryAfter)||600)/60));err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — প্রায় "+bn(m)+" মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"}
-  else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
-  else if(st==="damaged")err.textContent="Google Sheet-এর সংরক্ষিত তথ্যে সমস্যা আছে — সুপার অ্যাডমিনকে Sheet যাচাই করতে বলুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
-  else err.textContent="ইন্টারনেট বা সার্ভারে পৌঁছানো যাচ্ছে না — সংযোগ দেখে আবার চেষ্টা করুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
+  else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="damaged")err.textContent="Google Sheet-এর সংরক্ষিত তথ্যে সমস্যা আছে — সুপার অ্যাডমিনকে Sheet যাচাই করতে বলুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else err.textContent="ইন্টারনেট বা সার্ভারে পৌঁছানো যাচ্ছে না — সংযোগ দেখে আবার চেষ্টা করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   return true;
 }
 function applyServerLoginStorage(sv){
@@ -4589,78 +4573,108 @@ function applyServerLoginStorage(sv){
     if(sv.ts)gsSetTs(sv.ts);
   }
 }
-async function refreshLocalVerifier(id,pass){
+async function refreshLocalVerifier(id,code){
   const a=hostsRead(),t=a.find(x=>x.id===id);
-  if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pass);
+  if(t){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,code);
     try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
 }
-function gotoSuperPin(rec,pass){
-  pendingSuperId=rec.id;pinMode="super";pendingLoginPass=pass;
-  $("pinTitle").textContent="PIN দিন";
-  $("pinLead").textContent="সুপার অ্যাডমিন হিসেবে ঢুকতে আপনার PIN দিন।";
-  $("pinWho").hidden=false;$("pinWhoName").textContent=rec.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=rec.email;
-  $("hostErr").textContent="";showAuthSection("pinMain");
-  setTimeout(()=>{try{$("pinIn").focus()}catch(e){}},80);
-}
-async function finishServerLogin(sv,pass,err){
-  /* সার্ভার সঠিক বলেছে — স্থানীয় তথ্য হালনাগাদ করে এগিয়ে যাওয়া */
+async function finishServerLogin(sv,code,err){
+  /* পুরনো Sheet কোড PIN ধাপ চাইলে (needsPin) সেটা পুরনো সংস্করণ —
+     সংস্করণ সতর্কবার্তা দেখিয়ে থামা হয়, ভুল PIN/কোড বলা হয় না */
+  if(sv&&sv.needsPin){
+    err.textContent="Google Sheet-এর কোড পুরনো — নতুন PIN/কোড লগইনের জন্য Apps Script-এ সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → Version: New version করুন (কোড সংস্করণ: "+EXPECTED_SCRIPT_VERSION+" আসবে), তারপর আবার লগইন করুন।";
+    return true;
+  }
+  /* সার্ভার সঠিক বলেছে — স্থানীয় তথ্য হালনাগাদ করে সরাসরি প্রবেশ */
   applyServerLoginStorage(sv);
   authTryOk("login");
   if(sv.role==="super"){
-    if(!superRecord()){try{const a=hostsRead();a.push({id:sv.id,role:"super",name:sv.name||"",email:normEmail(sv.email),perms:{pax:true,pay:true,expense:true,delPax:true,ticket:true,msg:true,report:true,backup:true,settings:true},active:true,deleted:false});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
-    await refreshLocalVerifier(sv.id,pass);
-    gotoSuperPin({id:sv.id,name:sv.name,email:normEmail(sv.email)},pass);
+    let a=hostsRead(),rec=a.find(x=>x.id===sv.id);
+    if(!rec){rec={id:sv.id,role:"super",name:sv.name||"",email:normEmail(sv.email),perms:{pax:true,pay:true,expense:true,delPax:true,ticket:true,msg:true,report:true,backup:true,settings:true},active:true,deleted:false};a.push(rec)}
+    /* সার্ভার PIN যাচাই করেছে — এই ডিভাইসে PIN-এর যাচাই-মান হালনাগাদ
+       রাখা হয় যাতে অফলাইনেও একই PIN-এ ঢোকা যায় */
+    await setSuperPin(rec,code);
+    const i=a.findIndex(x=>x.id===rec.id);if(i>=0)a[i]=rec;
+    try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}
+    superProofPin=String(code||"").trim();
+    rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name||""});
+    finishLogin("admin",null,"সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
+    if(!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},500);
     return true;
   }
   let hh=visibleHosts().find(x=>x.id===sv.id);
   if(!hh){ /* সার্ভারে আছে কিন্তু স্থানীয় তালিকায় আসেনি — ন্যূনতম রেকর্ড বসানো */
-    try{const a=hostsRead();a.push({id:sv.id,role:"host",name:sv.name||"",email:normEmail(sv.email),perms:{},active:true,deleted:false,mustChange:!!sv.mustChange});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}
+    try{const a=hostsRead();a.push({id:sv.id,role:"host",name:sv.name||"",email:normEmail(sv.email),perms:{},active:true,deleted:false,mustChange:false});localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}
     hh=visibleHosts().find(x=>x.id===sv.id);
   }
   if(hh){
-    ownProof={id:hh.id,password:pass};
+    ownProof={id:hh.id,code:code,password:code};
     rememberWrite({role:"host",id:hh.id,email:hh.email,name:hh.name||""});
-    await refreshLocalVerifier(hh.id,pass);
+    await refreshLocalVerifier(hh.id,code);
     finishLogin("host",hh.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(hh.name||hh.email));
     return true;
   }
   err.textContent="লগইন যাচাই হয়েছে, কিন্তু এই ডিভাইসে তথ্য বসানো যায়নি — অ্যাপ আবার খুলে চেষ্টা করুন।";
   return true;
 }
+async function finishSuperLocal(sup,code){
+  authTryOk("login");
+  /* পুরনো রূপের PIN যাচাই-মান থাকলে নতুন রূপে বদলে রাখা হয় */
+  if(!sup.pinVerifier||String(sup.pinVerifier).indexOf("pbkdf2pin:")!==0){
+    await setSuperPin(sup,code);
+    const a=hostsRead(),t=a.find(x=>x.id===sup.id);
+    if(t){Object.assign(t,sup);try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}
+  }
+  superProofPin=String(code||"").trim();
+  rememberWrite({role:"admin",id:sup.id,email:sup.email,name:sup.name||""});
+  finishLogin("admin",null,"সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
+  if(!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},500);
+}
 async function tryEmailLogin(){
-  const email=normEmail($("hostEmail").value),pass=($("hostCode").value||"").trim(),err=$("hostErr");
+  const email=normEmail($("hostEmail").value),code=($("hostCode").value||"").trim(),err=$("hostErr");
   if(authTryBlocked("login",err))return;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("hostEmail").focus();return}
-  if(!pass){err.textContent="পাসওয়ার্ড দিন।";$("hostCode").focus();return}
+  if(!code){err.textContent="PIN / কোড দিন।";$("hostCode").focus();return}
   const sup=superRecord();
   const supMatch=sup&&normEmail(sup.email)===email?sup:null;
   const h=visibleHosts().find(x=>normEmail(x.email)===email);
-  const rec=supMatch||h||null;
   const hasCfg=!!gsCfgRead();
-  /* স্থানীয় যাচাই-মান থাকলে আগে সেটা (অফলাইনেও চলবে) */
-  if(rec&&rec.verifier&&rec.active!==false){
-    const how=await verifyHostPassword(rec,email,pass);
+  /* সুপার অ্যাডমিন: এই ঘরের মানটাই PIN — স্থানীয় যাচাই আগে (অফলাইনেও চলবে) */
+  if(supMatch){
+    if(await verifySuperPin(supMatch,code)){await finishSuperLocal(supMatch,code);return}
+    /* স্থানীয় PIN মেলেনি — PIN অন্য ডিভাইসে/Sheet-এ বদলে থাকতে পারে,
+       তাই সার্ভারে যাচাই না করে ভুল বলা হবে না */
+    if(hasCfg){
+      const sv=await serverLoginVerify(email,code);
+      if(sv&&sv.ok){await finishServerLogin(sv,code,err);return}
+      if(loginServerProblem(sv,err))return;
+      authTryFail("login",err,"ইমেইল বা PIN সঠিক নয়, আবার চেষ্টা করুন। Sheet থেকে নতুন PIN বসিয়ে থাকলে দেখুন: “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইল আর এখানে দেওয়া ইমেইল একই কিনা, আর PIN-এর ঘর খালি হয়েছে কিনা (খালি মানেই নতুন PIN কার্যকর)।");
+      $("hostCode").value="";return;
+    }
+    err.textContent="PIN সঠিক নয়, আবার চেষ্টা করুন। এই ব্রাউজারে আগের PIN-এর তথ্য আছে আর Google Sheet সিঙ্ক বসানো নেই — Sheet-এ বসানো নতুন PIN এখানে পৌঁছায়নি। হয় আগের PIN দিন, নয়তো নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে আবার লগইন করুন।";
+    $("hostCode").value="";return;
+  }
+  /* হোস্ট: এই ঘরের মানটাই সুপার অ্যাডমিনের দেওয়া কোড */
+  if(h&&h.verifier&&h.active!==false){
+    const how=await verifyHostCode(h,email,code);
     if(how){
       authTryOk("login");
-      if(how!=="v3")await refreshLocalVerifier(rec.id,pass);
-      if(supMatch){gotoSuperPin(supMatch,pass);return}
-      ownProof={id:h.id,password:pass};
+      if(how!=="v3")await refreshLocalVerifier(h.id,code);
+      ownProof={id:h.id,code:code,password:code};
       rememberWrite({role:"host",id:h.id,email:h.email,name:h.name||""});
       finishLogin("host",h.id,"হোস্ট হিসেবে প্রবেশ করেছেন: "+(h.name||h.email));
       return;
     }
-    /* স্থানীয় যাচাই মেলেনি — পাসওয়ার্ড অন্য ডিভাইসে/Sheet-এ বদলে
-       থাকতে পারে, তাই সার্ভারে যাচাই না করে ভুল বলা হবে না */
+    /* স্থানীয় কোড মেলেনি — কোড অন্য ডিভাইসে/Sheet-এ বদলে থাকতে পারে,
+       তাই সার্ভারে যাচাই না করে ভুল বলা হবে না */
     if(hasCfg){
-      const sv=await serverLoginVerify(email,pass,"");
-      if(sv&&sv.ok){await finishServerLogin(sv,pass,err);return}
+      const sv=await serverLoginVerify(email,code);
+      if(sv&&sv.ok){await finishServerLogin(sv,code,err);return}
       if(loginServerProblem(sv,err))return;
-      authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। Sheet থেকে reset করে থাকলে দেখুন: “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইল আর এখানে দেওয়া ইমেইল একই কিনা, আর পাসওয়ার্ডের ঘর খালি হয়েছে কিনা (খালি মানেই reset কার্যকর)।");
+      authTryFail("login",err,"ইমেইল বা কোড সঠিক নয়, আবার চেষ্টা করুন। সুপার অ্যাডমিন নতুন কোড দিয়ে থাকলে সেই কোডটা দিন।");
       $("hostCode").value="";return;
     }
-    /* সিঙ্ক বসানো নেই: Sheet-এ reset করা নতুন পাসওয়ার্ড এই ব্রাউজারে
-       পৌঁছায়নি — শুধু "ভুল" না বলে কারণটা বলা হয়, লকআউটেও গোনা নয় */
-    err.textContent="এই ব্রাউজারে আগের পাসওয়ার্ডের তথ্য আছে, আর Google Sheet সিঙ্ক বসানো নেই — Sheet-এ reset করা নতুন পাসওয়ার্ড এখানে পৌঁছায়নি। হয় আগের পাসওয়ার্ড দিন, নয়তো নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে আবার লগইন করুন।";
+    err.textContent="কোড সঠিক নয়, আবার চেষ্টা করুন। এই ব্রাউজারে আগের কোডের তথ্য আছে আর Google Sheet সিঙ্ক বসানো নেই — সুপার অ্যাডমিনের দেওয়া নতুন কোড এখানে পৌঁছায়নি। হয় আগের কোড দিন, নয়তো সুপার অ্যাডমিনকে সিঙ্ক বসিয়ে দিতে বলুন।";
     $("hostCode").value="";return;
   }
   if(h&&h.active===false&&!hasCfg){
@@ -4668,101 +4682,59 @@ async function tryEmailLogin(){
   }
   /* নতুন ডিভাইস / যাচাই-মান নেই / বাদ-অবস্থা পুরনো হতে পারে — সার্ভার যাচাই */
   if(hasCfg){
-    const sv=await serverLoginVerify(email,pass,"");
-    if(sv&&sv.ok){await finishServerLogin(sv,pass,err);return}
+    const sv=await serverLoginVerify(email,code);
+    if(sv&&sv.ok){await finishServerLogin(sv,code,err);return}
     if(loginServerProblem(sv,err))return;
     if(h&&h.active===false){
       err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return;
     }
-    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। Sheet থেকে reset করে থাকলে দেখুন: “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইল আর এখানে দেওয়া ইমেইল একই কিনা, আর পাসওয়ার্ডের ঘর খালি হয়েছে কিনা (খালি মানেই reset কার্যকর)।");
+    authTryFail("login",err,sup&&normEmail(sup.email)===email?"ইমেইল বা PIN সঠিক নয়, আবার চেষ্টা করুন।":"ইমেইল বা কোড সঠিক নয়, আবার চেষ্টা করুন। সুপার অ্যাডমিনের ইমেইল হলে PIN দিন, হোস্ট হলে আপনার কোড দিন।");
     $("hostCode").value="";return;
   }
   const pr=localProfile();
   if(!sup&&normEmail(pr.superEmail)===email){
-    err.textContent="সুপার অ্যাডমিনের পাসওয়ার্ড এখনও সেট হয়নি। নিচের “PIN দিয়ে ঢুকুন” দিয়ে ঢুকে পাসওয়ার্ড সেট করুন।";return;
+    err.textContent="সুপার অ্যাডমিনের PIN এখনও সেট হয়নি। নিচের “PIN দিয়ে ঢুকুন” দিয়ে ঢুকে PIN সেট করুন।";return;
   }
-  if(rec){
-    err.textContent="এই ব্রাউজারে লগইনের তথ্য নেই, আর Google Sheet সিঙ্কও বসানো নেই — Sheet-এ reset করা পাসওয়ার্ড এখানে যাচাই করা যাচ্ছে না। নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে আবার লগইন করুন।";return;
+  if(h){
+    err.textContent="এই ব্রাউজারে লগইনের তথ্য নেই, আর Google Sheet সিঙ্কও বসানো নেই — আপনার কোড এখানে যাচাই করা যাচ্ছে না। সুপার অ্যাডমিনকে নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে দিতে বলুন।";return;
   }
-  err.textContent="এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। ইমেইলটা Sheet-এর “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইলের সঙ্গে মিলছে কিনা দেখুন; নতুন ফোন/ব্রাউজার হলে নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে Google Sheet সিঙ্ক বসাতে হবে।";
+  err.textContent="এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। ইমেইলটা Sheet-এর “হোস্ট লগইন” শিটে আপনার সারির ইমেইলের সঙ্গে মিলছে কিনা দেখুন; নতুন ফোন/ব্রাউজার হলে নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে Google Sheet সিঙ্ক বসাতে হবে।";
 }
 function tryHostLogin(){return tryEmailLogin()}
 async function tryUnlock(){
   const v=($("pinIn").value||"").trim(),err=$("pinErr"),pins=pinsRead();
   if(authTryBlocked("pin",err))return;
-  if(pinMode==="super"||pinMode==="remember"){
+  if(pinMode==="remember"){
     const sup=superRecord();
     if(!sup){err.textContent="সুপার অ্যাডমিনের তথ্য পাওয়া যায়নি — ইমেইল দিয়ে লগইন করুন।";showAuthSection("loginMain");return}
-    let pinOk=await verifySuperPin(sup,v);
-    if(!pinOk&&pendingLoginPass&&gsCfgRead()){
-      /* PIN অন্য ডিভাইসে/Sheet-এ বদলে থাকতে পারে — সার্ভারে যাচাই */
-      const sv=await serverLoginVerify(sup.email,pendingLoginPass,v);
-      if(sv&&sv.ok&&sv.pinOk){pinOk=true;applyServerLoginStorage(sv)}
-      else if(loginServerProblem(sv,err))return;
+    if(await verifySuperPin(sup,v)){await finishSuperLocal(sup,v);return}
+    /* PIN অন্য ডিভাইসে/Sheet-এ বদলে থাকতে পারে — সার্ভারে যাচাই */
+    if(gsCfgRead()){
+      const sv=await serverLoginVerify(sup.email,v);
+      if(sv&&sv.ok){await finishServerLogin(sv,v,err);return}
+      if(loginServerProblem(sv,err))return;
     }
-    if(pinOk){
-      authTryOk("pin");
-      if(!sup.pinVerifier||String(sup.pinVerifier).indexOf("pbkdf2pin:")!==0){await setSuperPin(sup,v);const a=hostsRead(),t=a.find(x=>x.id===sup.id);if(t){Object.assign(t,sup);if(pendingLoginPass&&!t.verifier){t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,pendingLoginPass)}try{localStorage.setItem(HOST_KEY,JSON.stringify(a))}catch(e){}}}
-      pendingLoginPass="";
-      superProofPin=v;
-      rememberWrite({role:"admin",id:sup.id,email:sup.email,name:sup.name||""});
-      finishLogin("admin",null,"সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
-      if(!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},500);
-      return;
-    }
-    authTryFail("pin",err,pinMode==="remember"?"PIN সঠিক নয়, আবার চেষ্টা করুন। অন্য ডিভাইসে PIN বদলে থাকলে নিচের “অন্য ব্যবহারকারী দিয়ে লগইন” চেপে ইমেইল ও পাসওয়ার্ড দিয়ে ঢুকুন।":"PIN সঠিক নয়, আবার চেষ্টা করুন।");$("pinIn").value="";return;
+    authTryFail("pin",err,"PIN সঠিক নয়, আবার চেষ্টা করুন। অন্য ডিভাইসে PIN বদলে থাকলে নিচের “অন্য ব্যবহারকারী দিয়ে লগইন” চেপে ইমেইল ও PIN দিয়ে ঢুকুন।");$("pinIn").value="";return;
   }
-  /* পুরনো পদ্ধতি: শুধু PIN (সুপার অ্যাডমিন পাসওয়ার্ড সেট না হলে) বা স্টাফ PIN */
+  /* পুরনো পদ্ধতি: শুধু PIN (সুপার অ্যাডমিনের ইমেইল সেট না হলে) বা স্টাফ PIN */
   let role="";
   if(pins.admin&&pinHash(v)===pins.admin&&!superRecord())role="admin";
   else if(pins.staff&&pinHash(v)===pins.staff)role="staff";
   if(!role){authTryFail("pin",err,"PIN সঠিক নয়, আবার চেষ্টা করুন।");$("pinIn").value="";return}
   authTryOk("pin");
+  if(role==="admin")superProofPin=v;
   finishLogin(role,null,role==="staff"?"স্টাফ মোডে প্রবেশ করেছেন":"সুপার অ্যাডমিন হিসেবে প্রবেশ করেছেন");
-  if(role==="admin"&&!superRecord())setTimeout(()=>toast("হোস্ট ও অ্যাক্সেস অংশে সুপার অ্যাডমিনের ইমেইল ও পাসওয়ার্ড সেট করুন — তারপর ইমেইল দিয়ে লগইন হবে"),400);
+  if(role==="admin"&&!superRecord())setTimeout(()=>toast("হোস্ট ও অ্যাক্সেস অংশে সুপার অ্যাডমিনের ইমেইল ও PIN সেট করুন — তারপর ইমেইল দিয়ে লগইন হবে"),400);
   if(role==="admin"&&!pinsRead().rec)setTimeout(()=>{if(confirm("PIN ভুলে গেলে উদ্ধারের জন্য রিকভারি কোড বানানো হয়নি। এখন বানাবেন? কোডটি লিখে নিরাপদ জায়গায় রাখতে হবে।"))genRecovery()},900);
 }
 function lockApp(switchUser){
   const role=roleNow();
   try{sessionStorage.removeItem("nexgo-role");sessionStorage.removeItem("nexgo-host-id")}catch(e){}
   if(switchUser||role!=="admin")rememberClear();
-  authOverlay="";pendingSuperId="";setupForce=false;setupDismissed=false;
+  pendingSuperId="";setupForce=false;setupDismissed=false;
   try{superProofPin="";ownProof=null;pendingProofPin=""}catch(e){}
   applyRole();
 }
-function openPasswordChange(first){
-  const role=roleNow();
-  if(role!=="host"&&role!=="admin")return;
-  authOverlay="passchange";
-  $("pinLock").hidden=false;
-  $("hostPassLead").textContent=first?"চাইলে নিজের পাসওয়ার্ড বদলে নিন। ইমেইল বদলানো যাবে না।":"নতুন পাসওয়ার্ড বসান। ইমেইল বদলানো যাবে না।";
-  $("hpCur").value="";$("hpNew").value="";$("hpNew2").value="";$("hpErr").textContent="";
-  const rec0=role==="admin"?superRecord():currentHost();
-  $("hpSkip").hidden=!!(rec0&&rec0.mustChange);
-  showAuthSection("hostPassMain");
-  setTimeout(()=>{try{$("hpNew").focus()}catch(e){}},80);
-}
-async function saveOwnPassword(){
-  const role=roleNow(),err=$("hpErr");
-  const p1=($("hpNew").value||"").trim(),p2=($("hpNew2").value||"").trim();
-  if(p1.length<8||p1.length>64){err.textContent="পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে।";return}
-  if(p1!==p2){err.textContent="দুইবারের পাসওয়ার্ড মিলছে না।";return}
-  const cur=role==="admin"?superRecord():currentHost();
-  if(!cur){err.textContent="লগইনের তথ্য পাওয়া যায়নি।";return}
-  const curPass=($("hpCur").value||"").trim();
-  if(!curPass){err.textContent="বর্তমান পাসওয়ার্ড দিন।";return}
-  let curOk=false;
-  if(cur.verifier)curOk=!!(await verifyHostPassword(cur,cur.email,curPass));
-  if(!curOk){try{const sv=await serverLoginVerify(cur.email,curPass,"");curOk=!!(sv&&sv.ok)}catch(e){}}
-  if(!curOk){err.textContent="বর্তমান পাসওয়ার্ড সঠিক নয়।";return}
-  if(role==="host")ownProof={id:cur.id,password:curPass};
-  const a=hostsRead(),t=a.find(x=>x.id===cur.id);if(!t)return;
-  t.salt=hostSalt();t.verifier=await hostVerifier(t.salt,p1);t.mustChange=false;if(role==="admin")secretIntentMark("pw",t.id,t.verifier);hostTouch(t);
-  hostsWrite(a);
-  landHome();
-  toast("পাসওয়ার্ড বদলে গেছে — সিঙ্কে Google Sheet-এও যাবে");
-}
-function hostPasswordHelp(){openPasswordChange(false)}
 /* সুপার অ্যাডমিন অ্যাকাউন্ট কার্ড (হোস্ট ও অ্যাক্সেসের ওপরে) */
 function renderSuperAcct(){
   const box=$("superAcctBox");if(!box)return;
@@ -4771,36 +4743,31 @@ function renderSuperAcct(){
   const sup=superRecord(),pins=pinsRead(),pr={...localProfile(),...PROF};
   if(!sup){
     box.innerHTML='<h3>সুপার অ্যাডমিন লগইন সেট করুন</h3>'+
-      '<p class="note" style="margin:0 0 8px">সুপার অ্যাডমিন তৈরি শুধু Google Sheet-এর গোপন কোড দিয়েই হবে — Sheet-এ আগেই সুপার অ্যাডমিন থাকলে নতুন তৈরি হবে না। ইমেইল ও পাসওয়ার্ড সেট করলে এরপর লগইন পেজে ইমেইল + পাসওয়ার্ড + PIN দিয়ে ঢুকতে হবে। আপনার বর্তমান ডেটা অক্ষত থাকবে।</p>'+
+      '<p class="note" style="margin:0 0 8px">সুপার অ্যাডমিন তৈরি শুধু Google Sheet-এর গোপন কোড দিয়েই হবে — Sheet-এ আগেই সুপার অ্যাডমিন থাকলে নতুন তৈরি হবে না। নাম, ইমেইল ও PIN সেট করলে এরপর লগইন পেজে ইমেইল + PIN দিয়ে ঢুকতে হবে। আপনার বর্তমান ডেটা অক্ষত থাকবে।</p>'+
       '<div class="grid"><div><label>Google Sheet Web App URL</label><input id="migGsUrl" type="url" inputmode="url" autocomplete="off" placeholder="সংরক্ষিত URL ব্যবহার হবে — বদলাতে চাইলে নতুন লিখুন"></div>'+
       '<div><label>গোপন কোড (Apps Script-এর SECRET)</label><input id="migGsSecret" type="password" autocomplete="off" placeholder="সংরক্ষিত কোড ব্যবহার হবে — বদলাতে চাইলে নতুন লিখুন"></div></div>'+
       '<div class="grid"><div><label>সুপার অ্যাডমিনের নাম</label><input id="migName" type="text" value="'+esc(pr.superName||"")+'" placeholder="আপনার নাম"></div>'+
       '<div><label>ইমেইল</label><input id="migEmail" type="email" inputmode="email" value="'+esc(pr.superEmail||"")+'" placeholder="admin@example.com"></div>'+
-      '<div><label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="migPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড"></div>'+
-      '<div><label>পাসওয়ার্ড আবার দিন</label><input id="migPass2" type="password" autocomplete="new-password" placeholder="একই পাসওয়ার্ড"></div>'+
-      '<div><label>'+(pins.admin?'আপনার বর্তমান PIN':'PIN (৪-৮ সংখ্যা)')+'</label><input id="migPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••"></div>'+
+      '<div><label>'+(pins.admin?'আপনার বর্তমান PIN':'PIN (৬-৮ সংখ্যা)')+'</label><input id="migPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••"></div>'+
       '</div><div class="btns"><button class="btn" id="migSave" type="button">সুপার অ্যাডমিন লগইন সেট করুন</button></div>';
     $("migSave").onclick=async()=>{
       const name=($("migName").value||"").trim(),email=($("migEmail").value||"").trim().toLowerCase();
-      const p1=($("migPass").value||"").trim(),p2=($("migPass2").value||"").trim();
       const pinEl=$("migPin"),pin=pinEl?(pinEl.value||"").trim():"";
       if(!name){toast("সুপার অ্যাডমিনের নাম লিখুন");return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
       if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
-      if(p1.length<8||p1.length>64){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
-      if(p1!==p2){toast("দুইবারের পাসওয়ার্ড মিলছে না");return}
-      if(!/^\d{4,8}$/.test(pin)){toast("PIN ৪-৮ সংখ্যার হতে হবে");return}
-      if(pinsRead().admin&&pinHash(pin)!==pinsRead().admin){toast("বর্তমান PIN মিলছে না — ঠিক PIN দিন");return}
+      if(pinsRead().admin){if(pinHash(pin)!==pinsRead().admin){toast("বর্তমান PIN মিলছে না — ঠিক PIN দিন");return}}
+      else if(!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
       const migPrev=gsCfgRead();const url=($("migGsUrl").value||"").trim()||(migPrev?migPrev.url:""),secret=($("migGsSecret").value||"").trim()||(migPrev?migPrev.secret:"");
       const urlErr=validSheetUrlSecret(url,secret);
       if(urlErr){toast(urlErr);return}
       const btn=$("migSave");btn.disabled=true;btn.textContent="যাচাই হচ্ছে…";
       try{
-        const rec=await buildSuperRecord(name,email,p1,pin,"");
-        const data=await claimSuperOnSheet(url,secret,rec,{brand:pr.brand||"",contact:pr.contact||""});
+        const rec=await buildSuperRecord(name,email,pin,"");
+        const data=await claimSuperOnSheet(url,secret,rec,{brand:pr.brand||"",contact:pr.contact||""},pin);
         applyClaimedSuper(data,url,secret,rec,pin);
         renderHosts();applyRole();
-        toast("সুপার অ্যাডমিন লগইন সেট হয়েছে — এরপর ইমেইল + পাসওয়ার্ড + PIN দিয়ে ঢুকবেন");
+        toast("সুপার অ্যাডমিন লগইন সেট হয়েছে — এরপর ইমেইল + PIN দিয়ে ঢুকবেন");
         try{gsInit()}catch(e){}
         if(!pinsRead().rec)setTimeout(()=>genRecovery(),400);
       }catch(e){
@@ -4814,22 +4781,20 @@ function renderSuperAcct(){
     return;
   }
   box.innerHTML='<h3>সুপার অ্যাডমিন: '+esc(sup.name||"")+'</h3>'+
-    '<p class="note" style="margin:0 0 8px">লগইন ইমেইল: <b>'+esc(sup.email)+'</b> — লগইনে ইমেইল + পাসওয়ার্ড + PIN লাগবে। এখান থেকে বা Google Sheet-এর “হোস্ট লগইন” শিটের সুপার অ্যাডমিন সারি থেকে নাম/ইমেইল/পাসওয়ার্ড বদলানো যাবে।</p>'+
+    '<p class="note" style="margin:0 0 8px">লগইন ইমেইল: <b>'+esc(sup.email)+'</b> — লগইনে ইমেইল + PIN লাগবে। এখান থেকে নাম/ইমেইল/নতুন PIN বদলানো যাবে; Google Sheet-এর “হোস্ট লগইন” শিটের সুপার অ্যাডমিন সারি থেকেও নাম/ইমেইল বদলানো ও নতুন PIN বসানো যায়।</p>'+
     '<div class="grid"><div><label>নাম</label><input id="saName" type="text" value="'+esc(sup.name||"")+'"></div>'+
     '<div><label>লগইন ইমেইল</label><input id="saEmail" type="email" inputmode="email" value="'+esc(sup.email||"")+'"></div>'+
-    '<div><label>নতুন পাসওয়ার্ড (বদলাতে লিখুন)</label><input id="saPass" type="password" autocomplete="new-password" placeholder="ফাঁকা = আগেরটাই"></div>'+
     '<div><label>নতুন PIN (বদলাতে লিখুন)</label><input id="saPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="ফাঁকা = আগেরটাই"></div></div>'+
     '<div class="btns"><button class="btn" id="saSave" type="button">সুপার অ্যাডমিনের তথ্য সংরক্ষণ করুন</button></div>';
   $("saSave").onclick=async()=>{
     const name=($("saName").value||"").trim(),email=($("saEmail").value||"").trim().toLowerCase();
-    const pass=($("saPass").value||"").trim(),pin=($("saPin").value||"").trim();
+    const pin=($("saPin").value||"").trim();
     if(!name){toast("নাম লিখুন");return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
     if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
-    if(pass&&(pass.length<8||pass.length>64)){toast("পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে");return}
     if(pin&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
     if(pin){try{pendingProofPin=pin}catch(e){}}
-    const {rec,list}=await upsertSuperRecord(name,email,pass||null,pin||null,"");
+    const {rec,list}=await upsertSuperRecord(name,email,pin||null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
     saveProfilePatch({superName:name,superEmail:email});
     hostsWrite(list);
@@ -4840,12 +4805,9 @@ function renderSuperAcct(){
 function setupValidate1(){
   const err=$("setupErr");
   const name=($("suName").value||"").trim(),email=($("suEmail").value||"").trim().toLowerCase();
-  const p1=($("suPass").value||"").trim(),p2=($("suPass2").value||"").trim();
   const pin=($("suPin").value||"").trim(),pin2=($("suPin2").value||"").trim();
   if(!name){err.textContent="সুপার অ্যাডমিনের নাম লিখুন।";$("suName").focus();return false}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("suEmail").focus();return false}
-  if(p1.length<8||p1.length>64){err.textContent="পাসওয়ার্ড ৮-৬৪ অক্ষরের হতে হবে।";$("suPass").focus();return false}
-  if(p1!==p2){err.textContent="দুইবারের পাসওয়ার্ড মিলছে না।";$("suPass2").focus();return false}
   if(!/^\d{6,8}$/.test(pin)){err.textContent="PIN ৬-৮ সংখ্যার হতে হবে।";$("suPin").focus();return false}
   if(pin!==pin2){err.textContent="দুইবারের PIN মিলছে না।";$("suPin2").focus();return false}
   const urlErr=validSheetUrlSecret(($("suGsUrl").value||"").trim(),($("suGsSecret").value||"").trim());
@@ -4861,8 +4823,8 @@ async function finishSetup(){
   const pin=($("suPin").value||"").trim();
   const btn=$("setupFinish");btn.disabled=true;btn.textContent="যাচাই হচ্ছে…";
   try{
-    const rec=await buildSuperRecord(name,email,($("suPass").value||"").trim(),pin,mobile);
-    const data=await claimSuperOnSheet(url,secret,rec,{brand,contact:mobile});
+    const rec=await buildSuperRecord(name,email,pin,mobile);
+    const data=await claimSuperOnSheet(url,secret,rec,{brand,contact:mobile},pin);
     applyClaimedSuper(data,url,secret,rec,pin);
     if(brand||mobile)saveProfilePatch({...(brand?{brand}:{}),...(mobile?{contact:mobile}:{})});
     setupForce=false;setupDismissed=false;
@@ -4919,11 +4881,9 @@ function applyRole(){
   $("role").hidden=!(RO||role);
   $("role").textContent=RO?"দেখার মোড":role==="staff"?"স্টাফ মোড":role==="host"?("হোস্ট: "+(h?(h.name||h.email):"")):role==="admin"?"সুপার অ্যাডমিন":"";
   const st=$("pinState");
-  if(st)st.textContent=(sup?("সুপার অ্যাডমিন লগইন চালু: "+sup.email+" (ইমেইল + পাসওয়ার্ড + PIN)"):pins.admin?"সুপার অ্যাডমিন PIN চালু আছে — ইমেইল/পাসওয়ার্ড এখনও সেট হয়নি":"সুপার অ্যাডমিন লগইন সেট হয়নি — অ্যাপ সবার জন্য খোলা।")+(pins.staff?" · স্টাফ PIN আছে":"")+(pins.rec?" · রিকভারি কোড বসানো আছে":" · ⚠️ রিকভারি কোড বসানো নেই")+(hosts.length?" · চালু হোস্ট: "+bn(hosts.length)+" জন।":"")+" বর্তমান মোড: "+(role==="staff"?"স্টাফ":role==="host"?"হোস্ট":role==="admin"?"সুপার অ্যাডমিন":hasLock?"লক করা":"খোলা");
+  if(st)st.textContent=(sup?("সুপার অ্যাডমিন লগইন চালু: "+sup.email+" (ইমেইল + PIN)"):pins.admin?"সুপার অ্যাডমিন PIN চালু আছে — ইমেইল এখনও সেট হয়নি":"সুপার অ্যাডমিন লগইন সেট হয়নি — অ্যাপ সবার জন্য খোলা।")+(pins.staff?" · স্টাফ PIN আছে":"")+(pins.rec?" · রিকভারি কোড বসানো আছে":" · ⚠️ রিকভারি কোড বসানো নেই")+(hosts.length?" · চালু হোস্ট: "+bn(hosts.length)+" জন।":"")+" বর্তমান মোড: "+(role==="staff"?"স্টাফ":role==="host"?"হোস্ট":role==="admin"?"সুপার অ্যাডমিন":hasLock?"লক করা":"খোলা");
   applyPermissionVisibility();
-  if(authOverlay==="passchange"&&role){
-    $("pinLock").hidden=false;showAuthSection("hostPassMain");
-  }else if(!role){
+  if(!role){
     /* লগইন ছাড়া কোনো অবস্থাতেই হোম/ডেটা নয় — নতুন ব্রাউজার, শুধু সিঙ্ক
        বসানো, শুধু মনে-রাখা তথ্য, পুরনো ডেটা: সব ক্ষেত্রেই লগইন পর্দা। */
     $("pinLock").hidden=false;
@@ -4938,8 +4898,6 @@ function applyRole(){
       $("pinLead").textContent="শুধু PIN দিলেই ঢুকতে পারবেন।";
       $("pinWho").hidden=false;$("pinWhoName").textContent=sup.name||"সুপার অ্যাডমিন";$("pinWhoEmail").textContent=sup.email;
       if($("pinRec").hidden)showAuthSection("pinMain");
-    }else if(pendingSuperId&&pinMode==="super"&&!$("pinMain").hidden){
-      /* ইমেইল+পাসওয়ার্ডের পর PIN ধাপে আছি — সেখানেই থাকবে */
     }else if($("pinRec").hidden){
       showAuthSection("loginMain");
     }
@@ -5019,7 +4977,7 @@ function gsHoldPush(sig,ms){gsPushHoldSig=sig;gsPushHoldUntil=Date.now()+ms}
 function gsClearHold(){gsPushHoldUntil=0;gsPushHoldSig=""}
 function gsHostPending(){try{return localStorage.getItem("nexgo-host-pending")==="1"}catch(e){return false}}
 function gsHostPendingSet(v){try{if(v)localStorage.setItem("nexgo-host-pending","1");else localStorage.removeItem("nexgo-host-pending")}catch(e){}}
-/* ইচ্ছাকৃত পাসওয়ার্ড/PIN বদলের সংকেত (reset-guard2): সার্ভার শুধু
+/* ইচ্ছাকৃত কোড/PIN বদলের সংকেত (reset-guard2): সার্ভার শুধু
    এই সংকেত থাকলেই যাচাই-মান বদল মানে — পুরনো ডিভাইসের অটো-সিঙ্ক
    Sheet-এর reset উল্টাতে পারে না। সিঙ্ক নিশ্চিত হলে সংকেত মুছে যায়। */
 function secretFingerprint(v){let h=0x811c9dc5;const t=String(v||"");for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return("0000000"+h.toString(16)).slice(-8)}
@@ -5072,7 +5030,7 @@ function stripHostSecretsLocal(storage,keepIds){
 function gsPayload(){
   const storage={};
   ["trip-hisab-v5","trip-prof","nexgo-contacts-v1",TPL_KEY,"nexgo-hosts-v1"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v});
-  /* পাসওয়ার্ড/PIN-এর যাচাই-মান শুধু সেই হোস্টেরই পাঠানো হয় যাকে এই
+  /* কোড/PIN-এর যাচাই-মান শুধু সেই হোস্টেরই পাঠানো হয় যাকে এই
      ফোনে শেষ সিঙ্কের পর বদলানো হয়েছে (প্যানেলের বদল)। পুরনো রেকর্ডের
      যাচাই-মান পাঠালে Sheet-এ হাতে করা reset উল্টে যেতে পারে। */
   let keep=null;
@@ -5163,8 +5121,8 @@ function gsUrlWith(action){
   const sep=gsCfg.url.indexOf("?")>=0?"&":"?";
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
-let superProofPin="",ownProof=null,pendingLoginPass="",pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-reset-guard3";
+let superProofPin="",ownProof=null,pendingProofPin="";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-pin-login";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5189,12 +5147,15 @@ async function gsPull(){
   else if(data.storage){gsScriptVersion="পুরনো";gsVersionNote()}
   return data;
 }
-async function serverLoginVerify(email,password,pin){
+/* সার্ভার লগইন যাচাই: {email, code} — সুপার অ্যাডমিন হলে code-ই PIN
+   (pinVerifier দিয়ে যাচাই), হোস্ট হলে code-ই তার কোড (আগের verifier
+   দিয়ে যাচাই)। সফল হলে সরাসরি storage আসে, আলাদা PIN ধাপ নেই। */
+async function serverLoginVerify(email,code){
   const cfg=gsCfgRead();
   if(!cfg||!cfg.url||!cfg.secret)return {ok:false,loginState:"nocfg",error:"no sync config"};
   try{
     const data=await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),password,pin:pin||""})});
+      body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),code:String(code||"").trim()})});
     if(data&&data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
     return data;
   }catch(e){
@@ -5208,7 +5169,7 @@ async function serverLoginVerify(email,password,pin){
     if(/reset pending/i.test(m)||(e&&e.data&&e.data.resetPending))return {ok:false,loginState:"resetpending",error:m,scriptVersion:ver};
     if(/bad login/i.test(m)){
       /* পুরনো Sheet কোডে ব্যর্থ লগইন: Sheet-এ reset লেখা কার্যকর হয়েছে
-         কিনা নিশ্চিত নয় — শুধু "পাসওয়ার্ড ভুল" বলা হবে না, লকআউটেও
+         কিনা নিশ্চিত নয় — শুধু "PIN/কোড ভুল" বলা হবে না, লকআউটেও
          গোনা হবে না (সার্ভারের নিজের সীমা তবু থাকবে)। */
       if(ver&&ver!==EXPECTED_SCRIPT_VERSION)return {ok:false,loginState:"badold",error:m,scriptVersion:ver};
       return {ok:false,loginState:"bad",error:m,scriptVersion:ver};
@@ -5518,7 +5479,7 @@ function initNew(){
   $("pinClear").onclick=()=>{
     if(!isSuper()){toast("শুধু সুপার অ্যাডমিন PIN তুলতে পারবেন");return}
     if(superRecord()){toast("সুপার অ্যাডমিন লগইন চালু আছে — PIN তোলা যাবে না। PIN বদলাতে ওপরের সুপার অ্যাডমিন অংশ ব্যবহার করুন।");return}
-    if(activeHosts().length&&!confirm("সুপার অ্যাডমিন PIN তুলে দিলে হোস্টেরা তবু নিজের ইমেইল ও পাসওয়ার্ডে ঢুকতে পারবে, কিন্তু অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
+    if(activeHosts().length&&!confirm("সুপার অ্যাডমিন PIN তুলে দিলে হোস্টেরা তবু নিজের ইমেইল ও কোডে ঢুকতে পারবে, কিন্তু অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
     if(!confirm("সব PIN তুলে দিলে অ্যাপ সবার জন্য খোলা হয়ে যাবে। চালিয়ে যাবেন?"))return;
     try{localStorage.removeItem(PIN_KEY);sessionStorage.removeItem("nexgo-role")}catch(e){}
     applyRole();renderAll();toast("PIN তুলে দেওয়া হয়েছে");
@@ -5542,7 +5503,9 @@ function initNew(){
   const hsb2=$("hostSyncBtn");if(hsb2)hsb2.onclick=()=>{gsSyncNow(true)};
   $("hostCode").addEventListener("keydown",e=>{if(e.key==="Enter")tryHostLogin()});
   $("hostEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("hostCode").focus()});
-  $("loginForgot").onclick=e=>{e.preventDefault();toast("পাসওয়ার্ড ভুলে গেলে সুপার অ্যাডমিন অ্যাডমিন প্যানেল বা Google Sheet থেকে reset করে নতুন পাসওয়ার্ড দেবেন।")};
+  $("loginForgot").onclick=e=>{e.preventDefault();
+    if(superRecord()||pinsRead().admin){showAuthSection("pinRec");setTimeout(()=>{try{$("recIn").focus()}catch(x){}},80)}
+    else toast("কোড ভুলে গেলে সুপার অ্যাডমিন অ্যাডমিন প্যানেল থেকে নতুন কোড দেবেন। সুপার অ্যাডমিন PIN ভুলে গেলে রিকভারি কোড লাগবে।")};
   $("loginSyncToggle").onclick=()=>{const b=$("loginSyncBox");const open=b.hidden;loginSyncReset();b.hidden=!open};
   $("loginSyncEdit").onclick=()=>{const e=$("loginSyncEditBox");e.hidden=!e.hidden;$("loginGsUrl").value="";$("loginGsSecret").value="";if(!e.hidden)setTimeout(()=>{try{$("loginGsUrl").focus()}catch(x){}},60)};
   $("loginGsSave").onclick=saveLoginSync;
@@ -5553,8 +5516,6 @@ function initNew(){
   $("setupNext1").onclick=()=>{if(setupValidate1())showSetupStep(2)};
   $("setupBack2").onclick=()=>showSetupStep(1);
   $("setupFinish").onclick=finishSetup;
-  $("hpSave").onclick=saveOwnPassword;
-  $("hpSkip").onclick=()=>{const r=roleNow()==="admin"?superRecord():currentHost();if(r&&r.mustChange){toast("প্রথমে নিজের পাসওয়ার্ড বসান");return}landHome()};
   $("hInviteCopy").onclick=()=>{if(lastInvite)copyText(inviteText(lastInvite.host,lastInvite.code),$("hInviteCopy"),"কপি করুন")};
   $("hInviteWa").onclick=()=>{if(!lastInvite)return;const n=intlPh(lastInvite.host.phone||"");const t=encodeURIComponent(inviteText(lastInvite.host,lastInvite.code));openLink(n?"https://wa.me/"+n+"?text="+t:"https://wa.me/?text="+t)};
   $("hInviteMail").onclick=()=>{if(!lastInvite)return;openLink("mailto:"+encodeURIComponent(lastInvite.host.email)+"?subject="+encodeURIComponent("NexGo Tour Manager — হোস্ট অ্যাক্সেস")+"&body="+encodeURIComponent(inviteText(lastInvite.host,lastInvite.code)))};
@@ -5626,7 +5587,6 @@ document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{
   const sc=b.dataset.dscroll?$(b.dataset.dscroll):t;
   if(sc)setTimeout(()=>sc.scrollIntoView({behavior:"smooth",block:"start"}),80);
 });
-$("drawerHostCode").onclick=()=>{closeDrawer();hostPasswordHelp()};
 $("drawerLogout").onclick=()=>{closeDrawer();lockApp(true)};
 $("qNew").onclick=()=>{const c=$("nbCard");c.open=true;setTimeout(()=>c.scrollIntoView({behavior:"smooth"}),60)};
 $("qSearch").onclick=()=>{const c=$("searchCard");c.open=true;setTimeout(()=>{c.scrollIntoView({behavior:"smooth"});try{$("gq").focus()}catch(e){}},80)};
