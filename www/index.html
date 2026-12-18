@@ -4631,7 +4631,10 @@ function loginServerProblem(sv,err){
   else if(st==="ratelimit"){const m=Math.max(1,Math.ceil((Number(sv.retryAfter)||600)/60));err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — প্রায় "+bn(m)+" মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"}
   else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="damaged")err.textContent="Google Sheet-এর সংরক্ষিত তথ্যে সমস্যা আছে — সুপার অ্যাডমিনকে Sheet যাচাই করতে বলুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
-  else err.textContent="ইন্টারনেট বা সার্ভারে পৌঁছানো যাচ্ছে না — সংযোগ দেখে আবার চেষ্টা করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="access")err.textContent="সার্ভার Google লগইন পেজ ফেরত দিচ্ছে — deployment-এর access ঠিক নেই। Apps Script-এ Deploy → Manage deployments → Edit → Execute as: Me, Who has access: Anyone করুন, Version: New version বেছে Deploy করুন। তারপর আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="badurl")err.textContent="সিঙ্ক URL ঠিক নয় বা পুরনো deployment-এর — লগইন পেজের নিচে সিঙ্ক সেটিংয়ে সর্বশেষ Web App URL (…/exec) বসান। নতুন deployment বানিয়ে থাকলে তার URL-ই বসাতে হবে। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="scripterr")err.textContent="Apps Script-এ ত্রুটি হচ্ছে — সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → Version: New version করুন, SECRET ঠিক আছে কিনা দেখুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else err.textContent="ইন্টারনেটে পৌঁছানো যাচ্ছে না — সংযোগ দেখে আবার চেষ্টা করুন। ইন্টারনেট ঠিক থাকলে Deploy-এ Who has access: Anyone আছে কিনা দেখুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   return true;
 }
 function applyServerLoginStorage(sv){
@@ -5174,21 +5177,38 @@ function gsRestorePhotos(storage){
 function gsLocalTs(){try{return num(localStorage.getItem(GS_TS_KEY))}catch(e){return 0}}
 function gsSetTs(ts){gsKnownTs=Math.max(gsKnownTs,ts||0);try{localStorage.setItem(GS_TS_KEY,String(ts))}catch(e){}}
 function gsErrText(e){
-  const m=String(e&&e.message?e.message:e||"");
+  const m=String(e&&e.message?e.message:e||""),kind=e&&e.kind?e.kind:"";
+  if(kind==="access"||/html response/i.test(m))return "সার্ভার লগইন পেজ ফেরত দিচ্ছে — Apps Script-এ Deploy → Manage deployments → Edit → Execute as: Me, Who has access: Anyone করে Version: New version deploy করুন।";
+  if(kind==="badurl")return "সিঙ্ক URL ঠিক নয় বা পুরনো deployment-এর — সর্বশেষ Web App URL (…/exec) সিঙ্ক সেটিংয়ে বসান।";
+  if(kind==="scripterr")return "Apps Script-এ ত্রুটি হচ্ছে — সর্বশেষ কোড বসিয়ে আবার deploy করুন, SECRET ঠিক আছে কিনা দেখুন।";
   if(/secret|unauthorized/i.test(m))return "গোপন কোড মিলছে না — Apps Script-এর SECRET আর অ্যাপের কোড একই কিনা দেখুন।";
-  if(/failed to fetch|network|load failed|abort/i.test(m))return "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না, অথবা URL ভুল। ইন্টারনেট চালু করে আবার চেষ্টা করুন।";
-  if(/html response|unexpected|json/i.test(m))return "URL ঠিক নয় মনে হচ্ছে — Web App URL (…/exec) বসিয়েছেন কিনা এবং Deploy-এ “Who has access: Anyone” করেছেন কিনা দেখুন।";
+  if(kind==="network"||/failed to fetch|network|load failed|abort/i.test(m))return "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট চালু করে আবার চেষ্টা করুন; ঠিক থাকলে Deploy-এ Who has access: Anyone আছে কিনা দেখুন।";
   return m||"অজানা ত্রুটি";
 }
 async function gsFetchJson(url,opts){
   const ctl=("AbortController" in window)?new AbortController():null;
   const timer=ctl?setTimeout(()=>ctl.abort(),25000):null;
   try{
-    const res=await fetch(url,{...(opts||{}),signal:ctl?ctl.signal:undefined,redirect:"follow"});
+    let res;
+    try{res=await fetch(url,{...(opts||{}),signal:ctl?ctl.signal:undefined,redirect:"follow"})}
+    catch(fe){const er=new Error(String(fe&&fe.message?fe.message:fe));er.kind="network";throw er}
     const txt=await res.text();
     let data=null;
-    try{data=JSON.parse(txt)}catch(e){throw new Error("html response")}
-    if(!res.ok)throw new Error("HTTP "+res.status);
+    try{data=JSON.parse(txt)}catch(e){
+      /* JSON-এর বদলে HTML এলে কারণ আলাদা করা হয়:
+         Google লগইন পেজ = deployment-এর access Anyone নয়;
+         Script error পেজ = কোডে ত্রুটি; অন্য HTML = ভুল URL/access */
+      const er=new Error("html response");
+      if(/accounts\.google|ServiceLogin|Sign in - Google|signin/i.test(txt))er.kind="access";
+      else if(/script function not found|exception|referenceerror|typeerror/i.test(txt))er.kind="scripterr";
+      else if(res.status===404)er.kind="badurl";
+      else if(res.status===401||res.status===403)er.kind="access";
+      else if(res.status>=500)er.kind="scripterr";
+      else er.kind="access";
+      er.status=res.status;throw er;
+    }
+    if(!res.ok){const er=new Error("HTTP "+res.status);er.status=res.status;
+      er.kind=res.status===404?"badurl":(res.status===401||res.status===403)?"access":"scripterr";throw er}
     if(!data||data.ok!==true){const er=new Error(data&&data.error?data.error:"সার্ভার ত্রুটি");er.data=data;throw er}
     return data;
   }finally{if(timer)clearTimeout(timer)}
@@ -5198,7 +5218,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-plain-code";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-login-access";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5252,6 +5272,9 @@ async function serverLoginVerify(email,code){
     }
     if(/busy/i.test(m))return {ok:false,loginState:"busy",error:m};
     if(/damaged/i.test(m))return {ok:false,loginState:"damaged",error:m};
+    if(e&&e.kind==="access")return {ok:false,loginState:"access",error:m};
+    if(e&&e.kind==="badurl")return {ok:false,loginState:"badurl",error:m};
+    if(e&&e.kind==="scripterr")return {ok:false,loginState:"scripterr",error:m};
     return {ok:false,loginState:"offline",error:m};
   }
 }
