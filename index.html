@@ -4629,7 +4629,8 @@ function loginServerProblem(sv,err){
   else if(st==="badold"||st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো"+(sv.scriptVersion?" ("+sv.scriptVersion+")":"")+" — নতুন PIN/কোড লগইনের জন্য Apps Script-এ সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → Version: New version করুন (কোড সংস্করণ: "+EXPECTED_SCRIPT_VERSION+" আসবে), তারপর আবার লগইন করুন। আপনার PIN/কোড ভুল বলা হচ্ছে না।";
   else if(st==="secret")err.textContent="Google Sheet সিঙ্কের গোপন কোড মিলছে না — সুপার অ্যাডমিনকে সিঙ্ক সেটিং (URL ও গোপন কোড) ঠিক করে দিতে বলুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="ratelimit"){const m=Math.max(1,Math.ceil((Number(sv.retryAfter)||600)/60));err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — প্রায় "+bn(m)+" মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"}
-  else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="busy"||st==="timeout")err.textContent="সার্ভার ধীরে সাড়া দিচ্ছে — একটু অপেক্ষা করে আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
+  else if(st==="servererr")err.textContent="সার্ভারে ত্রুটি: "+String(sv.error||"")+" — Apps Script-এ সর্বশেষ কোড বসিয়ে আবার deploy করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="damaged")err.textContent="Google Sheet-এর সংরক্ষিত তথ্যে সমস্যা আছে — সুপার অ্যাডমিনকে Sheet যাচাই করতে বলুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="access")err.textContent="সার্ভার Google লগইন পেজ ফেরত দিচ্ছে — deployment-এর access ঠিক নেই। Apps Script-এ Deploy → Manage deployments → Edit → Execute as: Me, Who has access: Anyone করুন, Version: New version বেছে Deploy করুন। তারপর আবার লগইন করুন। আপনার PIN/কোড ভুল ধরা হয়নি।";
   else if(st==="badurl")err.textContent="সিঙ্ক URL ঠিক নয় বা পুরনো deployment-এর — লগইন পেজের নিচে সিঙ্ক সেটিংয়ে সর্বশেষ Web App URL (…/exec) বসান। নতুন deployment বানিয়ে থাকলে তার URL-ই বসাতে হবে। আপনার PIN/কোড ভুল ধরা হয়নি।";
@@ -5185,13 +5186,14 @@ function gsErrText(e){
   if(kind==="network"||/failed to fetch|network|load failed|abort/i.test(m))return "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট চালু করে আবার চেষ্টা করুন; ঠিক থাকলে Deploy-এ Who has access: Anyone আছে কিনা দেখুন।";
   return m||"অজানা ত্রুটি";
 }
-async function gsFetchJson(url,opts){
+async function gsFetchJson(url,opts,timeoutMs){
   const ctl=("AbortController" in window)?new AbortController():null;
-  const timer=ctl?setTimeout(()=>ctl.abort(),25000):null;
+  let timedOut=false;
+  const timer=ctl?setTimeout(()=>{timedOut=true;ctl.abort()},timeoutMs||25000):null;
   try{
     let res;
     try{res=await fetch(url,{...(opts||{}),signal:ctl?ctl.signal:undefined,redirect:"follow"})}
-    catch(fe){const er=new Error(String(fe&&fe.message?fe.message:fe));er.kind="network";throw er}
+    catch(fe){const er=new Error(timedOut?"timeout":String(fe&&fe.message?fe.message:fe));er.kind=timedOut?"timeout":"network";throw er}
     const txt=await res.text();
     let data=null;
     try{data=JSON.parse(txt)}catch(e){
@@ -5218,7 +5220,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-login-access";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-login-fast";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5250,8 +5252,22 @@ async function serverLoginVerify(email,code){
   const cfg=gsCfgRead();
   if(!cfg||!cfg.url||!cfg.secret)return {ok:false,loginState:"nocfg",error:"no sync config"};
   try{
-    const data=await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),code:String(code||"").trim()})});
+    /* লগইন যাচাই ping-এর চেয়ে ভারী (lock, Sheet পড়া/লেখা) — সময়
+       বেশি দেওয়া হয়, আর ব্যস্ত/timeout হলে নিজে থেকে আবার চেষ্টা হয়,
+       যাতে ধীর সার্ভারকে "ইন্টারনেট নেই" বলা না হয় */
+    let data=null,lastErr=null;
+    for(let attempt=0;attempt<3&&!data;attempt++){
+      try{
+        data=await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),code:String(code||"").trim()})},60000);
+      }catch(e1){
+        lastErr=e1;
+        const m1=String(e1&&e1.message?e1.message:e1);
+        const retryable=(e1&&(e1.kind==="timeout"||e1.kind==="network"))||/busy/i.test(m1);
+        if(!retryable||attempt===2)throw e1;
+        await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+      }
+    }
     if(data&&data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
     return data;
   }catch(e){
@@ -5271,6 +5287,8 @@ async function serverLoginVerify(email,code){
       return {ok:false,loginState:"bad",error:m,scriptVersion:ver};
     }
     if(/busy/i.test(m))return {ok:false,loginState:"busy",error:m};
+    if(e&&e.kind==="timeout")return {ok:false,loginState:"timeout",error:m};
+    if(e&&e.data&&e.data.error)return {ok:false,loginState:"servererr",error:m};
     if(/damaged/i.test(m))return {ok:false,loginState:"damaged",error:m};
     if(e&&e.kind==="access")return {ok:false,loginState:"access",error:m};
     if(e&&e.kind==="badurl")return {ok:false,loginState:"badurl",error:m};
