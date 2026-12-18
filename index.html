@@ -856,7 +856,9 @@ small{line-height:1.45}
 </div>
 <div id="offBar" hidden>ইন্টারনেট নেই — তথ্য এই ডিভাইসে সংরক্ষিত হচ্ছে; PDF/Excel-এর জন্য ইন্টারনেট লাগতে পারে।</div>
 <div class="roBanner" id="roBan" hidden>আপনি শুধু দেখতে পারবেন; সম্পাদনার অনুমতি নেই।</div>
-<div id="pinLock" hidden><div class="box loginBox">
+<!-- লগইন পর্দা ডিফল্টভাবে দেখানো থাকে: JS চলার আগেই হোম/ডেটা দেখা যাবে না।
+     লগইন সফল হলেই applyRole/landHome এটা লুকায়। -->
+<div id="pinLock"><div class="box loginBox">
   <div class="loginBrand"><div class="loginLogo" id="loginLogo">ট</div><h1 id="loginBrand">ট্যুর হিসাব</h1><p id="loginSub">NexGo Tour Manager</p></div>
 
   <div id="loginMain">
@@ -4019,7 +4021,7 @@ function visibleHosts(){return hostsRead().filter(h=>!h.deleted&&h.role!=="super
 function activeHosts(){return visibleHosts().filter(h=>h.active!==false)}
 function currentHost(){if(!isHost())return null;let id="";try{id=sessionStorage.getItem("nexgo-host-id")||""}catch(e){}return visibleHosts().find(h=>h.id===id&&h.active!==false)||null}
 function hostTouch(t){let seen=0;try{hostsRead().forEach(h=>{seen=Math.max(seen,Number(h.updatedAt)||0)})}catch(e){}t.updatedAt=Math.max(Date.now(),seen+1,(Number(t.updatedAt)||0)+1)}
-function isSuper(){const r=roleNow();if(r==="admin")return true;if(r==="staff"||r==="host")return false;if(hasAnyLock()||setupNeeded())return false;try{if(gsCfgRead())return false}catch(e){}return !hasExistingData()}
+function isSuper(){return roleNow()==="admin"}
 function can(k){
   if(isSuper())return true;
   const r=roleNow();
@@ -4568,7 +4570,9 @@ function loginServerProblem(sv,err){
   if(!sv||sv.ok)return false;
   const st=sv.loginState||"";
   if(st==="bad")return false; /* সত্যিই ইমেইল/পাসওয়ার্ড মেলেনি */
-  if(st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো — Apps Script-এ নতুন কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর আবার লগইন করুন। আপনার ইমেইল/পাসওয়ার্ড ভুল বলা হচ্ছে না।";
+  if(st==="resetpending")err.textContent="Google Sheet-এ নতুন পাসওয়ার্ড লেখা আছে, কিন্তু তা এখনো কার্যকর হয়নি (পাসওয়ার্ডের ঘর খালি হয়নি)। Sheet-এর “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারিতে (সবার ওপরে) ইমেইল ঠিক আছে কিনা দেখুন, তারপর অ্যাপে আবার লগইন করুন — সিঙ্ক হলেই ঘর খালি হয়ে নতুন পাসওয়ার্ড চলবে।";
+  else if(st==="badold")err.textContent="লগইন মেলেনি, আর Google Sheet-এর কোডও পুরনো ("+(sv.scriptVersion||"")+") — Sheet-এ পাসওয়ার্ড reset করে থাকলে তা কার্যকর হয়েছে কিনা নিশ্চিত নয়। প্রথমে Sheet-এর “হোস্ট লগইন” শিটে দেখুন পাসওয়ার্ডের ঘর খালি হয়েছে কিনা; ঘরে লেখা থাকলে reset এখনো কার্যকর হয়নি। তারপর Apps Script-এ সর্বশেষ কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন (শিরোনামে কোড সংস্করণ: "+EXPECTED_SCRIPT_VERSION+" আসবে), এরপর আবার লগইন করুন।";
+  else if(st==="oldscript")err.textContent="Google Sheet-এর কোড পুরনো — Apps Script-এ নতুন কোড বসিয়ে Deploy → Manage deployments → Edit → New version করুন, তারপর আবার লগইন করুন। আপনার ইমেইল/পাসওয়ার্ড ভুল বলা হচ্ছে না।";
   else if(st==="secret")err.textContent="Google Sheet সিঙ্কের গোপন কোড মিলছে না — সুপার অ্যাডমিনকে সিঙ্ক সেটিং (URL ও গোপন কোড) ঠিক করে দিতে বলুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
   else if(st==="ratelimit"){const m=Math.max(1,Math.ceil((Number(sv.retryAfter)||600)/60));err.textContent="অনেকবার ভুল চেষ্টা হয়েছে — প্রায় "+bn(m)+" মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"}
   else if(st==="busy")err.textContent="সার্ভার ব্যস্ত আছে — একটু পরে আবার লগইন করুন। আপনার পাসওয়ার্ড ভুল ধরা হয়নি।";
@@ -4649,10 +4653,12 @@ async function tryEmailLogin(){
       const sv=await serverLoginVerify(email,pass,"");
       if(sv&&sv.ok){await finishServerLogin(sv,pass,err);return}
       if(loginServerProblem(sv,err))return;
-      authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+      authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। Sheet থেকে reset করে থাকলে দেখুন: “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইল আর এখানে দেওয়া ইমেইল একই কিনা, আর পাসওয়ার্ডের ঘর খালি হয়েছে কিনা (খালি মানেই reset কার্যকর)।");
       $("hostCode").value="";return;
     }
-    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+    /* সিঙ্ক বসানো নেই: Sheet-এ reset করা নতুন পাসওয়ার্ড এই ব্রাউজারে
+       পৌঁছায়নি — শুধু "ভুল" না বলে কারণটা বলা হয়, লকআউটেও গোনা নয় */
+    err.textContent="এই ব্রাউজারে আগের পাসওয়ার্ডের তথ্য আছে, আর Google Sheet সিঙ্ক বসানো নেই — Sheet-এ reset করা নতুন পাসওয়ার্ড এখানে পৌঁছায়নি। হয় আগের পাসওয়ার্ড দিন, নয়তো নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে আবার লগইন করুন।";
     $("hostCode").value="";return;
   }
   if(h&&h.active===false&&!hasCfg){
@@ -4666,14 +4672,17 @@ async function tryEmailLogin(){
     if(h&&h.active===false){
       err.textContent="এই ইমেইলের অ্যাক্সেস বাদ দেওয়া হয়েছে। সুপার অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";return;
     }
-    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। ভুলে গেলে সুপার অ্যাডমিন reset করে দেবেন।");
+    authTryFail("login",err,"ইমেইল বা পাসওয়ার্ড সঠিক নয়, আবার চেষ্টা করুন। Sheet থেকে reset করে থাকলে দেখুন: “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইল আর এখানে দেওয়া ইমেইল একই কিনা, আর পাসওয়ার্ডের ঘর খালি হয়েছে কিনা (খালি মানেই reset কার্যকর)।");
     $("hostCode").value="";return;
   }
   const pr=localProfile();
   if(!sup&&normEmail(pr.superEmail)===email){
     err.textContent="সুপার অ্যাডমিনের পাসওয়ার্ড এখনও সেট হয়নি। নিচের “PIN দিয়ে ঢুকুন” দিয়ে ঢুকে পাসওয়ার্ড সেট করুন।";return;
   }
-  err.textContent="এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। নতুন ফোন হলে সুপার অ্যাডমিনকে Google Sheet সিঙ্ক বসিয়ে দিতে বলুন।";
+  if(rec){
+    err.textContent="এই ব্রাউজারে লগইনের তথ্য নেই, আর Google Sheet সিঙ্কও বসানো নেই — Sheet-এ reset করা পাসওয়ার্ড এখানে যাচাই করা যাচ্ছে না। নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে সিঙ্ক বসিয়ে আবার লগইন করুন।";return;
+  }
+  err.textContent="এই ইমেইলে কোনো অ্যাক্সেস পাওয়া যায়নি। ইমেইলটা Sheet-এর “হোস্ট লগইন” শিটে সুপার অ্যাডমিনের সারির ইমেইলের সঙ্গে মিলছে কিনা দেখুন; নতুন ফোন/ব্রাউজার হলে নিচের “সিঙ্ক সেটিং (এডমিনের জন্য)” থেকে Google Sheet সিঙ্ক বসাতে হবে।";
 }
 function tryHostLogin(){return tryEmailLogin()}
 async function tryUnlock(){
@@ -4912,7 +4921,9 @@ function applyRole(){
   applyPermissionVisibility();
   if(authOverlay==="passchange"&&role){
     $("pinLock").hidden=false;showAuthSection("hostPassMain");
-  }else if(!role&&(hasLock||setupForce||setupNeeded()||hasExistingData())){
+  }else if(!role){
+    /* লগইন ছাড়া কোনো অবস্থাতেই হোম/ডেটা নয় — নতুন ব্রাউজার, শুধু সিঙ্ক
+       বসানো, শুধু মনে-রাখা তথ্য, পুরনো ডেটা: সব ক্ষেত্রেই লগইন পর্দা। */
     $("pinLock").hidden=false;
     loginSyncRender();
     $("legacyPinToggle").hidden=!((pins.admin&&!sup)||pins.staff);
@@ -5120,7 +5131,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingLoginPass="",pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-17-admin-sync";
+const EXPECTED_SCRIPT_VERSION="2026-12-18-login-gate";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5145,15 +5156,26 @@ async function serverLoginVerify(email,password,pin){
   const cfg=gsCfgRead();
   if(!cfg||!cfg.url||!cfg.secret)return {ok:false,loginState:"nocfg",error:"no sync config"};
   try{
-    return await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    const data=await gsFetchJson(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify({secret:cfg.secret,action:"loginVerify",email:normEmail(email),password,pin:pin||""})});
+    if(data&&data.scriptVersion){gsScriptVersion=data.scriptVersion;gsVersionNote()}
+    return data;
   }catch(e){
     const m=String(e&&e.message?e.message:e);
+    const ver=e&&e.data?e.data.scriptVersion:"";
+    if(ver){gsScriptVersion=ver;gsVersionNote()}
     /* পুরনো Apps Script loginVerify চেনে না — "bad payload" ফেরত দেয় */
     if(/bad payload/i.test(m))return {ok:false,loginState:"oldscript",error:m};
     if(/secret mismatch/i.test(m))return {ok:false,loginState:"secret",error:m};
     if(/too many tries/i.test(m))return {ok:false,loginState:"ratelimit",error:m,retryAfter:e&&e.data?e.data.retryAfter:0};
-    if(/bad login/i.test(m))return {ok:false,loginState:"bad",error:m};
+    if(/reset pending/i.test(m)||(e&&e.data&&e.data.resetPending))return {ok:false,loginState:"resetpending",error:m,scriptVersion:ver};
+    if(/bad login/i.test(m)){
+      /* পুরনো Sheet কোডে ব্যর্থ লগইন: Sheet-এ reset লেখা কার্যকর হয়েছে
+         কিনা নিশ্চিত নয় — শুধু "পাসওয়ার্ড ভুল" বলা হবে না, লকআউটেও
+         গোনা হবে না (সার্ভারের নিজের সীমা তবু থাকবে)। */
+      if(ver&&ver!==EXPECTED_SCRIPT_VERSION)return {ok:false,loginState:"badold",error:m,scriptVersion:ver};
+      return {ok:false,loginState:"bad",error:m,scriptVersion:ver};
+    }
     if(/busy/i.test(m))return {ok:false,loginState:"busy",error:m};
     if(/damaged/i.test(m))return {ok:false,loginState:"damaged",error:m};
     return {ok:false,loginState:"offline",error:m};
