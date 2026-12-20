@@ -864,6 +864,22 @@ small{line-height:1.45}
 .tpRow small{color:var(--mute);font-size:13px}
 .tpRow .tpSold{flex:none;text-align:right;font-size:13px;color:var(--mute)}
 #tripPicker details>summary{cursor:pointer;color:var(--mute);font-size:14px;margin:10px 0 8px}
+
+/* সিট বাছাই: প্রথম ট্যাপেই স্পষ্ট চিহ্ন */
+.seat.sel{background:#14532d!important;color:#fff!important;border:3px solid #f59e0b!important;box-shadow:0 0 0 3px rgba(245,158,11,.45),0 4px 10px rgba(20,83,45,.35);overflow:visible;z-index:2}
+.seat.sel b{font-size:14.5px;font-weight:800}
+.seat.sel span{font-weight:700;color:#ffe1a8}
+.seat.sel::before{color:#ffd166!important}
+.seat .selMark{position:absolute;top:-8px;right:-8px;width:21px;height:21px;border-radius:50%;background:#f59e0b;color:#fff;font-size:13px;font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:3}
+@keyframes seatPop{0%{transform:scale(.88)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+.seat.justSel{animation:seatPop .28s ease}
+@media (prefers-reduced-motion:reduce){.seat.justSel{animation:none}}
+#addTxt,#moveTxt{font-weight:600;line-height:1.45}
+#addTxt b,#moveTxt b{color:#14532d}
+:root[data-theme="dark"] #addTxt b,:root[data-theme="dark"] #moveTxt b{color:#8fceaa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #addTxt b,:root:not([data-theme="light"]) #moveTxt b{color:#8fceaa}}
+.chip.selChip{background:#14532d;border-color:#f59e0b;border-width:2px;color:#fff;font-weight:700}
+.chip.selChip button{color:#ffd166;font-weight:800}
 </style>
 </head>
 <body>
@@ -1285,7 +1301,7 @@ small{line-height:1.45}
     <div class="addBar" id="moveBar" hidden><span id="moveTxt"></span><button id="moveCancel" type="button">বাতিল</button></div>
     <div class="card" id="seatCard">
       <h2>বাসের সিট প্ল্যান</h2>
-      <div class="legend"><span><i class="k" style="border-color:#aab8ad;background:#fff"></i>খালি</span><span><i class="k" style="background:#cfeedd;border-color:#1f8a52"></i>বুকিং</span><span><i class="k" style="background:#fff1a8;border-color:#c9a400"></i>ক্যান্সেল</span><span><i class="k" style="background:#ffd0cc;border-color:#d93a2b"></i>হোল্ড</span><span><i class="k" style="background:#ffd3e6;border-color:#d6458f"></i>মহিলা</span><span><b style="color:var(--amber)">●</b> ছাড়</span><span>┄ লাস্ট সিট</span></div>
+      <div class="legend"><span><i class="k" style="border-color:#aab8ad;background:#fff"></i>খালি</span><span><i class="k" style="background:#cfeedd;border-color:#1f8a52"></i>বুকিং</span><span><i class="k" style="background:#fff1a8;border-color:#c9a400"></i>ক্যান্সেল</span><span><i class="k" style="background:#ffd0cc;border-color:#d93a2b"></i>হোল্ড</span><span><i class="k" style="background:#ffd3e6;border-color:#d6458f"></i>মহিলা</span><span><b style="color:var(--amber)">●</b> ছাড়</span><span>┄ লাস্ট সিট</span><span><i class="k" style="background:#14532d;border-color:#f59e0b;border-width:3px"></i>✓ বাছাই করা</span></div>
       <div class="qd" id="qd"><span class="qdl">দ্রুত ছাড়:</span><button type="button" data-v="200">২০০</button><button type="button" data-v="400">৪০০</button><button type="button" data-v="0">০</button><input id="qdv" type="text" inputmode="numeric" placeholder="অন্য"><button type="button" id="qdOff">বন্ধ</button></div>
       <p class="note" id="qdNote" hidden style="margin:-4px 0 10px"></p>
       <p class="stat" id="seatCnt" style="margin:0 0 10px"></p>
@@ -1590,7 +1606,7 @@ const QUICK=["বাস ভাড়া","টোল + বকশিশ","যা�
 const DEFITEMS=[["বাস ভাড়া",27000],["টোল + বকশিশ",560],["যাত্রা বিরতি",200],["নাস্তা + দুপুরের খাবার",8800],["মাধবপুর লেক",150],["হোস্টিং ফি",1760]];
 const draft=()=>({id:null,...readMeta({}),items:DEFITEMS.map(x=>[x[0],x[1]]),disc:200,ts:0,people:[],loaded:true});
 let draftDirty=false,listLoaded=false,creating=false,draftT=null,unsubTrips=null;
-let draftP=null;
+let draftP=null,justSelSeat=null;
 let PROF={brand:"",founder:"",superName:"",superEmail:"",tag:"",contact:"",color:"",logo:"",addr:"",lic:"",hotline:"",email:"",web:"",terms:"",ownerPh:"",autoMsg:"on",tplConfirm:"",tplPay:""},OWNER=true,moveFrom=null,tkBlob=null,tkName="",REP=null,lastPk="",qd=null,store=null,TRIPS=[],cur=null,S=null,unsub=null,addTo=null,sheetId=null,RO=false,me=null,names={},userNs=null,dl=null,pending=false,pend={},syncTxt="লোড হচ্ছে…",syncWarn=false,sh=null;
 
 const fullDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
@@ -2430,9 +2446,13 @@ function renderBus(){
   const cB=compute();const payCls=o=>{if(!moneyVisible()||!o||stOf(o)!=="booked"||cB.err)return"";const r=rowOf(o,cB);return r.paid>0?(r.due>0?" pay-part":" pay-full"):""};
   const mk=id=>{
     const o=seatOwner(id),b=document.createElement("button");b.type="button";
-    b.className="seat "+typeOf(id)+(o?" s-"+stOf(o)+(stOf(o)==="booked"&&seatInfo(id).g==="f"?" fem":""):"")+((o&&o.id===addTo)||(moveFrom&&moveFrom.id===id)?" mine":"")+(o&&stOf(o)==="booked"&&discOf(id)>0?" dis":"")+payCls(o);
-    b.innerHTML="<b>"+id+"</b><span>"+(o?(qd!==null&&stOf(o)==="booked"?(discOf(id)>0?"−"+fp(discOf(id),0):""):esc(short(seatInfo(id).n))):"")+"</span>";
-    b.setAttribute("aria-label","সিট "+id+(typeOf(id)==="l"?" লাস্ট":" ফাস্ট")+(o?" - "+(o.n||"নামহীন")+(moneyVisible()?(paidOf(o)>0?", জমা ৳"+fp(paidOf(o),0):", জমা নেই"):""):" - খালি"));
+    const selP=addTo?((draftP&&draftP.id===addTo)?draftP:S.people.find(p=>p.id===addTo)):null;
+    const isSel=!!((selP&&selP.seats.includes(id))||(moveFrom&&moveFrom.id===id)||(qd!==null&&qd>0&&o&&stOf(o)==="booked"&&discOf(id)===qd));
+    const draftSeat=!o&&draftP&&draftP.seats.includes(id);
+    b.className="seat "+typeOf(id)+(o?" s-"+stOf(o)+(stOf(o)==="booked"&&seatInfo(id).g==="f"?" fem":""):"")+(isSel?" sel mine":"")+(justSelSeat===id?" justSel":"")+(o&&stOf(o)==="booked"&&discOf(id)>0?" dis":"")+payCls(o);
+    b.innerHTML=(isSel?'<i class="selMark" aria-hidden="true">✓</i>':"")+"<b>"+id+"</b><span>"+(o?(qd!==null&&stOf(o)==="booked"?(discOf(id)>0?"−"+fp(discOf(id),0):""):esc(short(seatInfo(id).n))):(draftSeat?esc(short(draftP.n||"বাছাই করা")):""))+"</span>";
+    b.setAttribute("aria-pressed",isSel?"true":"false");
+    b.setAttribute("aria-label","সিট "+id+(typeOf(id)==="l"?" লাস্ট":" ফাস্ট")+(isSel?" - বাছাই করা":"")+(o?" - "+(o.n||"নামহীন")+(moneyVisible()?(paidOf(o)>0?", জমা ৳"+fp(paidOf(o),0):", জমা নেই"):""):" - খালি"));
     b.onclick=()=>seatTap(id);return b;
   };
   setLayout(S.layout,hostSeatOf(S));
@@ -2491,8 +2511,10 @@ function calc(){
   $("total").textContent=fmt(c.total,0)+" টাকা";
   $("err").textContent=c.err;
   $("resText").textContent=mainText();$("draftBar").hidden=!!cur||!canTripCreate();
-  $("addBar").hidden=!addTo;$("moveBar").hidden=!moveFrom;if(moveFrom)$("moveTxt").textContent=moveFrom.id+" সিট সরানো হচ্ছে — নতুন সিটে ট্যাপ করুন";
-  if(addTo){const t=S.people.find(p=>p.id===addTo);$("addTxt").textContent=(t&&t.n?t.n:"নতুন যাত্রী")+"-এর সিট বাছাই চলছে"}
+  $("addBar").hidden=!addTo;$("moveBar").hidden=!moveFrom;
+  if(moveFrom)$("moveTxt").innerHTML="✓ <b>"+esc(moveFrom.id)+"</b> সিট বাছাই করা — কোন সিটে সরাবেন, সেই সিটে ট্যাপ করুন";
+  if(addTo){const t=(draftP&&draftP.id===addTo)?draftP:S.people.find(p=>p.id===addTo);const nm=esc((t&&t.n)||"নতুন যাত্রী");const ss=t?t.seats:[];
+    $("addTxt").innerHTML=ss.length?nm+"-এর বাছাই করা সিট: <b>✓ "+esc(ss.join(", "))+"</b> ("+bn(ss.length)+"টি) — আবার ট্যাপ করলে বাছাই উঠে যাবে":nm+"-এর সিট বাছাই চলছে — এখনো কোনো সিট বাছাই হয়নি, সিটে ট্যাপ করুন"}
   {let nb=0,nh=0,nc=0,nf=0;ALL.forEach(id=>{const o=seatOwner(id);if(!o)return;const t=stOf(o);if(t==="booked"){nb++;if(seatInfo(id).g==="f")nf++}else if(t==="hold")nh++;else if(t==="cancel")nc++});
   $("seatCnt").textContent=`বুকিং ${bn(nb)} (মহিলা ${bn(nf)}) · হোল্ড ${bn(nh)} · ক্যান্সেল ${bn(nc)} · খালি ${bn(ALL.length-nb-nh-nc)}`+(moneyVisible()?" · ✓ পুরো পরিশোধ · ◐ আংশিক জমা":"")}
   const seen={},dups=[];S.people.filter(p=>stOf(p)!=="cancel"&&stOf(p)!=="wait").forEach(p=>p.seats.forEach(s=>{if(seen[s]&&!dups.includes(s))dups.push(s);seen[s]=1}));
@@ -2591,18 +2613,19 @@ function seatTap(id){
     if(!permGuard("pax","ছাড় দেওয়ার"))return;
     if(!o||stOf(o)!=="booked"){toast("আগে সিটটি বুকিং করুন; তারপর ছাড় দিন");return}
     if(S.mode!=="seat"){S.mode="seat";dirtyMeta();toast("সিট থেকে অটো হিসাব চালু হয়েছে")}
-    const cd=discOf(id);o.ds=o.ds||{};o.ds[id]=(cd===qd&&qd>0)?0:qd;dirtyPerson(o);calc();return;
+    const cd=discOf(id);o.ds=o.ds||{};o.ds[id]=(cd===qd&&qd>0)?0:qd;dirtyPerson(o);justSelSeat=o.ds[id]>0?id:null;calc();toast(o.ds[id]>0?"✓ "+id+" সিটে "+bn(qd)+" টাকা ছাড় বসেছে":id+" সিটের ছাড় উঠে গেছে");setTimeout(()=>{if(justSelSeat===id)justSelSeat=null},450);return;
   }
   if(addTo){
     if(!permGuard("pax","সিট যোগ করার")){addTo=null;calc();return}
     const t=(draftP&&draftP.id===addTo)?draftP:S.people.find(p=>p.id===addTo);
     if(!t){addTo=null;calc();return}
     if(o&&o.id!==t.id){toast("এই সিট "+(o.n||"অন্য যাত্রীর")+"-এর নামে আছে");return}
-    if(o)t.seats=t.seats.filter(x=>x!==id);else{t.seats.push(id);t.seats.sort(byOrder)}
-    if(t!==draftP)dirtyPerson(t);calc();return;
+    if(t.seats.includes(id)){t.seats=t.seats.filter(x=>x!==id);justSelSeat=null;if(t!==draftP)dirtyPerson(t);calc();toast(id+" সিটের বাছাই উঠে গেছে"+(t.seats.length?" — বাকি ✓ "+t.seats.join(", ")+" ("+bn(t.seats.length)+"টি)":" — এখন কোনো সিট বাছাই নেই"));return}
+    t.seats.push(id);t.seats.sort(byOrder);justSelSeat=id;
+    if(t!==draftP)dirtyPerson(t);calc();toast("✓ "+id+" সিট বাছাই হয়েছে — মোট "+bn(t.seats.length)+"টি: "+t.seats.join(", "));setTimeout(()=>{if(justSelSeat===id)justSelSeat=null},450);return;
   }
   if(o){openSheet(o.id);return}
-  const p=addPerson([id]);if(!p)return;calc();openSheet(p.id,true);
+  const p=addPerson([id]);if(!p)return;justSelSeat=id;calc();openSheet(p.id,true);toast("✓ "+id+" সিট বাছাই হয়েছে — তথ্য দিয়ে বুকিং সম্পূর্ণ করুন");setTimeout(()=>{if(justSelSeat===id)justSelSeat=null},450);
 }
 function openSheet(pid,focus){
   const p=(draftP&&draftP.id===pid)?draftP:(S&&S.people.find(x=>x.id===pid));if(!p)return;
@@ -2723,7 +2746,7 @@ function buildSheet(p){
   }
   if(draftP&&p.id===draftP.id){const rn=document.createElement("p");rn.className="note";rn.textContent="নতুন বুকিং: নাম, ওঠার স্থান, লিঙ্গ ও WhatsApp নম্বর — এই চারটি দিলেই বুকিং সম্পূর্ণ হবে। বাতিল করলে সিট খালি থাকবে।";pn.insertBefore(rn,pn.children[1]||null)}
   else if(paxMissing(p)&&can("pax")&&!RO){const rn=document.createElement("p");rn.className="note";rn.textContent="এই যাত্রীর কিছু আবশ্যক তথ্য বাকি আছে (নাম, ওঠার স্থান, লিঙ্গ, WhatsApp নম্বর) — পূরণ করে “হয়েছে” চাপুন।";pn.insertBefore(rn,pn.children[1]||null)}
-  const l2=document.createElement("label");l2.textContent="সিট";l2.style.marginTop="6px";pn.append(l2);
+  const l2=document.createElement("label");l2.textContent="সিট";l2.style.marginTop="6px";pn.append(l2);const seatLbl=l2;
   const chips=document.createElement("div");chips.className="chips";pn.append(chips);
   const addS=document.createElement("button");addS.type="button";addS.className="add";addS.textContent="+ আরও সিট যোগ করুন (সিট ম্যাপে ট্যাপ করে)";
   addS.onclick=()=>{addTo=p.id;closeSheet(true);go("seats");calc();toast("সিটে ট্যাপ করুন; শেষ হলে “শেষ করুন” চাপুন")};
@@ -2848,14 +2871,15 @@ function buildSheet(p){
   }else{
     if(!commissionVisible())hideEl(agG);
   }
-  sh={name:nm,phone:phI,pkEl,genderEl,chips,pre,p,dd,due1,due2,due3,fare,feeInput,pe:{},sigF:null,sig2:null};updSheet();
+  sh={name:nm,phone:phI,pkEl,genderEl,chips,seatLbl,pre,p,dd,due1,due2,due3,fare,feeInput,pe:{},sigF:null,sig2:null};updSheet();
 }
 function updSheet(){
   if(!sh||!S)return;const p=(draftP&&draftP.id===sheetId)?draftP:S.people.find(x=>x.id===sheetId);if(!p){closeSheet(true,true);return}
+  if(sh.seatLbl)sh.seatLbl.textContent=p.seats.length?"সিট — ✓ বাছাই করা: "+p.seats.join(", ")+" ("+bn(p.seats.length)+"টি)":"সিট — এখনো কোনো সিট বাছাই হয়নি";
   sh.chips.innerHTML="";
   if(!p.seats.length){const s2=document.createElement("small");s2.style.color="var(--mute)";s2.textContent="এখনও কোনো সিট নেই";sh.chips.append(s2)}
   p.seats.forEach(id=>{
-    const c0=document.createElement("span");c0.className="chip"+(typeOf(id)==="l"?" l":"");c0.append(document.createTextNode(id));
+    const c0=document.createElement("span");c0.className="chip selChip"+(typeOf(id)==="l"?" l":"");c0.append(document.createTextNode("✓ "+id));
     const b=document.createElement("button");b.type="button";b.textContent="×";b.setAttribute("aria-label",id+" সিট বাদ দিন");if(RO||!can("pax"))b.style.display="none";
     b.onclick=()=>{p.seats=p.seats.filter(x=>x!==id);dirtyPerson(p);calc()};
     const mv=document.createElement("button");mv.type="button";mv.textContent="⇄";mv.setAttribute("aria-label",id+" সিট বদল");if(RO||!can("pax"))mv.style.display="none";
@@ -5684,7 +5708,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-20-trip-structure";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-seat-select";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
