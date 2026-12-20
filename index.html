@@ -690,6 +690,7 @@ details.card>summary{min-height:56px;border-radius:18px}
 #drawer .dhead .dav{width:104px;height:46px;border-radius:10px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden;padding:3px 6px;box-sizing:border-box}
 #drawer .dhead .dav img{width:100%;height:100%;object-fit:contain}
 #drawer .dhead b{font-size:16.5px;display:block;line-height:1.3}
+#drawer .dhead b[hidden]{display:none}
 #drawer .dhead small{color:var(--mute);font-size:12.5px}
 #drawer h4{margin:16px 8px 6px;font-size:12.5px;letter-spacing:.04em;color:var(--mute);font-weight:700}
 .ditem[hidden]{display:none!important}.ditem{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:0;border-radius:13px;background:none;color:var(--ink);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
@@ -871,7 +872,7 @@ small{line-height:1.45}
 <!-- লগইন পর্দা ডিফল্টভাবে দেখানো থাকে: JS চলার আগেই হোম/ডেটা দেখা যাবে না।
      লগইন সফল হলেই applyRole/landHome এটা লুকায়। -->
 <div id="pinLock"><div class="box loginBox">
-  <div class="loginBrand"><div class="loginLogo" id="loginLogo">ট</div><h1 id="loginBrand">ট্যুর হিসাব</h1><p id="loginSub">NexGo Tour Manager</p></div>
+  <div class="loginBrand"><div class="loginLogo" id="loginLogo">ট</div><h1 id="loginBrand" hidden>ট্যুর হিসাব</h1><p id="loginSub" hidden></p></div>
 
   <div id="loginMain">
     <h2>লগইন করুন</h2>
@@ -4564,10 +4565,15 @@ function setupNeeded(){
 function loginBrandRender(){
   const pr=localProfile();
   const brand=((PROF&&PROF.brand)||pr.brand||"").trim();
+  const ownLogo=(PROF&&PROF.logo)||pr.logo||"";
+  /* ডিফল্ট NeXGO লোগোতেই নাম ও ট্যাগলাইন আছে — নিচে আবার "NexGo" /
+     "NexGo Tour Manager" লিখলে একই জিনিস বারবার হয়, তাই লেখা দুটোই
+     লুকানো থাকে। নিজের লোগো বসালে প্রতিষ্ঠানের নাম একবার দেখায়। */
   $("loginBrand").textContent=brand||"ট্যুর হিসাব";
-  $("loginSub").textContent=brand?"NexGo Tour Manager":"ট্যুর বাস বুকিং ও হিসাব";
+  $("loginBrand").hidden=!ownLogo;
+  $("loginSub").hidden=true;
   const lg=$("loginLogo");lg.innerHTML="";
-  const logo=(PROF&&PROF.logo)||pr.logo||DEFAULT_LOGO;
+  const logo=ownLogo||DEFAULT_LOGO;
   if(logo){const im=document.createElement("img");im.src=safeImgSrc(logo);im.alt="লোগো";lg.append(im)}
   else lg.textContent=initial(brand||"ট্যুর হিসাব");
 }
@@ -5531,7 +5537,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-20-logo-final";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-logo-cleanup";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -6102,6 +6108,8 @@ boot();
 function openDrawer(){
   if(typeof applyPermissionVisibility==="function")applyPermissionVisibility();
   const b=B("brand");$("dBrand").textContent=b||"ট্যুর হিসাব";
+  /* সাইডবারেও লোগোর পাশে আবার নাম নয় — নিজের লোগো থাকলেই নাম দেখায় */
+  $("dBrand").hidden=!(typeof PROF!=="undefined"&&PROF&&PROF.logo);
   const av=$("dAv");av.innerHTML="";
   {const im=document.createElement("img");im.src=logoSrc();im.alt="লোগো";av.append(im)}
   $("drawerWrap").hidden=false;
