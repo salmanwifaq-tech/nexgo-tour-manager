@@ -842,6 +842,28 @@ small{line-height:1.45}
 :root[data-theme="dark"] #pinLock .loginLinks a,:root[data-theme="dark"] #pinLock .loginLink{color:#8fceaa}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pinLock .loginBox .btn:not(.o){background:#1d7a4c;color:#fff}:root:not([data-theme="light"]) #pinLock .loginLinks a,:root:not([data-theme="light"]) #pinLock .loginLink{color:#8fceaa}}
 #tk,#pdf{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif}
+
+/* ট্রিপ-কেন্দ্রিক গঠন: পর্দার উপরে ট্রিপের বার, ট্রিপ বদলানোর তালিকা */
+.tripBar{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tea);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.tripBar .tbMain{flex:1;min-width:0}
+.tripBar .tbName{font-size:19px;font-weight:700;line-height:1.35;overflow-wrap:break-word}
+.tripBar .tbMeta{color:var(--mute);font-size:13.5px;margin-top:2px}
+.tripBar .tbChip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;background:var(--tea2);color:var(--tea)}
+.tripBar .tbChip.ended{background:var(--amber2);color:var(--amber)}
+.tripBar .tbBtn{flex:none;min-height:44px;padding:0 14px;border-radius:11px;border:1.5px solid var(--tea);background:none;color:var(--tea);font-weight:700;cursor:pointer;font-family:inherit;font-size:14.5px}
+.tripBar.ended{border-left-color:var(--amber)}
+.tripGroup{font-size:15px;font-weight:700;margin:16px 0 8px}
+.tripGroup:first-child{margin-top:2px}
+#tripPicker{position:fixed;inset:0;z-index:55}
+#tripPicker .tpScrim{position:absolute;inset:0;background:rgba(10,25,16,.45)}
+#tripPicker .tpBox{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;max-height:86%;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#tripPicker h2{margin:0 0 4px}
+.tpRow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tpRow.on{border-color:var(--tea);border-width:1.5px}
+.tpRow b{display:block;font-size:15.5px}
+.tpRow small{color:var(--mute);font-size:13px}
+.tpRow .tpSold{flex:none;text-align:right;font-size:13px;color:var(--mute)}
+#tripPicker details>summary{cursor:pointer;color:var(--mute);font-size:14px;margin:10px 0 8px}
 </style>
 </head>
 <body>
@@ -1171,6 +1193,7 @@ small{line-height:1.45}
 
 <!-- ২. হিসাব -->
 <div class="view" id="v-cost">
+  <div class="tripBar" data-tripbar></div>
   <div class="empty">আগে "ট্রিপ" ট্যাব থেকে একটি ট্রিপ বাছুন বা নতুন তৈরি করুন।</div>
   <div class="content">
     <div class="card" id="draftBar" hidden>
@@ -1255,6 +1278,7 @@ small{line-height:1.45}
 
 <!-- ৩. সিট -->
 <div class="view" id="v-seats">
+  <div class="tripBar" data-tripbar></div>
   <div class="empty">আগে "ট্রিপ" ট্যাব থেকে একটি ট্রিপ বাছুন।</div>
   <div class="content">
     <div class="addBar" id="addBar" hidden><span id="addTxt"></span><button id="addDone" type="button">শেষ করুন</button></div>
@@ -1275,6 +1299,7 @@ small{line-height:1.45}
 
 <!-- ৪. যাত্রী -->
 <div class="view" id="v-people">
+  <div class="tripBar" data-tripbar></div>
   <div class="empty">আগে "ট্রিপ" ট্যাব থেকে একটি ট্রিপ বাছুন।</div>
   <div class="content">
     <div class="stats" id="peopleStats">
@@ -1319,6 +1344,7 @@ small{line-height:1.45}
 </div>
 
 <div class="view" id="v-summary">
+  <div class="tripBar" data-tripbar></div>
   <div class="empty">আগে "ট্রিপ" ট্যাব থেকে একটি বাস বাছুন।</div>
   <div class="content">
     <div class="hero" id="summaryHero">
@@ -1422,6 +1448,12 @@ small{line-height:1.45}
   <button type="button" data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>আরও</button>
 </nav>
 
+<div id="tripPicker" hidden><div class="tpScrim" id="tpScrim"></div><div class="tpBox" role="dialog" aria-modal="true" aria-label="ট্রিপ বদলান">
+  <h2>ট্রিপ বদলান</h2>
+  <p class="note" style="margin-top:0">যে ট্রিপে যাবেন তাতে চাপ দিন — এই পর্দাতেই থাকবেন, শুধু ট্রিপ বদলে যাবে।</p>
+  <div id="tpList"></div>
+  <button class="btn o" id="tpClose" type="button" style="margin-top:6px">বন্ধ করুন</button>
+</div></div>
 <div id="sheet" hidden>
   <div class="scrim" id="scrim"></div>
   <div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="যাত্রীর তথ্য"></div>
@@ -1705,6 +1737,7 @@ function renderHead(){
   $("hTitle").textContent=S&&S.title?S.title:"ট্যুর হিসাব";
   const parts=[];if(S&&B("brand"))parts.push(B("brand"));if(S&&S.date)parts.push(fullDate(S.date)+(S.time?" "+timeBn(S.time):""));if(S&&routeLabel(S))parts.push(routeLabel(S));if(S)parts.push(tourTypeLbl(S));parts.push(cur?syncTxt:"খসড়া (এখনও সংরক্ষিত নয়)");
   $("hSub").textContent=parts.join(" · ");setAv();$("hSub").classList.toggle("w",syncWarn);
+  if(typeof renderTripBars==="function")renderTripBars();
 }
 
 /* ---------- stores ---------- */
@@ -1837,6 +1870,7 @@ function bookerInfo(){
 }
 function addPerson(seats){
   if(!permGuard("pax","যাত্রী যোগ করার"))return null;
+  if(typeof curTripEnded==="function"&&curTripEnded()){toast("এই ট্রিপ শেষ হয়ে গেছে — নতুন বুকিং দেওয়া যাবে না। বাকি টাকা জমা, খরচ ও রিপোর্ট চলবে।");return null}
   const bk=bookerInfo();
   /* খসড়া বুকিং: নাম, ওঠার স্থান (ডিফল্ট নেই), লিঙ্গ ও WhatsApp নম্বর
      না দিলে বুকিং সম্পূর্ণ হবে না এবং কিছুই সেভ হবে না */
@@ -2263,12 +2297,105 @@ function renderTrips(){
     }else d.textContent="লোড হচ্ছে…";
     box.append(d);renderDash();return;
   }
-  const n=new Date(),td=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  const td=isoDate(new Date());
   const cmp=(a,b)=>(a.date||"9999").localeCompare(b.date||"9999")||(a.serial||999)-(b.serial||999)||(a.time||"").localeCompare(b.time||"");
-  const up=TRIPS.filter(t=>!t.date||t.date>=td).sort(cmp),past=TRIPS.filter(t=>t.date&&t.date<td).sort((a,b)=>cmp(b,a));
+  const today=TRIPS.filter(t=>t.date===td).sort(cmp);
+  const up=TRIPS.filter(t=>!t.date||t.date>td).sort(cmp);
+  const past=TRIPS.filter(t=>t.date&&t.date<td).sort((a,b)=>cmp(b,a));
   const group=(arr,host)=>{let last="\u0000";arr.forEach(t=>{if((t.date||"")!==last){last=t.date||"";const h=document.createElement("div");h.className="dh";h.textContent=t.date?fullDate(t.date)+" ("+new Date(t.date+"T00:00:00").toLocaleDateString("bn-BD",{weekday:"long"})+")":"তারিখ ছাড়া";host.append(h)}host.append(tripCard(t))})};
-  group(up,box);renderDash();
-  if(past.length){const d=document.createElement("details");d.style.marginTop="8px";const sm=document.createElement("summary");sm.textContent="আগের বাস ("+bn(past.length)+")";sm.style.cssText="cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:8px";d.append(sm);group(past,d);box.append(d)}
+  const section=(title,arr)=>{if(!arr.length)return;const h=document.createElement("div");h.className="tripGroup";h.textContent=title+" ("+bn(arr.length)+")";box.append(h);group(arr,box)};
+  section("আজকের ট্রিপ",today);
+  section("আসন্ন ট্রিপ",up);
+  if(!today.length&&!up.length){const p=document.createElement("p");p.className="note";p.textContent="আসন্ন ট্রিপ নেই — নতুন ট্রিপ তৈরি করুন।";box.append(p)}
+  renderDash();
+  if(past.length){const d=document.createElement("details");d.style.marginTop="8px";const sm=document.createElement("summary");sm.textContent="শেষ হওয়া ট্রিপ ("+bn(past.length)+") — বুকিং বন্ধ, হিসাব দেখা যাবে";sm.style.cssText="cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:8px";d.append(sm);group(past,d);box.append(d)}
+}
+
+/* ---------- ট্রিপ-কেন্দ্রিক গঠন (শুধু সাজানো; হিসাব/বুকিং/সিঙ্কের লজিক একই) ---------- */
+function tripEnded(t){return !!(t&&t.date&&t.date<isoDate(new Date()))}
+function curTripEnded(){return !!(cur&&S&&tripEnded(S))}
+function tripWhenLbl(t){
+  if(!t||!t.date)return "";
+  const td=isoDate(new Date());
+  return t.date<td?"শেষ হয়ে গেছে":t.date===td?"আজকের ট্রিপ":"আসন্ন";
+}
+function renderTripBars(){
+  document.querySelectorAll("[data-tripbar]").forEach(bar=>{
+    bar.innerHTML="";
+    const main=document.createElement("div");main.className="tbMain";
+    const name=document.createElement("div");name.className="tbName";
+    const meta=document.createElement("div");meta.className="tbMeta";
+    const btn=document.createElement("button");btn.type="button";btn.className="tbBtn";
+    if(!cur||!S){
+      bar.classList.remove("ended");
+      name.textContent="কোনো ট্রিপ বাছা হয়নি";
+      meta.textContent="ট্রিপ তালিকা থেকে একটি ট্রিপ বাছুন — সিট, যাত্রী ও হিসাব সেই ট্রিপেরই হবে।";
+      btn.textContent="ট্রিপ বাছুন";btn.onclick=()=>go("trips");
+    }else{
+      const ended=curTripEnded();
+      bar.classList.toggle("ended",ended);
+      name.textContent=S.title||routeLabel(S)||"নামহীন ট্রিপ";
+      const chip=document.createElement("span");chip.className="tbChip"+(ended?" ended":"");chip.textContent=tripWhenLbl(S);
+      if(chip.textContent)name.append(chip);
+      const parts=[];
+      if(S.date)parts.push(fullDate(S.date)+(S.time?" · "+timeBn(S.time):""));
+      if(routeLabel(S)&&routeLabel(S)!==(S.title||""))parts.push(routeLabel(S));
+      parts.push(tourTypeLbl(S));
+      if(ended)parts.push("নতুন বুকিং বন্ধ — বাকি টাকা জমা, খরচ ও রিপোর্ট চলবে");
+      meta.textContent=parts.filter(Boolean).join(" · ");
+      btn.textContent="ট্রিপ বদলান";btn.onclick=()=>openTripPicker();
+    }
+    main.append(name,meta);bar.append(main,btn);
+  });
+  const note=$("seatNote");
+  if(note)note.textContent=curTripEnded()
+    ?"এই ট্রিপ শেষ হয়ে গেছে — নতুন বুকিং দেওয়া যাবে না। বসানো সিটে ট্যাপ করলে যাত্রীর তথ্য ও বাকি টাকা জমা চলবে।"
+    :"খালি সিটে ট্যাপ করলে নতুন যাত্রী যোগ হবে; বসানো সিটে ট্যাপ করলে তার তথ্য খুলবে।";
+}
+function openTripPicker(){
+  const box=$("tpList");box.innerHTML="";
+  const td=isoDate(new Date());
+  const cmp=(a,b)=>(a.date||"9999").localeCompare(b.date||"9999")||(a.serial||999)-(b.serial||999)||(a.time||"").localeCompare(b.time||"");
+  const row=t=>{
+    const b=document.createElement("button");b.type="button";b.className="tpRow"+(t.id===cur?" on":"");
+    const l=document.createElement("div");
+    const nm=document.createElement("b");nm.textContent=(t.title||routeLabel(t)||"নামহীন ট্রিপ")+(t.id===cur?" ✓ চলতি":"");
+    const sm=document.createElement("small");
+    sm.textContent=[t.date?fullDate(t.date)+(t.time?" · "+timeBn(t.time):""):"তারিখ ছাড়া",routeLabel(t)!==(t.title||"")?routeLabel(t):"",tripWhenLbl(t)].filter(Boolean).join(" · ");
+    l.append(nm,sm);
+    const total=seatsOf(layoutRows(t.layout,hostSeatOf(t))).length,sold=t.sold||0;
+    const r=document.createElement("div");r.className="tpSold";
+    r.textContent="বিক্রি "+bn(sold)+"/"+bn(total);
+    b.append(l,r);
+    b.onclick=()=>{
+      $("tripPicker").hidden=true;
+      const on=document.querySelector(".view.on"),tab=on?on.id.replace(/^v-/,""):"seats";
+      if(t.id!==cur)openTrip(t.id);
+      go(["seats","people","cost","summary"].includes(tab)?tab:"seats");
+    };
+    return b;
+  };
+  const section=(title,arr,host)=>{if(!arr.length)return;const h=document.createElement("div");h.className="tripGroup";h.textContent=title+" ("+bn(arr.length)+")";host.append(h);arr.forEach(t=>host.append(row(t)))};
+  section("আজকের ট্রিপ",TRIPS.filter(t=>t.date===td).sort(cmp),box);
+  section("আসন্ন ট্রিপ",TRIPS.filter(t=>!t.date||t.date>td).sort(cmp),box);
+  const past=TRIPS.filter(t=>t.date&&t.date<td).sort((a,b)=>cmp(b,a));
+  if(past.length){const d=document.createElement("details");const sm=document.createElement("summary");sm.textContent="শেষ হওয়া ট্রিপ ("+bn(past.length)+")";d.append(sm);past.forEach(t=>d.append(row(t)));box.append(d)}
+  if(!TRIPS.length){const p=document.createElement("p");p.className="note";p.textContent="এখনো কোনো ট্রিপ নেই।";box.append(p)}
+  $("tripPicker").hidden=false;
+}
+$("tpClose").onclick=()=>{$("tripPicker").hidden=true};
+$("tpScrim").onclick=()=>{$("tripPicker").hidden=true};
+/* নিচের মেনু: ট্রিপের ভেতরে থাকলে শুধু ট্রিপের ট্যাব, বাইরে ট্রিপ ও আরও */
+const TRIP_TABS=["seats","people","cost","summary"];
+function navContextOk(t){
+  const on=document.querySelector(".view.on"),tab=on?on.id.replace(/^v-/,""):"trips";
+  if(TRIP_TABS.includes(tab))return t==="trips"||TRIP_TABS.includes(t);
+  return t==="trips"||t==="more";
+}
+function updateNav(){
+  document.querySelectorAll("nav button[data-t]").forEach(b=>{
+    b.style.display=((typeof tabVisible!=="function"||tabVisible(b.dataset.t))&&navContextOk(b.dataset.t))?"":"none";
+  });
 }
 function renderItems(){
   const box=$("items");box.innerHTML="";if(!S)return;
@@ -3376,6 +3503,7 @@ function go(t){
   if(!TABS.includes(t)||(typeof tabVisible==="function"&&!tabVisible(t)))t="trips";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(typeof updateNav==="function")updateNav();
   try{if(location.hash!=="#"+t)location.hash=t}catch(e){}
   if(t==="contacts")renderContacts();
   if(t==="trips")renderDash();
@@ -4260,9 +4388,9 @@ function applyPermissionVisibility(){
   if(costMore){const note=costMore.querySelector("p.note");if(note)note.style.display=sup?"":"none"}
 
   /* Seats / people */
-  show("qd",can("pax"));
+  show("qd",can("pax")&&!(typeof curTripEnded==="function"&&curTripEnded()));
   show("qdNote",can("pax")&&typeof qd!=="undefined"&&qd!==null);
-  show("addP",can("pax"));
+  show("addP",can("pax")&&!(typeof curTripEnded==="function"&&curTripEnded()));
   show("peopleStats",payFinance);
   show("dueCard",can("pay")||can("msg"));
   show("bcCard",can("msg"));
@@ -4292,7 +4420,7 @@ function applyPermissionVisibility(){
   show("contactFormCard",contactEdit);
 
   /* Bottom menu; redirect away from a screen that has become unavailable. */
-  document.querySelectorAll("nav button[data-t]").forEach(b=>showEl(b,tabVisible(b.dataset.t)));
+  document.querySelectorAll("nav button[data-t]").forEach(b=>showEl(b,tabVisible(b.dataset.t)&&(typeof navContextOk!=="function"||navContextOk(b.dataset.t))));
   try{applyFeatureVisibility()}catch(e){}
   const on=document.querySelector(".view.on");
   const curTab=on?on.id.replace(/^v-/,""):"trips";
@@ -5556,7 +5684,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-20-login-design";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-trip-structure";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
