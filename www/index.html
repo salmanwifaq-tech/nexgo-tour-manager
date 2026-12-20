@@ -785,34 +785,50 @@ label{font-weight:600}
 .note{line-height:1.55}
 small{line-height:1.45}
 
-/* ===== লগইন ও প্রথম সেটআপ ===== */
-#pinLock{background:var(--bg);padding:18px}
-#pinLock .loginBox{max-width:420px;width:100%;max-height:94dvh;overflow-y:auto;text-align:left;border-radius:18px;padding:28px 24px 24px;box-shadow:0 8px 30px rgba(20,40,28,.10)}
-.loginBrand{text-align:center;margin-bottom:20px}
-.loginLogo{width:236px;max-width:82%;height:auto;min-height:44px;margin:0 auto 12px;background:#fff;border-radius:12px;padding:8px 12px;color:var(--tea);display:flex;align-items:center;justify-content:center;font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:34px;font-weight:700;overflow:hidden}
+/* ===== লগইন ও প্রথম সেটআপ — প্রফেশনাল, পরিষ্কার ===== */
+#pinLock{background:var(--bg);padding:24px 18px;overflow:hidden}
+#pinLock::before,#pinLock::after{content:"";position:absolute;border:1.5px solid var(--line);border-radius:50%;pointer-events:none}
+#pinLock::before{width:420px;height:420px;top:-240px;right:-160px}
+#pinLock::after{width:300px;height:300px;bottom:-190px;left:-130px}
+#pinLock .loginBox{position:relative;max-width:440px;width:100%;max-height:94dvh;overflow-y:auto;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;padding:38px 34px 26px;box-shadow:0 18px 44px rgba(38,35,29,.10)}
+#pinLock .loginBox::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:64px;height:4px;border-radius:0 0 6px 6px;background:#e67e22}
+.loginBrand{text-align:center;margin-bottom:6px}
+.loginLogo{width:252px;max-width:86%;height:auto;min-height:44px;margin:0 auto;background:#fff;border-radius:12px;padding:6px 10px;color:var(--tea);display:flex;align-items:center;justify-content:center;font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:34px;font-weight:700;overflow:hidden}
 .loginLogo img{width:100%;height:auto;max-height:96px;object-fit:contain;display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .loginLogo{color:#0e1912}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .loginLogo{color:#0e1912}:root:not([data-theme="light"]) #pinLock .loginBox{background:var(--card)}}
 :root[data-theme="dark"] .loginLogo{color:#0e1912}
-.loginBrand h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:27px;line-height:1.25;margin:0;color:var(--ink)}
+:root[data-theme="dark"] #pinLock .loginBox{background:var(--card)}
+.loginBrand h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:27px;line-height:1.25;margin:10px 0 0;color:var(--ink)}
 .loginBrand p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
-.loginBox h2{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:21px;margin:0 0 6px;color:var(--ink)}
-.loginBox .lead{color:var(--mute);font-size:14.5px;margin:0 0 16px;line-height:1.55}
-.loginBox label{font-size:14px;font-weight:600;color:var(--ink);margin:12px 0 5px}
-#pinLock .loginBox input{font-size:16.5px;letter-spacing:0;text-align:left;margin:0;padding:13px 14px;border-radius:12px;background:var(--card);min-height:52px}
+#pinLock .loginBox h2{justify-content:center;text-align:center;font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:23px;margin:18px 0 4px;color:var(--ink);text-align:center}
+.loginBox .lead{color:var(--mute);font-size:14.5px;margin:0 0 20px;line-height:1.55;text-align:center}
+.loginBox label{font-size:13.5px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+#pinLock .loginBox input{font-size:16.5px;letter-spacing:0;text-align:left;margin:0;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:#fbfaf6;min-height:54px;transition:border-color .15s,box-shadow .15s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pinLock .loginBox input{background:var(--bg)}}
+:root[data-theme="dark"] #pinLock .loginBox input{background:var(--bg)}
+#pinLock .loginBox input:focus{outline:none;border-color:var(--tea);box-shadow:0 0 0 3px var(--tea2)}
+#pinLock .loginBox input::placeholder{color:var(--mute);opacity:.75}
 #pinLock .loginBox input.pinInput{text-align:center;font-size:28px;letter-spacing:10px;font-weight:700}
 #pinLock .loginBox input.txt{text-transform:none}
-.loginBox .btn{min-height:54px;font-size:16.5px;margin-top:16px;border-radius:13px}
+.loginBox .btn{min-height:56px;font-size:17px;font-weight:700;margin-top:20px;border-radius:13px;letter-spacing:.2px;transition:filter .15s,transform .05s}
+.loginBox .btn:hover{filter:brightness(1.07)}
+.loginBox .btn:active{transform:scale(.99)}
 .loginLinks{text-align:center;margin-top:14px;font-size:14.5px}
 .loginLinks a,.loginLink{color:var(--tea);font-weight:600;text-decoration:none;background:none;border:0;cursor:pointer;font:inherit;padding:6px}
-.loginAlt{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.loginLinks a:hover,.loginLink:hover{text-decoration:underline}
+.loginAlt{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
 .loginAlt .btn{margin-top:8px;min-height:48px;font-size:15px}
+#loginServerVer2{text-align:center}
 .loginWho{text-align:center;background:var(--tea2);border-radius:13px;padding:12px;margin-bottom:14px}
 .loginWho b{display:block;font-size:17px}.loginWho small{color:var(--mute);font-size:13.5px}
 .setupSteps{display:flex;gap:6px;margin:0 0 18px}
 .setupSteps span{flex:1;height:5px;border-radius:99px;background:var(--line)}
 .setupSteps span.on{background:var(--tea)}
-.setupStepNo{color:var(--mute);font-size:13px;font-weight:700;margin-bottom:4px}
+.setupStepNo{color:var(--mute);font-size:13px;font-weight:700;margin-bottom:4px;text-align:center}
 .loginBox .err{min-height:0}
+.loginBox .err:not(:empty){background:#fdecea;border:1px solid #f3c6c2;color:#8f1d17;border-radius:11px;padding:10px 13px;margin-top:14px;font-size:14px;line-height:1.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .loginBox .err:not(:empty){background:#3a201d;border-color:#5c3530;color:#ffb4a8}}
+:root[data-theme="dark"] .loginBox .err:not(:empty){background:#3a201d;border-color:#5c3530;color:#ffb4a8}
 #pinLock [hidden]{display:none!important}
 #pinLock .btn.o{color:var(--ink)}
 :root[data-theme="dark"] .btn.o{color:var(--ink)}
@@ -820,8 +836,11 @@ small{line-height:1.45}
 .loginBox .err:empty{display:none}
 .superAcct{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:16px;background:var(--bg)}
 .superAcct h3{margin:0 0 4px;font-size:16.5px}
-@media(max-width:420px){#pinLock{padding:10px}#pinLock .loginBox{padding:24px 18px 20px;border-radius:16px}.loginLogo{width:212px;font-size:30px}}
-
+@media(max-width:480px){#pinLock{padding:14px 12px}#pinLock .loginBox{padding:30px 22px 22px;border-radius:18px}.loginLogo{width:224px;font-size:30px}.loginBox h2{font-size:21px}}
+@media(min-width:900px){#pinLock .loginBox{max-width:460px;padding:42px 40px 28px}}
+:root[data-theme="dark"] #pinLock .loginBox .btn:not(.o){background:#1d7a4c;color:#fff}
+:root[data-theme="dark"] #pinLock .loginLinks a,:root[data-theme="dark"] #pinLock .loginLink{color:#8fceaa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pinLock .loginBox .btn:not(.o){background:#1d7a4c;color:#fff}:root:not([data-theme="light"]) #pinLock .loginLinks a,:root:not([data-theme="light"]) #pinLock .loginLink{color:#8fceaa}}
 #tk,#pdf{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif}
 </style>
 </head>
@@ -876,7 +895,7 @@ small{line-height:1.45}
 
   <div id="loginMain">
     <h2>লগইন করুন</h2>
-    <p class="lead">আপনার ইমেইল দিন। সুপার অ্যাডমিন হলে PIN দিন; হোস্ট হলে সুপার অ্যাডমিনের দেওয়া কোড দিন।</p>
+    <p class="lead">সুপার অ্যাডমিন PIN দিয়ে, হোস্ট সুপার অ্যাডমিনের দেওয়া কোড দিয়ে লগইন করুন।</p>
     <label for="hostEmail">ইমেইল</label>
     <input id="hostEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com">
     <label for="hostCode">PIN / কোড</label>
@@ -5537,7 +5556,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-20-logo-cleanup";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-login-design";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
