@@ -925,7 +925,7 @@ small{line-height:1.45}
       <p class="note">গোপন কোড ঠিক থাকলে ও Sheet-এ সুপার অ্যাডমিন না থাকলেই কেবল নিচের তথ্যে সুপার অ্যাডমিন তৈরি হবে।</p>
       <label for="suName">সুপার অ্যাডমিনের নাম</label><input id="suName" type="text" autocomplete="name" placeholder="আপনার নাম">
       <label for="suEmail">ইমেইল</label><input id="suEmail" class="txt" type="email" inputmode="email" autocomplete="username" placeholder="admin@example.com">
-      <label for="suPin">PIN (৬-৮ সংখ্যা)</label><input id="suPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      <label for="suPin">PIN (৬-২০ সংখ্যা)</label><input id="suPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
       <label for="suPin2">PIN আবার দিন</label><input id="suPin2" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
       <div class="err" id="setupErr" role="alert"></div>
       <button class="btn" id="setupNext1" type="button">পরের ধাপ</button>
@@ -946,7 +946,7 @@ small{line-height:1.45}
     <h2>PIN উদ্ধার</h2>
     <p class="lead">সুপার অ্যাডমিনের জন্য: রিকভারি কোড দিন এবং নতুন PIN বসান। হোস্ট হলে এখানে কিছু করার নেই — সুপার অ্যাডমিনের কাছে নতুন কোড চান, তারপর লগইনে ফিরুন।</p>
     <label for="recIn">রিকভারি কোড</label><input id="recIn" class="txt" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase">
-    <label for="recNewPin">নতুন PIN (৬-৮ সংখ্যা)</label><input id="recNewPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+    <label for="recNewPin">নতুন PIN (৬-২০ সংখ্যা)</label><input id="recNewPin" class="pinInput" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
     <label style="display:flex;gap:8px;align-items:center;font-weight:400;font-size:14.5px;margin-top:14px"><input type="checkbox" id="recClearStaff" style="width:auto;min-height:0;margin:0"> স্টাফ PIN-ও তুলে দিন</label>
     <div class="err" id="recErr" role="alert"></div>
     <button class="btn" id="recGo" type="button">PIN রিসেট করে খুলুন</button>
@@ -1028,7 +1028,7 @@ small{line-height:1.45}
       <div class="grid">
         <div><label for="hName">হোস্টের নাম</label><input id="hName" type="text" placeholder="যেমন: রফিক ভাই"></div>
         <div><label for="hEmail">হোস্টের ইমেইল *</label><input id="hEmail" type="email" inputmode="email" placeholder="host@example.com"></div>
-        <div><label for="hCode">হোস্টের কোড (৬-১০ অক্ষর; ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hCode" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
+        <div><label for="hCode">হোস্টের কোড (৬-২০ অক্ষর; ফাঁকা রাখলে অটো তৈরি হবে)</label><input id="hCode" type="text" autocomplete="off" placeholder="যেমন: 123456"></div>
         <div><label for="hPhone">হোস্টের মোবাইল / WhatsApp নম্বর (ঐচ্ছিক)</label><input id="hPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></div>
       </div>
       <h3 class="permHead">অনুমতি — টগল অন/অফ করুন</h3><p class="permNote">যে টগল চালু থাকবে, এই হোস্ট শুধু সেই কাজগুলোই করতে পারবে।</p>
@@ -1054,7 +1054,7 @@ small{line-height:1.45}
       <h2 style="margin-top:0">সুপার অ্যাডমিন PIN ও স্টাফ প্রবেশাধিকার</h2>
       <p class="note" style="margin-top:0">এডমিন PIN দিলে অ্যাপ খুলতে PIN লাগবে। স্টাফ PIN দিয়ে ঢুকলে শুধু দেখা, বোর্ডিং চেক-ইন, জমা যোগ আর মেসেজ পাঠানো যাবে — ট্রিপ/যাত্রী মোছা, খরচ, প্রোফাইল, ব্যাকআপ ও লাভের হিসাব বন্ধ থাকবে। PIN না দিলে আগের মতোই সবাই সব পারবে।</p>
       <div class="grid">
-        <div><label for="pinAdmin">সুপার অ্যাডমিন PIN (৬-৮ সংখ্যা)</label><input id="pinAdmin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
+        <div><label for="pinAdmin">সুপার অ্যাডমিন PIN (৬-২০ সংখ্যা)</label><input id="pinAdmin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
         <div><label for="pinStaff">স্টাফ PIN (ঐচ্ছিক)</label><input id="pinStaff" type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN"></div>
       </div>
       <div class="btns"><button class="btn" id="pinSave" type="button">PIN সংরক্ষণ</button><button class="btn o" id="recGen" type="button">🗝️ রিকভারি কোড তৈরি/নতুন করুন</button><button class="btn o" id="pinClear" type="button">সব PIN তুলে দিন</button></div><p class="note">রিকভারি কোড লিখে নিরাপদ জায়গায় রাখুন — এডমিন PIN ভুলে গেলে লক স্ক্রিনের "PIN ভুলে গেছেন?" থেকে কোড দিয়ে নতুন PIN বসানো যাবে। নতুন কোড বানালে আগের কোড বাতিল হয়ে যাবে।</p>
@@ -1524,8 +1524,8 @@ const ROUTES={
     dests:["রাঙামাটি","সীতাকুণ্ড","বান্দরবান","খাগড়াছড়ি","সাজেক ভ্যালি","মারায়ংতং","মেরিঞ্জা ভ্যালি","তমাতঙ্গি","কক্সবাজার","সেন্টমার্টিন","সোনাদিয়া দ্বীপ","দেবতাখুম","আমিয়াখুম","নাফাখুম"]},
   custom:{label:"অন্য রুট",from:"",to:"",stops:[],dests:[]}
 };
-const ROUTE_KEYS=["sylhet","ctg","custom"];const META=["title","date","items","pax","lastN","disc","dec","lastRows","brand","tag","contact","color","mode","serial","time","coach","reg","route","from","to","startC","endC","fare","btype","layout","gadi","hostSeat","stops","sold","dest","stimes","childPct","grpPct","log","tourType","ebDate","ebPct","ebAmt","coupons","agentComm","commPaid","mealAdj"];
-const DEFM={title:"",date:"",items:[],pax:44,lastN:4,disc:0,dec:0,lastRows:"K",brand:"",tag:"",contact:"",color:"green",mode:"simple",serial:0,time:"",coach:"",reg:"",route:"",from:"",to:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",stops:[],sold:0,dest:"",stimes:{},childPct:50,grpPct:0,log:[],tourType:"",ebDate:"",ebPct:0,ebAmt:0,coupons:[],agentComm:0,commPaid:{},mealAdj:0};
+const ROUTE_KEYS=["sylhet","ctg","custom"];const META=["title","date","items","pax","lastN","disc","dec","lastRows","brand","tag","contact","color","mode","serial","time","coach","reg","route","from","to","startC","endC","fare","btype","layout","gadi","hostSeat","stops","sold","dest","stimes","childPct","grpPct","log","tourType","ebDate","ebPct","ebAmt","coupons","agentComm","commPaid","mealAdj","corpVehicle","corpPax","corpPkg"];
+const DEFM={title:"",date:"",items:[],pax:44,lastN:4,disc:0,dec:0,lastRows:"K",brand:"",tag:"",contact:"",color:"green",mode:"simple",serial:0,time:"",coach:"",reg:"",route:"",from:"",to:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",stops:[],sold:0,dest:"",stimes:{},childPct:50,grpPct:0,log:[],tourType:"",ebDate:"",ebPct:0,ebAmt:0,coupons:[],agentComm:0,commPaid:{},mealAdj:0,corpVehicle:"",corpPax:0,corpPkg:0};
 const dfl=k=>{const v=DEFM[k];return(v&&typeof v==="object")?JSON.parse(JSON.stringify(v)):v};
 function readMeta(m){const o={};META.forEach(k=>{let v=m?m[k]:undefined;if(v===undefined||v===null)v=dfl(k);if(k==="items")v=Array.isArray(v)?unpackItems(v):[];o[k]=v});if(!o.gadi)o.gadi=o.reg||o.coach||"";return o}
 function newMeta(o){const m=readMeta({...o});if(!o.items)m.items=DEFITEMS.map(x=>[x[0],0]);if(o.disc===undefined)m.disc=200;return{...m,items:packItems(m.items),ts:Date.now()}}
@@ -1553,9 +1553,16 @@ const stTime=nm=>nm?timeBn(((S&&S.stimes)||{})[sk(nm)]||""):"";
 const isoDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const stOf=p=>(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked";
 const stRank={booked:0,hold:1,cancel:2,wait:3};
-const tourTypeOf=t=>t&&t.tourType==="relax"?"relax":t&&t.tourType==="day"?"day":((t&&t.people||[]).some(x=>(x.room||"").trim())?"relax":"day");
+const tourTypeOf=t=>t&&t.tourType==="relax"?"relax":t&&t.tourType==="corporate"?"corporate":t&&t.tourType==="day"?"day":((t&&t.people||[]).some(x=>(x.room||"").trim())?"relax":"day");
 const isRelax=()=>tourTypeOf(S)==="relax";
-const tourTypeLbl=t=>tourTypeOf(t)==="relax"?"রিল্যাক্স ট্যুর":"ডে ট্যুর";
+const isCorp=t=>tourTypeOf(t||S)==="corporate";
+const tourTypeLbl=t=>tourTypeOf(t)==="relax"?"রিল্যাক্স ট্যুর":tourTypeOf(t)==="corporate"?"কর্পোরেট ট্যুর":"ডে ট্যুর";
+/* কর্পোরেট: মোট প্যাকেজ ÷ জনসংখ্যা = জনপ্রতি বণ্টন; সেটাই ইভেন্ট ফি */
+const corpPerPerson=o=>{const p=Math.round(num(o&&o.corpPax)),k=num(o&&o.corpPkg);return(p>0&&k>0)?Math.round(k/p*100)/100:0};
+function corpSyncFare(o){if(!o||tourTypeOf(o)!=="corporate")return;const pp=corpPerPerson(o);if(pp>0)o.fare=pp;
+  if(Array.isArray(o.items)){const nm="কর্পোরেট প্যাকেজ ("+((LAYOUTS[o.corpVehicle||o.layout]||{}).label||"গাড়ি")+")";
+    const ix=o.items.findIndex(i=>String(i[0]||"").indexOf("কর্পোরেট প্যাকেজ")===0);
+    if(ix>=0){o.items[ix][0]=nm;o.items[ix][1]=num(o.corpPkg)}else if(num(o.corpPkg)>0)o.items.unshift([nm,num(o.corpPkg)]);}}
 const seatOwner=id=>{if(!S)return null;let b=null;S.people.forEach(p=>{if(stOf(p)!=="wait"&&p.seats.includes(id)&&(!b||stRank[stOf(p)]<stRank[stOf(b)]))b=p});return b};
 const liveOwner=id=>{const o=seatOwner(id);return o&&stOf(o)==="booked"?o:null};
 const bookedSeats=()=>[...new Set(S.people.filter(p=>stOf(p)==="booked").flatMap(p=>p.seats))];
@@ -2042,9 +2049,9 @@ const timeBn=t=>{if(!t)return"";const m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)retur
 const routeLabel=t=>{const r=ROUTES[t.route],cu=!r||t.route==="custom";if(t.dest)return(cu?(t.from||"ঢাকা"):(r.from||"ঢাকা"))+" → "+t.dest;if(!cu)return r.label;return(t.from&&t.to)?t.from+" → "+t.to:""};
 const busLine=()=>S?[S.time?timeBn(S.time):"",S.gadi||S.reg||S.coach||"",routeLabel(S)].filter(Boolean).join(" · "):"";
 const TA="font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%";
-const blankBus=()=>({dest:"",route:"",date:"",time:"",serial:0,coach:"",reg:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",from:"",to:"",stops:[],tourType:"day"});
+const blankBus=()=>({dest:"",route:"",date:"",time:"",serial:0,coach:"",reg:"",startC:"",endC:"",fare:0,btype:"",layout:"k45",gadi:"",hostSeat:"",from:"",to:"",stops:[],tourType:"day",corpVehicle:"",corpPax:0,corpPkg:0});
 let NB=blankBus();
-const BUSF=[["route","রুট (কোথা থেকে–কোথায়) *","route"],["dest","গন্তব্য","dest"],["date","তারিখ *","date"],["fare","ইভেন্ট ফি (জনপ্রতি টাকা) *","num"],["layout","সিট প্ল্যান","layout"],["tourType","ট্যুরের ধরন","tour"],["time","ছাড়ার সময়","time"],["gadi","গাড়ির নম্বর","text"],["hostSeat","হোস্টের সিট (চাইলে বদলান)","host"]];
+const BUSF=[["route","রুট (কোথা থেকে–কোথায়) *","route"],["dest","গন্তব্য","dest"],["date","তারিখ *","date"],["tourType","ট্যুরের ধরন","tour"],["fare","ইভেন্ট ফি (জনপ্রতি টাকা) *","num"],["layout","সিট প্ল্যান","layout"],["time","ছাড়ার সময়","time"],["gadi","গাড়ির নম্বর","text"],["hostSeat","হোস্টের সিট (চাইলে বদলান)","host"]];
 function busForm(host,o,onchg,editMode){
   host.innerHTML="";
   const g=document.createElement("div");g.className="grid";
@@ -2060,8 +2067,8 @@ function busForm(host,o,onchg,editMode){
       el=document.createElement("select");el.innerHTML='<option value="">— বেছে নিন —</option>'+ROUTE_KEYS.map(x=>`<option value="${x}">${esc(ROUTES[x].label)}</option>`).join("");el.value=o.route||"";
       el.onchange=()=>{o.route=el.value;o.dest="";const r=ROUTES[o.route];if(r){o.from=r.from;o.to=r.to;if(o.route!=="custom")o.stops=[...r.stops]}onchg(true);if(o.route==="custom")setTimeout(()=>{const f=host.querySelector('[data-k="from"]');if(f){f.scrollIntoView({behavior:"smooth",block:"center"});f.focus()}},60)};
     }else if(type==="tour"){
-      el=document.createElement("select");el.innerHTML='<option value="day">ডে ট্যুর (রুম সেটাপ ছাড়া)</option><option value="relax">রিল্যাক্স ট্যুর (রুম সেটাপ সহ)</option>';el.value=tourTypeOf(o);
-      el.onchange=()=>{o.tourType=el.value;onchg(true)};
+      el=document.createElement("select");el.innerHTML='<option value="day">ডে ট্যুর (রুম সেটাপ ছাড়া)</option><option value="relax">রিল্যাক্স ট্যুর (রুম সেটাপ সহ)</option><option value="corporate">কর্পোরেট ট্যুর (গাড়ির পুরো প্যাকেজ, জনপ্রতি বণ্টন)</option>';el.value=tourTypeOf(o);
+      el.onchange=()=>{o.tourType=el.value;if(el.value==="corporate"){if(!o.corpVehicle)o.corpVehicle=o.layout||"k45";o.layout=o.corpVehicle;if(!num(o.corpPax))o.corpPax=seatsOf(layoutRows(o.layout,"none")).length;corpSyncFare(o)}onchg(true)};
     }else if(type==="host"){
       el=document.createElement("select");
       const all=seatsOf(layoutRows(o.layout,"none"));
@@ -2073,12 +2080,40 @@ function busForm(host,o,onchg,editMode){
       el.onchange=()=>{o.layout=el.value;onchg(true)};
     }else{
       el=document.createElement("input");el.type=type==="date"?"date":type==="time"?"time":"text";if(type==="num")el.inputMode="decimal";
-      el.value=(type==="num"&&!o[k])?"":(o[k]||"");el.dataset.k=k;if(k==="fare")el.placeholder="যেমন: ৩০০০ (অবশ্যই দিতে হবে)";if(k==="gadi")el.placeholder="যেমন: ঢাকা মেট্রো-ব ১১-২২৩৩";
+      el.value=(type==="num"&&!o[k])?"":(o[k]||"");el.dataset.k=k;if(k==="fare"){el.placeholder="যেমন: ৩০০০ (অবশ্যই দিতে হবে)";if(tourTypeOf(o)==="corporate"){corpSyncFare(o);el.value=o.fare||"";el.disabled=true;l.textContent="জনপ্রতি বণ্টন (প্যাকেজ ÷ জনসংখ্যা, অটো) *"}}if(k==="gadi")el.placeholder="যেমন: ঢাকা মেট্রো-ব ১১-২২৩৩";
       el.oninput=()=>{o[k]=type==="num"?num(el.value):el.value;onchg(false)};
     }
     el.dataset.k=k;
     if(RO)el.disabled=true;
     w.append(l,el);g.append(w);
+    /* কর্পোরেট ট্যুর: গাড়ি বাছলেই পুরো প্যাকেজ, জনসংখ্যা অনুযায়ী বণ্টন */
+    if(k==="tourType"&&tourTypeOf(o)==="corporate"){
+      const box=document.createElement("div");box.className="span";box.dataset.corpBox="1";
+      box.style.cssText="border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)";
+      const bh=document.createElement("b");bh.textContent="কর্পোরেট প্যাকেজ";box.append(bh);
+      const cg=document.createElement("div");cg.className="grid";cg.style.marginTop="8px";
+      const mk=(lbl,build)=>{const w2=document.createElement("div");const l2=document.createElement("label");l2.textContent=lbl;w2.append(l2,build());cg.append(w2);return w2};
+      const ppLine=document.createElement("p");ppLine.className="note";ppLine.dataset.corpPp="1";ppLine.style.margin="10px 0 0";
+      const showPp=()=>{const pp=corpPerPerson(o);ppLine.textContent=(num(o.corpPkg)>0&&Math.round(num(o.corpPax))>0)
+        ?"মোট প্যাকেজ ৳"+fp(num(o.corpPkg),0)+" ÷ "+bn(Math.round(num(o.corpPax)))+" জন = জনপ্রতি ৳"+fp(pp,2)
+        :"মোট প্যাকেজের টাকা ও কতজন যাবে তা দিলে জনপ্রতি বণ্টন এখানে আসবে।";
+        const fe=host.querySelector('[data-k="fare"]');if(fe)fe.value=o.fare||"";};
+      mk("গাড়ি বেছে নিন *",()=>{const s=document.createElement("select");s.dataset.k="corpVehicle";
+        s.innerHTML=Object.entries(LAYOUTS).map(([x,v])=>`<option value="${x}">${esc(v.label)}</option>`).join("");
+        s.value=o.corpVehicle||o.layout||"k45";s.disabled=RO;
+        s.onchange=()=>{o.corpVehicle=s.value;o.layout=s.value;if(!num(o.corpPax))o.corpPax=seatsOf(layoutRows(o.layout,"none")).length;corpSyncFare(o);onchg(true)};
+        return s});
+      mk("মোট প্যাকেজ (টাকা) *",()=>{const i=document.createElement("input");i.type="text";i.inputMode="decimal";i.dataset.k="corpPkg";
+        i.value=num(o.corpPkg)?o.corpPkg:"";i.placeholder="যেমন: ১,২০,০০০";i.disabled=RO;
+        i.oninput=()=>{o.corpPkg=num(i.value);corpSyncFare(o);showPp();onchg(false)};return i});
+      mk("কতজন যাবে (জন) *",()=>{const i=document.createElement("input");i.type="text";i.inputMode="numeric";i.dataset.k="corpPax";
+        i.value=num(o.corpPax)?Math.round(num(o.corpPax)):"";i.placeholder="যেমন: ৪০";i.disabled=RO;
+        i.oninput=()=>{o.corpPax=Math.round(num(i.value));corpSyncFare(o);showPp();onchg(false)};return i});
+      box.append(cg,ppLine);
+      const inc=document.createElement("p");inc.className="note";inc.style.margin="6px 0 0";
+      inc.textContent="প্যাকেজে যা যা থাকবে: বাস ভাড়া, টোল + বকশিশ, যাত্রা বিরতি, নাস্তা + দুপুরের খাবার, হোস্টিং ফি — পুরো প্যাকেজের টাকাটা খরচের তালিকায় এক লাইনে যাবে। জনসংখ্যা বদলালে জনপ্রতি হিসাব সঙ্গে সঙ্গে বদলাবে।";
+      box.append(inc);g.append(box);showPp();
+    }
     /* অন্য রুট বাছলেই রুটের ঠিক নিচে থেকে/কোথায় লেখার ঘর */
     if(k==="route"&&o.route==="custom"){
       [["from","কোথা থেকে *","যেমন: মুন্সীগঞ্জ"],["to","কোথায় *","যেমন: সাজেক"]].forEach(([kk,lbl,ph])=>{
@@ -2107,6 +2142,9 @@ function tripReqMissing(o){
   if(!String(o.route||"").trim())return{key:"route",msg:"রুট না দিলে ট্রিপ তৈরি হবে না — কোথা থেকে কোথায় যাবে তা বেছে নিন।"};
   if(o.route==="custom"&&!String(o.from||"").trim())return{key:"from",msg:"কোথা থেকে যাত্রা শুরু তা লিখুন — রুট ছাড়া ট্রিপ তৈরি হবে না।"};
   if(o.route==="custom"&&!String(o.to||"").trim())return{key:"to",msg:"কোথায় যাবেন তা লিখুন — রুট ছাড়া ট্রিপ তৈরি হবে না।"};
+  if(tourTypeOf(o)==="corporate"&&!(num(o.corpPkg)>0))return{key:"corpPkg",msg:"কর্পোরেট ট্যুরে মোট প্যাকেজের টাকা না দিলে ট্রিপ তৈরি হবে না — গাড়ি বেছে প্যাকেজের টাকা দিন।"};
+  if(tourTypeOf(o)==="corporate"&&!(Math.round(num(o.corpPax))>0))return{key:"corpPax",msg:"কর্পোরেট ট্যুরে কতজন যাবে তা না দিলে জনপ্রতি বণ্টন হবে না — জনসংখ্যা দিন।"};
+  if(tourTypeOf(o)==="corporate")corpSyncFare(o);
   if(!(num(o.fare)>0))return{key:"fare",msg:"ইভেন্ট ফি (জনপ্রতি টাকা) না দিলে ট্রিপ তৈরি হবে না — ফি ছাড়া বাকি (due) আর উত্তোলনের হিসাব পাওয়া যাবে না।"};
   return null;
 }
@@ -2323,7 +2361,7 @@ function calc(){
     const g=discGroups(c);
     $("last").textContent=g.length?(g.length===1?"৳"+fmt(g[0].price,c.d):"৳"+fmt(g[g.length-1].price,c.d)+"–"+fmt(g[0].price,c.d)):"–";
     $("seatInfo").textContent="মোট যাত্রী = সিটে বসানো "+bn(c.pax)+" জন (আলাদা লিখতে হবে না)।"+(c.evFee?" ইভেন্ট ফি জনপ্রতি ৳"+fmt(c.evFee,0)+".":"")+" ছাড় সিট ধরে যাত্রীর তথ্যে দিন।";
-    $("note").textContent=c.evFee?("ইভেন্ট ফি জনপ্রতি ৳"+fmt(c.evFee,0)+" ধরে হিসাব হচ্ছে; ছাড়ের সিটে সেই অনুযায়ী কমবে।"):(g.length&&c.F>0?`ছাড় মোট ${fmt(c.D,0)} টাকা; ছাড় ছাড়া ${bn(c.F)} জনে ভাগ হয়ে জনপ্রতি ${fmt(c.D/c.F,c.d)} টাকা করে বেশি পড়েছে।`:"");
+    $("note").textContent=isCorp()?("কর্পোরেট প্যাকেজ মোট ৳"+fmt(num(S.corpPkg),0)+" ÷ "+bn(Math.round(num(S.corpPax)))+" জন = জনপ্রতি ৳"+fmt(corpPerPerson(S),2)+" ধরে হিসাব হচ্ছে।"):c.evFee?("ইভেন্ট ফি জনপ্রতি ৳"+fmt(c.evFee,0)+" ধরে হিসাব হচ্ছে; ছাড়ের সিটে সেই অনুযায়ী কমবে।"):(g.length&&c.F>0?`ছাড় মোট ${fmt(c.D,0)} টাকা; ছাড় ছাড়া ${bn(c.F)} জনে ভাগ হয়ে জনপ্রতি ${fmt(c.D/c.F,c.d)} টাকা করে বেশি পড়েছে।`:"");
   }else{
   $("fN").textContent=bn(c.F);$("lN").textContent=bn(c.L);
   $("first").textContent=c.F>0?"৳"+fmt(c.pf,c.d):"–";
@@ -2345,6 +2383,7 @@ function mainTextSeat(c){
   l.push("","💰 খরচের বিবরণ");
   S.items.forEach(i=>l.push(`• ${i[0]} = ${fmt(num(i[1]),0)} টাকা`));
   l.push("━━━━━━━━━━━━━━━",`সর্বমোট খরচ = ${fmt(c.total,0)} টাকা`,`মোট যাত্রী = ${bn(c.pax)} জন`,"","🧮 সিট হিসাব",`${fmt(c.total,0)} ÷ ${bn(c.pax)} = ${fmt(c.base,c.d)} টাকা/জন`);
+  if(isCorp())l.push("",`🏢 কর্পোরেট প্যাকেজ: মোট ৳${fmt(num(S.corpPkg),0)} ÷ ${bn(Math.round(num(S.corpPax)))} জন = জনপ্রতি ৳${fmt(corpPerPerson(S),2)}`);
   const g=discGroups(c);
   if(g.length&&c.F>0)l.push("",`ছাড় মোট: ${g.map(x=>`${bn(x.count)}×${fmt(x.d,0)}`).join(" + ")} = ${fmt(c.D,0)} টাকা`,`${fmt(c.D,0)} ÷ ${bn(c.F)} = ${fmt(c.D/c.F,c.d)} টাকা/জন (ছাড় ছাড়া সিটে বাড়তি)`);
   l.push("━━━━━━━━━━━━━━━","📊 চূড়ান্ত হিসাব");
@@ -2361,6 +2400,7 @@ function mainText(){
   l.push("","💰 খরচের বিবরণ");
   S.items.forEach(i=>l.push(`• ${i[0]} = ${fmt(num(i[1]),0)} টাকা`));
   l.push("━━━━━━━━━━━━━━━",`সর্বমোট খরচ = ${fmt(c.total,0)} টাকা`,`মোট যাত্রী = ${bn(c.pax)} জন`,"","🧮 সিট হিসাব",`${fmt(c.total,0)} ÷ ${bn(c.pax)} = ${fmt(c.base,c.d)} টাকা/জন`);
+  if(isCorp())l.push("",`🏢 কর্পোরেট প্যাকেজ: মোট ৳${fmt(num(S.corpPkg),0)} ÷ ${bn(Math.round(num(S.corpPax)))} জন = জনপ্রতি ৳${fmt(corpPerPerson(S),2)}`);
   if(c.L>0&&c.disc>0&&c.F>0)l.push("",`লাস্ট সিটের ${bn(c.L)} জনকে ${fmt(c.disc,0)} টাকা করে ছাড়: ${bn(c.L)} × ${fmt(c.disc,0)} = ${fmt(c.L*c.disc,0)} টাকা`,`${fmt(c.L*c.disc,0)} ÷ ${bn(c.F)} = ${fmt(c.L*c.disc/c.F,c.d)} টাকা/জন`);
   l.push("━━━━━━━━━━━━━━━","📊 চূড়ান্ত হিসাব");
   if(c.F>0)l.push(`💺 ফাস্ট সিট (${bn(c.F)} জন): ${fmt(c.pf,c.d)} টাকা জনপ্রতি`);
@@ -3402,7 +3442,7 @@ $("pd").onclick=()=>doSave("pdf",$("pd"));
 $("nbCopy").onclick=()=>{
   const t=[...TRIPS].sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(!t){toast("আগে কোনো বাস নেই");return}
-  NB={...blankBus(),stimes:{...(t.stimes||{})},route:t.route||"",startC:t.startC||"",endC:t.endC||"",fare:t.fare||0,layout:t.layout||"k45",gadi:t.gadi||t.reg||t.coach||"",hostSeat:t.hostSeat||"",tourType:t.tourType||"day",from:t.from||"",to:t.to||"",stops:[...(t.stops||[])],date:t.date||""};
+  NB={...blankBus(),stimes:{...(t.stimes||{})},route:t.route||"",startC:t.startC||"",endC:t.endC||"",fare:t.fare||0,layout:t.layout||"k45",gadi:t.gadi||t.reg||t.coach||"",hostSeat:t.hostSeat||"",tourType:t.tourType||"day",from:t.from||"",to:t.to||"",stops:[...(t.stops||[])],date:t.date||"",corpVehicle:t.corpVehicle||"",corpPax:t.corpPax||0,corpPkg:t.corpPkg||0};
   renderNB();toast("আগের বাসের তথ্য বসানো হয়েছে");
 };
 $("nbAdd").onclick=async()=>{
@@ -3410,8 +3450,9 @@ $("nbAdd").onclick=async()=>{
   if(!canTripCreate()){toast("ট্রিপ তৈরির অনুমতি নেই — সুপার অ্যাডমিনের কাছে অনুমতি চান।");return}
   if(!tripReqCheck(NB,"#nbForm"))return;
   const o={...NB};o.mode="seat";o.title=$("nbTitle").value.trim()||routeLabel(o)||"নতুন বাস";
+  if(tourTypeOf(o)==="corporate"){corpSyncFare(o);o.pax=Math.round(num(o.corpPax))||o.pax;o.items=[["কর্পোরেট প্যাকেজ ("+((LAYOUTS[o.corpVehicle||o.layout]||{}).label||"গাড়ি")+")",num(o.corpPkg)]]}
   if(!o.serial){o.serial=TRIPS.filter(t=>(t.date||"")===(o.date||"")).reduce((m,t)=>Math.max(m,t.serial||0),0)+1}
-  try{const id=await store.newTrip(newMeta(o));$("nbTitle").value="";NB={...blankBus(),route:o.route,startC:o.startC,endC:o.endC,fare:o.fare,layout:o.layout,gadi:o.gadi||"",hostSeat:o.hostSeat||"",tourType:o.tourType||"day",from:o.from,to:o.to,stops:[...(o.stops||[])],date:o.date};renderNB();openTrip(id);go("seats");toast("ট্রিপ তৈরি হয়েছে")}catch(e){werr(e)}
+  try{const id=await store.newTrip(newMeta(o));$("nbTitle").value="";NB={...blankBus(),route:o.route,startC:o.startC,endC:o.endC,fare:o.fare,layout:o.layout,gadi:o.gadi||"",hostSeat:o.hostSeat||"",tourType:o.tourType||"day",from:o.from,to:o.to,stops:[...(o.stops||[])],date:o.date,corpVehicle:o.corpVehicle||"",corpPax:o.corpPax||0,corpPkg:o.corpPkg||0};renderNB();openTrip(id);go("seats");toast("ট্রিপ তৈরি হয়েছে")}catch(e){werr(e)}
 };
 $("delBtn").onclick=()=>{if(!cur){toast("আগে একটি ট্রিপ বাছুন");return}deleteTripById(cur)};
 
@@ -4019,7 +4060,7 @@ async function tryRecover(){
     return;
   }
   authTryOk("rec");
-  if(!/^\d{6,8}$/.test(np)){err.textContent="নতুন PIN ৬-৮ সংখ্যার হতে হবে।";return}
+  if(!/^\d{6,20}$/.test(np)){err.textContent="নতুন PIN ৬-২০ সংখ্যার হতে হবে।";return}
   if(pins.staff&&!$("recClearStaff").checked&&pinHash(np)===pins.staff){err.textContent="নতুন এডমিন PIN স্টাফ PIN-এর মতো হতে পারবে না।";return}
   pins.admin=pinHash(np);
   if($("recClearStaff").checked)delete pins.staff;
@@ -4272,7 +4313,7 @@ async function verifyHostCode(h,email,code){
   return "";
 }
 function genHostCode(){const abc="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";try{const b=new Uint8Array(8);crypto.getRandomValues(b);return [...b].map(x=>abc[x%abc.length]).join("")}catch(e){let o="";for(let i=0;i<8;i++)o+=abc[Math.floor(Math.random()*abc.length)];return o}}
-function validHostCode(code){return typeof code==="string"&&code.trim().length>=6&&code.trim().length<=10}
+function validHostCode(code){return typeof code==="string"&&code.trim().length>=6&&code.trim().length<=20}
 let lastInvite=null;
 function inviteText(h,code){
   const brand=(PROF&&PROF.brand)||"NexGo Tour Manager";
@@ -4396,7 +4437,7 @@ function renderHostsInner(){
       '<div><label>নাম</label><input type="text" data-hf="name" value="'+esc(h.name||"")+'"></div>'+
       '<div><label>লগইন ইমেইল</label><input type="email" inputmode="email" data-hf="email" value="'+esc(h.email||"")+'"></div>'+
       '<div><label>মোবাইল / WhatsApp</label><input type="tel" inputmode="tel" data-hf="phone" value="'+esc(h.phone||"")+'"></div>'+
-      '<div><label>কোড (বদলাতে নতুন লিখুন; ৬-১০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" value="'+esc(h.plainCode||"")+'" placeholder="Sheet-এর কোড ঘরে যা আছে সেটাই চলবে"></div>';
+      '<div><label>কোড (বদলাতে নতুন লিখুন; ৬-২০ অক্ষর)</label><input type="text" autocomplete="off" data-hf="code" value="'+esc(h.plainCode||"")+'" placeholder="Sheet-এর কোড ঘরে যা আছে সেটাই চলবে"></div>';
     ed.querySelectorAll("input").forEach(inp=>{inp.disabled=!isSuper()});
     body.append(ed);
     const ph=document.createElement("h4");ph.className="hostSub";ph.textContent="অনুমতি — টগল অন/অফ করুন";body.append(ph);
@@ -4426,7 +4467,7 @@ function renderHostsInner(){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("হোস্টের সঠিক ইমেইল লিখুন");return}
       if(email===String(PROF.superEmail||"").trim().toLowerCase()){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
       if(visibleHosts().some(x=>x.id!==h.id&&normEmail(x.email)===email)){toast("এই ইমেইলে আগেই আরেকজন হোস্ট আছে");return}
-      if(code&&code!==(h.plainCode||"")&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");return}
+      if(code&&code!==(h.plainCode||"")&&!validHostCode(code)){toast("কোড ৬-২০ অক্ষরের হতে হবে");return}
       const a=hostsRead(),t=a.find(x=>x.id===h.id);if(!t)return;
       const codeChanged=!!code&&code!==(t.plainCode||"");
       const emailChanged=email!==t.email;
@@ -4476,7 +4517,7 @@ async function addHost(){
   if(email===String(PROF.superEmail||"").trim().toLowerCase()||(superRecord()&&normEmail(superRecord().email)===email)){toast("এটা সুপার অ্যাডমিনের নিজের ইমেইল — হোস্টের আলাদা ইমেইল দিন");return}
   const a=hostsRead();
   if(a.some(h=>!h.deleted&&normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — তালিকা থেকে তথ্য/কোড বদলান");return}
-  if(code&&!validHostCode(code)){toast("কোড ৬-১০ অক্ষরের হতে হবে");$("hCode").focus();return}
+  if(code&&!validHostCode(code)){toast("কোড ৬-২০ অক্ষরের হতে হবে");$("hCode").focus();return}
   if(!code)code=genHostCode();
   const perms={};document.querySelectorAll("#hPerms input[data-perm]").forEach(cb=>perms[cb.dataset.perm]=cb.checked);
   const salt=hostSalt(),now=Date.now();
@@ -4909,7 +4950,7 @@ function renderSuperAcct(){
       '<div><label>গোপন কোড (Apps Script-এর SECRET)</label><input id="migGsSecret" type="password" autocomplete="off" placeholder="সংরক্ষিত কোড ব্যবহার হবে — বদলাতে চাইলে নতুন লিখুন"></div></div>'+
       '<div class="grid"><div><label>সুপার অ্যাডমিনের নাম</label><input id="migName" type="text" value="'+esc(pr.superName||"")+'" placeholder="আপনার নাম"></div>'+
       '<div><label>ইমেইল</label><input id="migEmail" type="email" inputmode="email" value="'+esc(pr.superEmail||"")+'" placeholder="admin@example.com"></div>'+
-      '<div><label>'+(pins.admin?'আপনার বর্তমান PIN':'PIN (৬-৮ সংখ্যা)')+'</label><input id="migPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••"></div>'+
+      '<div><label>'+(pins.admin?'আপনার বর্তমান PIN':'PIN (৬-২০ সংখ্যা)')+'</label><input id="migPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••"></div>'+
       '</div><div class="btns"><button class="btn" id="migSave" type="button">সুপার অ্যাডমিন লগইন সেট করুন</button></div>';
     $("migSave").onclick=async()=>{
       const name=($("migName").value||"").trim(),email=($("migEmail").value||"").trim().toLowerCase();
@@ -4918,7 +4959,7 @@ function renderSuperAcct(){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
       if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
       if(pinsRead().admin){if(pinHash(pin)!==pinsRead().admin){toast("বর্তমান PIN মিলছে না — ঠিক PIN দিন");return}}
-      else if(!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
+      else if(!/^\d{6,20}$/.test(pin)){toast("PIN ৬-২০ সংখ্যার হতে হবে");return}
       const migPrev=gsCfgRead();const url=($("migGsUrl").value||"").trim()||(migPrev?migPrev.url:""),secret=($("migGsSecret").value||"").trim()||(migPrev?migPrev.secret:"");
       const urlErr=validSheetUrlSecret(url,secret);
       if(urlErr){toast(urlErr);return}
@@ -4954,7 +4995,7 @@ function renderSuperAcct(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("সঠিক ইমেইল লিখুন");return}
     if(visibleHosts().some(h=>normEmail(h.email)===email)){toast("এই ইমেইলে আগেই হোস্ট আছে — আলাদা ইমেইল দিন");return}
     const pinChanged=!!pin&&pin!==(sup.plainCode||"");
-    if(pinChanged&&!/^\d{6,8}$/.test(pin)){toast("PIN ৬-৮ সংখ্যার হতে হবে");return}
+    if(pinChanged&&!/^\d{6,20}$/.test(pin)){toast("PIN ৬-২০ সংখ্যার হতে হবে");return}
     if(pinChanged){try{pendingProofPin=pin}catch(e){}}
     const {rec,list}=await upsertSuperRecord(name,email,pinChanged?pin:null,"");
     rememberWrite({role:"admin",id:rec.id,email:rec.email,name:rec.name});
@@ -4970,7 +5011,7 @@ function setupValidate1(){
   const pin=($("suPin").value||"").trim(),pin2=($("suPin2").value||"").trim();
   if(!name){err.textContent="সুপার অ্যাডমিনের নাম লিখুন।";$("suName").focus();return false}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="সঠিক ইমেইল লিখুন।";$("suEmail").focus();return false}
-  if(!/^\d{6,8}$/.test(pin)){err.textContent="PIN ৬-৮ সংখ্যার হতে হবে।";$("suPin").focus();return false}
+  if(!/^\d{6,20}$/.test(pin)){err.textContent="PIN ৬-২০ সংখ্যার হতে হবে।";$("suPin").focus();return false}
   if(pin!==pin2){err.textContent="দুইবারের PIN মিলছে না।";$("suPin2").focus();return false}
   const urlErr=validSheetUrlSecret(($("suGsUrl").value||"").trim(),($("suGsSecret").value||"").trim());
   if(urlErr){err.textContent=urlErr;$("suGsUrl").focus();return false}
@@ -5486,7 +5527,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-18-data-safe";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-corporate-tour";
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -5946,8 +5987,8 @@ function initNew(){
   $("pinSave").onclick=async()=>{
     if(!isSuper()){toast("শুধু সুপার অ্যাডমিন PIN বদলাতে পারবেন");return}
     const a=($("pinAdmin").value||"").trim(),st=($("pinStaff").value||"").trim(),pins=pinsRead();
-    if(a&&!/^\d{6,8}$/.test(a)){toast("এডমিন PIN ৬-৮ সংখ্যার হতে হবে");return}
-    if(st&&!/^\d{6,8}$/.test(st)){toast("স্টাফ PIN ৬-৮ সংখ্যার হতে হবে");return}
+    if(a&&!/^\d{6,20}$/.test(a)){toast("এডমিন PIN ৬-২০ সংখ্যার হতে হবে");return}
+    if(st&&!/^\d{6,20}$/.test(st)){toast("স্টাফ PIN ৬-২০ সংখ্যার হতে হবে");return}
     if(!a&&!pins.admin){toast("আগে এডমিন PIN দিন");return}
     if(a)pins.admin=pinHash(a);
     if(st)pins.staff=pinHash(st);
