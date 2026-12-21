@@ -471,6 +471,33 @@ button:focus-visible,summary:focus-visible{
 .legend2{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 .rcpt{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:19px;padding:0;overflow:hidden}
 .rcpt img{width:100%;height:100%;object-fit:cover;display:block}
+.calcBtn{width:44px;height:44px;flex:none;border-radius:11px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:9px;color:var(--tea)}
+.calcBtn svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.calcBtn.on{background:var(--tea);color:#fff;border-color:var(--tea)}
+.expWrap{margin-bottom:8px}.expWrap .row{margin-bottom:0}
+.expCalcNote{font-size:13px;color:var(--mute);margin:3px 2px 0;display:flex;align-items:center;gap:8px}
+.expCalcNote b{color:var(--tea)}
+.expOldPhoto{width:30px;height:30px;flex:none;border-radius:7px;border:1px solid var(--line);padding:0;overflow:hidden;cursor:pointer;background:var(--bg)}
+.expOldPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.expCalc{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;margin-top:8px}
+.expCalc .grid{margin:0}
+.expCalcRes{font-size:17px;font-weight:700;margin:10px 0 2px}
+.expCalcRes b{color:var(--tea)}
+.moneyGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.moneyBox{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.moneyBox small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.moneyBox b{font-size:23px;line-height:1.25;font-family:"Baloo Da 2","Hind Siliguri",sans-serif}
+.moneyBox .sub{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.moneyProfit{margin-top:10px;border-radius:12px;padding:14px;text-align:center;background:var(--tea);color:#fff}
+.moneyProfit small{display:block;font-size:14px;opacity:.92}
+.moneyProfit b{font-size:30px;line-height:1.25;font-family:"Baloo Da 2","Hind Siliguri",sans-serif}
+.moneyProfit.loss{background:var(--red)}
+.profitSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.profitSeg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:11px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.profitSeg button.on{background:var(--tea);color:#fff;border-color:var(--tea)}
+.profitNav{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.profitNav b{flex:1;text-align:center;font-size:16px}
+.profitNav button{width:42px;height:42px;flex:none;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:19px;cursor:pointer}
 .empty{padding:30px 14px}
 .empty::before{content:"🚌";display:block;font-size:34px;margin-bottom:8px;opacity:.75}
 .addBar[hidden]{display:none}
@@ -908,7 +935,9 @@ small{line-height:1.45}
     <button class="ditem" type="button" data-dgo="trips" data-dtarget="searchCard"><span class="di">য</span><span>যাত্রী খুঁজুন<small>সব ট্রিপে নাম বা ফোন দিয়ে</small></span></button>
     <button class="ditem" type="button" data-dgo="contacts"><span class="di">য</span><span>যোগাযোগ<small>হোটেল, বাস, কাউন্টারের নম্বর</small></span></button>
     <h4 id="drawerReportHead">রিপোর্ট ও ফাইল</h4>
-    <button class="ditem staffHide" type="button" data-perm="report" data-dgo="more" data-dtarget="repCard"><span class="di">স</span><span>সাপ্তাহিক রিপোর্ট<small>তারিখ অনুযায়ী আয়-ব্যয়</small></span></button>
+    <button class="ditem staffHide" type="button" data-perm="report" data-dgo="more" data-dtarget="profitCard" data-dmode="week"><span class="di">স</span><span>সাপ্তাহিক লাভ<small>এই সপ্তাহের আয়, ব্যয় ও লাভ</small></span></button>
+    <button class="ditem staffHide" type="button" data-perm="report" data-dgo="more" data-dtarget="profitCard" data-dmode="month"><span class="di">ম</span><span>মাসিক লাভ<small>এই মাসের আয়, ব্যয় ও লাভ</small></span></button>
+    <button class="ditem staffHide" type="button" data-perm="report" data-dgo="more" data-dtarget="repCard"><span class="di">র</span><span>সাপ্তাহিক রিপোর্ট<small>তারিখ অনুযায়ী আয়-ব্যয়</small></span></button>
     <button class="ditem staffHide" type="button" data-perm="backup" data-dgo="more" data-dtarget="bkBox"><span class="di">ব</span><span>ব্যাকআপ ও ফিরিয়ে আনা<small>সব ডেটার কপি রাখুন</small></span></button>
     <button class="ditem" id="drawerPkg" type="button" data-dgo="more" data-dtarget="pkgCard"><span class="di">প</span><span>প্যাকেজ টেমপ্লেট<small>একই সেটাপে বারবার ট্রিপ</small></span></button>
     <button class="ditem" id="drawerWeek" type="button" data-dgo="more" data-dtarget="wkCard"><span class="di">স</span><span>সপ্তাহ কপি<small>এক তারিখের বাস অন্য তারিখে</small></span></button>
@@ -1218,8 +1247,20 @@ small{line-height:1.45}
     </div>
     <div class="err" id="err" role="alert" style="margin:0 4px 10px"></div>
 
+    <div class="card" id="costMoneyCard">
+      <h2>এই ট্রিপের আয়–ব্যয়</h2>
+      <div class="moneyGrid">
+        <div class="moneyBox"><small>মোট আয় (পাওয়ার কথা)</small><b id="cmIncome">–</b><span class="sub" id="cmIncomeSub"></span></div>
+        <div class="moneyBox"><small>মোট ব্যয় (খরচ)</small><b id="cmExpense">–</b><span class="sub" id="cmExpenseSub"></span></div>
+        <div class="moneyBox"><small>হাতে এসেছে (জমা)</small><b id="cmPaid">–</b></div>
+        <div class="moneyBox"><small>বাকি পাওনা</small><b id="cmDue">–</b></div>
+      </div>
+      <div class="moneyProfit" id="cmProfitBox"><small id="cmProfitLbl">লাভ</small><b id="cmProfit">–</b></div>
+    </div>
+
     <div class="card" id="expenseCard">
       <h2>১. খরচ</h2>
+      <p class="note" style="margin-top:0">এককালীন মোট টাকা সরাসরি লিখুন, অথবা পাশের ক্যালকুলেটর বাটন চেপে জনপ্রতি খরচ × কতজন গুণ করে বসান।</p>
       <div id="items"></div>
       <div id="quick"></div>
       <button class="add" id="addBtn" type="button">+ অন্য খরচ যোগ করুন</button>
@@ -1364,7 +1405,7 @@ small{line-height:1.45}
   <div class="empty">আগে "ট্রিপ" ট্যাব থেকে একটি বাস বাছুন।</div>
   <div class="content">
     <div class="hero" id="summaryHero">
-      <div class="lbl">সামারী / ফলাফল · সর্বমোট খরচ</div>
+      <div class="lbl">এই ট্রিপের সারাংশ · সর্বমোট খরচ</div>
       <div class="big" id="sTotal">০</div>
       <div class="two">
         <div class="pc"><small id="sL1">–</small><b id="sP1">–</b><small>টাকা জনপ্রতি</small></div>
@@ -1373,6 +1414,17 @@ small{line-height:1.45}
       <div class="hn" id="sNote"></div>
     </div>
     <div class="err" id="sErr" role="alert" style="margin:-4px 4px 12px"></div>
+    <div class="card" id="tripMoneyCard">
+      <h2>এই ট্রিপের আয়–ব্যয়</h2>
+      <div class="moneyGrid">
+        <div class="moneyBox"><small>মোট আয় (পাওয়ার কথা)</small><b id="smIncome">–</b><span class="sub" id="smIncomeSub"></span></div>
+        <div class="moneyBox"><small>মোট ব্যয় (খরচ)</small><b id="smExpense">–</b><span class="sub" id="smExpenseSub"></span></div>
+        <div class="moneyBox"><small>হাতে এসেছে (জমা)</small><b id="smPaid">–</b></div>
+        <div class="moneyBox"><small>বাকি পাওনা</small><b id="smDue">–</b></div>
+      </div>
+      <div class="moneyProfit" id="smProfitBox"><small id="smProfitLbl">লাভ</small><b id="smProfit">–</b></div>
+      <p class="note" style="margin-bottom:0">শুধু এই ট্রিপের হিসাব। সব ট্রিপের সাপ্তাহিক/মাসিক লাভ বাঁয়ের ☰ মেনুতে আলাদা আছে।</p>
+    </div>
     <div class="card" id="seatStatusCard"><h2>সিটের অবস্থা</h2><p class="stat" id="sCnt" style="margin:0"></p></div>
     <div class="card" id="pickupCard"><h2>যাত্রী উঠার জায়গা (পালাক্রমে)</h2><div id="sBoard"></div><button class="btn o" id="sCopyBoard" type="button" style="margin-top:8px">উঠার জায়গা অনুযায়ী কপি</button></div>
     <div class="stats" id="summaryStats">
@@ -1410,8 +1462,18 @@ small{line-height:1.45}
       <div id="foodList"></div>
     </div>
     <div class="card" id="profitCard">
-      <h2>লাভের হিসাব (সব ট্রিপ)</h2>
-      <div id="profitBox"><button class="btn o" id="profitBtn" type="button">মাস ও রুট অনুযায়ী লাভ দেখুন</button></div>
+      <h2>সাপ্তাহিক ও মাসিক লাভ</h2>
+      <p class="note" style="margin-top:0">সব ট্রিপ মিলিয়ে — ট্রিপের তারিখ অনুযায়ী। প্রতিটি ট্রিপের নিজের হিসাব ওই ট্রিপের সারাংশেই থাকে।</p>
+      <div class="profitSeg">
+        <button type="button" id="profitWeekBtn">সাপ্তাহিক লাভ</button>
+        <button type="button" id="profitMonthBtn">মাসিক লাভ</button>
+      </div>
+      <div class="profitNav">
+        <button type="button" id="profitPrev" aria-label="আগের সময়">‹</button>
+        <b id="profitRange">–</b>
+        <button type="button" id="profitNext" aria-label="পরের সময়">›</button>
+      </div>
+      <div id="profitBox"><button class="btn o" id="profitBtn" type="button">লাভের হিসাব দেখুন</button></div>
     </div>
     <div class="card" id="activityCard">
       <h2>সাম্প্রতিক কার্যক্রম</h2>
@@ -1638,8 +1700,13 @@ const seatOwner=id=>{if(!S)return null;let b=null;S.people.forEach(p=>{if(stOf(p
 const liveOwner=id=>{const o=seatOwner(id);return o&&stOf(o)==="booked"?o:null};
 const bookedSeats=()=>[...new Set(S.people.filter(p=>stOf(p)==="booked").flatMap(p=>p.seats))];
 const short=t=>{t=(t||"").trim();return t.length>6?t.slice(0,6)+"…":t};
-const packItems=a=>a.map(i=>{const o={n:String(i[0]||""),a:num(i[1])};if(i[2])o.r=i[2];return o});
-const unpackItems=a=>a.map(x=>Array.isArray(x)?[x[0]||"",num(x[1]),x[2]||""]:[x&&x.n||"",num(x&&x.a),x&&x.r||""]);
+/* খরচের আইটেম: [নাম, মোট টাকা, আগের রসিদের ছবি, {pp:জনপ্রতি, n:কতজন}]
+   গুণফলের তথ্য থাকলে তালিকায় "জনপ্রতি × জন = মোট" দেখায়।
+   পুরনো ডাটা (ছবিসহ) অক্ষত থাকে; নতুন ছবি যোগের option আর নেই। */
+const itemCalc=it=>{const c=Array.isArray(it)?it[3]:null;return(c&&num(c.pp)>0&&num(c.n)>0)?{pp:num(c.pp),n:num(c.n)}:null};
+const itemCalcTxt=it=>{const c=itemCalc(it);return c?("জনপ্রতি ৳"+fp(c.pp,2)+" × "+bn(c.n)+" জন = ৳"+fp(num(it[1]),2)):""};
+const packItems=a=>a.map(i=>{const o={n:String(i[0]||""),a:num(i[1])};if(i[2])o.r=i[2];const c=itemCalc(i);if(c){o.pp=c.pp;o.qn=c.n}return o});
+const unpackItems=a=>a.map(x=>Array.isArray(x)?[x[0]||"",num(x[1]),x[2]||"",itemCalc(x)]:[x&&x.n||"",num(x&&x.a),x&&x.r||"",(x&&num(x.pp)>0&&num(x.qn)>0)?{pp:num(x.pp),n:num(x.qn)}:null]);
 const metaOf=s=>{const o={};META.forEach(k=>{let v=s[k];if(v===undefined||v===null)v=dfl(k);o[k]=v});return o};
 const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const personData=p=>({n:p.n||"",seats:p.seats||[],bus:num(p.bus),ok:!!p.ok,by:p.by||"",ts:p.ts||0,ds:(p.ds&&typeof p.ds==="object")?p.ds:{},ph:p.ph||"",pk:p.pk||"",sd:(p.sd&&typeof p.sd==="object")?p.sd:{},dp:p.dp||"",note:p.note||"",st:(p.st==="hold"||p.st==="cancel"||p.st==="wait")?p.st:"booked",refund:num(p.refund),cancelFee:num(p.cancelFee),room:p.room||"",age:p.age||"",addr:p.addr||"",fareType:p.fareType==="child"?"child":"adult",grp:!!p.grp,bd:(p.bd&&typeof p.bd==="object")?p.bd:{},g:(p.g==="f"||p.g==="m")?p.g:"",pays:(Array.isArray(p.pays)?p.pays:[]).map(x=>({a:num(x.a),d:x.d||"",m:x.m||"",r:x.r||""})),eventFee:(p.eventFee===undefined||p.eventFee===null||p.eventFee==="")?null:num(p.eventFee),photo:p.photo||"",agent:p.agent||"",comm:(p.comm===undefined||p.comm===null||p.comm==="")?null:num(p.comm),coupon:p.coupon||"",byHostId:p.byHostId||"",byHostName:p.byHostName||"",ebMark:!!p.ebMark,createdAt:p.createdAt||p.ts||0,updatedAt:p.updatedAt||p.ts||p.createdAt||0,meal:!!p.meal,tshirt:!!p.tshirt,tsize:p.tsize||""});
@@ -1996,16 +2063,41 @@ function seatListText(){
   ALL.forEach(id=>{const o=liveOwner(id);if(!o)return;const d=discOf(id),pr=seatPrice(id,c);tot+=pr;h.push(`${id} — ${seatInfo(id).n||"নামহীন"}${d>0?" (ছাড় "+fp(d,0)+"৳)":""} = ৳${fp(pr,c.d)}`)});
   h.push("","মোট = ৳"+fp(tot,c.d));return h.join("\n");
 }
+/* এই ট্রিপের আয়–ব্যয় পরিষ্কারভাবে: আয় = যাত্রীদের পাওয়ার কথা (আদায়যোগ্য),
+   ব্যয় = খরচের তালিকা + কমিশন, লাভ = আয় − ব্যয়। শুধু চলতি ট্রিপ। */
+function renderTripMoney(c){
+  const set=(pre,income,paid,due,expItems,comm)=>{
+    const exp=expItems+comm,profit=income-exp;
+    const g=id=>$(pre+id);
+    if(!g("Income"))return;
+    g("Income").textContent="৳"+fp(income,0);
+    g("IncomeSub").textContent="যাত্রীদের কাছ থেকে মোট পাওয়ার কথা";
+    g("Expense").textContent="৳"+fp(exp,0);
+    g("ExpenseSub").textContent=comm>0?("খরচের তালিকা ৳"+fp(expItems,0)+" + কমিশন ৳"+fp(comm,0)):"খরচের তালিকার মোট";
+    g("Paid").textContent="৳"+fp(paid,0);
+    g("Due").textContent="৳"+fp(due,0);
+    g("ProfitLbl").textContent=profit>=0?"লাভ (আয় − ব্যয়)":"ক্ষতি (ব্যয় আয়ের চেয়ে বেশি)";
+    g("Profit").textContent=(profit<0?"−":"")+"৳"+fp(Math.abs(profit),0);
+    g("ProfitBox").classList.toggle("loss",profit<0);
+  };
+  let income=0,paid=0,due=0;
+  if(c&&!c.err){const rows=personRows(c),sum=k=>rows.reduce((a,r)=>a+r[k],0);
+    income=sum("tot");paid=sum("paid");due=sum("due")}
+  const comm=(typeof commTotal==="function")?commTotal():0;
+  set("cm",income,paid,due,c?c.total:0,comm);
+  set("sm",income,paid,due,c?c.total:0,comm);
+}
 function renderSummary(c){
   $("sTotal").textContent="৳"+fmt(c.total,0);
   $("sCnt").textContent=$("seatCnt").textContent;renderBoard();
   const t=$("sTbl");t.innerHTML="";
-  if(c.err){["sP1","sP2","sM1","sM2","sM3","sM4","sM5","sM6"].forEach(k=>$(k).textContent="–");$("sL1").textContent="";$("sL2").textContent="";$("sErr").textContent=c.err;$("sNote").textContent="";return}
+  if(c.err){["sP1","sP2","sM1","sM2","sM3","sM4","sM5","sM6"].forEach(k=>$(k).textContent="–");$("sL1").textContent="";$("sL2").textContent="";$("sErr").textContent=c.err;$("sNote").textContent="";renderTripMoney(c);return}
   $("sErr").textContent="";
   $("sL1").textContent=$("lab1").textContent+" · "+$("fN").textContent+" জন";
   $("sL2").textContent=$("lab2").textContent+" · "+$("lN").textContent+" জন";
   $("sP1").textContent=$("first").textContent;$("sP2").textContent=$("last").textContent;$("sNote").textContent=$("note").textContent;
   const rows=personRows(c),sum=k=>rows.reduce((a,r)=>a+r[k],0);
+  renderTripMoney(c);
   $("sM1").textContent=fp(sum("tot"),c.d)+"৳";$("sM2").textContent=fp(sum("bus"),c.d)+"৳";$("sM3").textContent=fp(sum("host"),c.d)+"৳";
   const D=c.mode==="seat"?c.D:(c.L||0)*(c.disc||0);$("sM4").textContent=fp(D,c.d)+"৳";$("sM5").textContent=fp(sum("paid"),c.d)+"৳";$("sM6").textContent=fp(sum("due"),c.d)+"৳";
   const add=(cls,arr)=>{const r=document.createElement("div");r.className="trow "+cls;arr.forEach(x=>{const sp=document.createElement("span");sp.textContent=x;r.append(sp)});t.append(r)};
@@ -2413,24 +2505,69 @@ function updateNav(){
     b.style.display=((typeof tabVisible!=="function"||tabVisible(b.dataset.t))&&navContextOk(b.dataset.t))?"":"none";
   });
 }
+let expCalcOpen=-1;
+const CALC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>';
 function renderItems(){
   const box=$("items");box.innerHTML="";if(!S)return;
   S.items.forEach((it,i)=>{
+    const wrap=document.createElement("div");wrap.className="expWrap";
     const r=document.createElement("div");r.className="row";
     const n=document.createElement("input");n.value=it[0];n.disabled=RO||!can("expense");n.placeholder="খরচের নাম";n.setAttribute("aria-label","খরচের নাম");
     n.oninput=()=>{S.items[i][0]=n.value;dirtyMeta();calc()};
     const a=document.createElement("input");a.className="amt";a.type="text";a.inputMode="decimal";a.disabled=RO||!can("expense");a.value=it[1];a.placeholder="টাকা";a.setAttribute("aria-label","টাকার পরিমাণ");
-    a.oninput=()=>{S.items[i][1]=num(a.value);dirtyMeta();calc()};
+    a.oninput=()=>{S.items[i][1]=num(a.value);if(itemCalc(S.items[i]))S.items[i][3]=null;dirtyMeta();calc()};
+    const cb=document.createElement("button");cb.type="button";cb.className="calcBtn"+(expCalcOpen===i?" on":"");cb.innerHTML=CALC_SVG;
+    cb.title="জনপ্রতি খরচ × কতজন — গুণ করে বসান";cb.setAttribute("aria-label",cb.title);
+    cb.disabled=RO||!can("expense");
+    cb.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;expCalcOpen=expCalcOpen===i?-1:i;renderItems();
+      if(expCalcOpen===i){const f=box.querySelector(".expCalc .ppIn");if(f){f.focus();f.select()}}};
     const x=document.createElement("button");x.className="x";x.type="button";x.textContent="×";x.setAttribute("aria-label","মুছুন");
     x.disabled=RO||!can("expense");
-    x.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;S.items.splice(i,1);dirtyMeta();renderItems();calc()};
-    const rc=document.createElement("button");rc.type="button";rc.className="rcpt";rc.title=it[2]?"রসিদের ছবি দেখুন":"রসিদের ছবি যোগ করুন";rc.setAttribute("aria-label",rc.title);
-    if(it[2]){const im=document.createElement("img");im.src=safeImgSrc(it[2]);im.alt="রসিদ";rc.append(im)}else rc.textContent="📷";
-    const rf=document.createElement("input");rf.type="file";rf.accept="image/*";rf.hidden=true;
-    rf.onchange=async()=>{const f=rf.files[0];if(!f)return;try{const im=await imgFromFile(f);S.items[i][2]=shrink(im,900,.72);dirtyMeta();renderItems();toast("রসিদের ছবি যোগ হয়েছে")}catch(e){toast("ছবিটি পড়া যায়নি")}rf.value=""};
-    rc.onclick=()=>{if(it[2]){tkBlob=null;tkPerson=null;$("tkShowPanel").hidden=true;$("tkImg").src=safeImgSrc(it[2]);$("tkv").hidden=false}else rf.click()};
-    rc.oncontextmenu=e=>{e.preventDefault();if(it[2]&&confirm("রসিদের ছবি মুছবেন?")){S.items[i][2]="";dirtyMeta();renderItems()}};
-    r.append(n,a,rc,rf,x);box.append(r);
+    x.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;S.items.splice(i,1);if(expCalcOpen===i)expCalcOpen=-1;dirtyMeta();renderItems();calc()};
+    r.append(n,a,cb,x);wrap.append(r);
+    const calcTxt=itemCalcTxt(it);
+    if(calcTxt||it[2]){
+      const note=document.createElement("div");note.className="expCalcNote";
+      if(it[2]){const pb=document.createElement("button");pb.type="button";pb.className="expOldPhoto";pb.title="আগের রসিদের ছবি দেখুন";pb.setAttribute("aria-label",pb.title);
+        const im=document.createElement("img");im.src=safeImgSrc(it[2]);im.alt="আগের রসিদ";pb.append(im);
+        pb.onclick=()=>{tkBlob=null;tkPerson=null;$("tkShowPanel").hidden=true;$("tkImg").src=safeImgSrc(it[2]);$("tkv").hidden=false};
+        note.append(pb)}
+      if(calcTxt){const sp=document.createElement("span");sp.innerHTML="<b>"+esc(calcTxt)+"</b>";note.append(sp)}
+      else if(it[2]){const sp=document.createElement("span");sp.textContent="আগের রসিদের ছবি";note.append(sp)}
+      wrap.append(note);
+    }
+    if(expCalcOpen===i){
+      const panel=document.createElement("div");panel.className="expCalc";
+      const cur=itemCalc(it);
+      const g=document.createElement("div");g.className="grid";
+      const d1=document.createElement("div");const l1=document.createElement("label");l1.textContent="জনপ্রতি খরচ (টাকা)";
+      const pp=document.createElement("input");pp.className="ppIn";pp.type="text";pp.inputMode="decimal";pp.placeholder="যেমন: ৪০";
+      pp.value=cur?cur.pp:"";pp.setAttribute("aria-label","জনপ্রতি খরচ টাকা");d1.append(l1,pp);
+      const d2=document.createElement("div");const l2=document.createElement("label");l2.textContent="কতজন";
+      const qn=document.createElement("input");qn.className="qnIn";qn.type="text";qn.inputMode="numeric";qn.placeholder="যেমন: ২৫";
+      qn.value=cur?cur.n:(bookedSeats().length||"");qn.setAttribute("aria-label","কতজন");d2.append(l2,qn);
+      g.append(d1,d2);panel.append(g);
+      const res=document.createElement("div");res.className="expCalcRes";panel.append(res);
+      const upd=()=>{const p=num(pp.value),q=Math.round(num(qn.value));
+        res.innerHTML=(p>0&&q>0)?("জনপ্রতি ৳"+fp(p,2)+" × "+bn(q)+" জন = <b>৳"+fp(Math.round(p*q*100)/100,2)+"</b>"):"জনপ্রতি টাকা ও কতজন লিখুন — গুণফল এখানে আসবে";};
+      pp.oninput=upd;qn.oninput=upd;upd();
+      const btns=document.createElement("div");btns.className="btns";btns.style.marginTop="10px";
+      const apply=document.createElement("button");apply.type="button";apply.className="btn";apply.textContent="মোট টাকায় বসান";
+      apply.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;
+        const p=num(pp.value),q=Math.round(num(qn.value));
+        if(!(p>0)||!(q>0)){toast("জনপ্রতি খরচ ও কতজন — দুটোই দিন");return}
+        S.items[i][1]=Math.round(p*q*100)/100;S.items[i][3]={pp:p,n:q};
+        expCalcOpen=-1;dirtyMeta();renderItems();calc();
+        toast("বসানো হয়েছে: জনপ্রতি ৳"+fp(p,2)+" × "+bn(q)+" জন = ৳"+fp(S.items[i][1],2))};
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="btn o";cancel.textContent="বন্ধ করুন";
+      cancel.onclick=()=>{expCalcOpen=-1;renderItems()};
+      btns.append(apply,cancel);
+      if(cur){const clr=document.createElement("button");clr.type="button";clr.className="btn o";clr.textContent="গুণফল মুছে এককালীন ধরুন";
+        clr.onclick=()=>{if(!permGuard("expense","খরচ বদলানোর"))return;S.items[i][3]=null;expCalcOpen=-1;dirtyMeta();renderItems();calc()};
+        btns.append(clr)}
+      panel.append(btns);wrap.append(panel);
+    }
+    box.append(wrap);
   });
   const q=$("quick");q.innerHTML="";
   const have=new Set(S.items.map(i=>String(i[0]).trim()));
@@ -2553,7 +2690,7 @@ function mainTextSeat(c){
   const l=[];if(B("brand"))l.push("🌿 "+B("brand")+(B("tag")?" — "+B("tag"):""));l.push("📍 "+S.title+" - হিসাব");if(busLine())l.push("🚌 "+busLine());
   if(S.date)l.push("📅 "+dateTxt());
   l.push("","💰 খরচের বিবরণ");
-  S.items.forEach(i=>l.push(`• ${i[0]} = ${fmt(num(i[1]),0)} টাকা`));
+  S.items.forEach(i=>l.push(`• ${i[0]}${itemCalcTxt(i)?" ("+itemCalcTxt(i)+")":""} = ${fmt(num(i[1]),0)} টাকা`));
   l.push("━━━━━━━━━━━━━━━",`সর্বমোট খরচ = ${fmt(c.total,0)} টাকা`,`মোট যাত্রী = ${bn(c.pax)} জন`,"","🧮 সিট হিসাব",`${fmt(c.total,0)} ÷ ${bn(c.pax)} = ${fmt(c.base,c.d)} টাকা/জন`);
   if(isCorp())l.push("",`🏢 কর্পোরেট প্যাকেজ: মোট ৳${fmt(num(S.corpPkg),0)} ÷ ${bn(Math.round(num(S.corpPax)))} জন = জনপ্রতি ৳${fmt(corpPerPerson(S),2)}`);
   const g=discGroups(c);
@@ -2570,7 +2707,7 @@ function mainText(){
   const l=[];if(B("brand"))l.push("🌿 "+B("brand")+(B("tag")?" — "+B("tag"):""));l.push("📍 "+S.title+" - হিসাব");if(busLine())l.push("🚌 "+busLine());
   if(S.date)l.push("📅 "+dateTxt());
   l.push("","💰 খরচের বিবরণ");
-  S.items.forEach(i=>l.push(`• ${i[0]} = ${fmt(num(i[1]),0)} টাকা`));
+  S.items.forEach(i=>l.push(`• ${i[0]}${itemCalcTxt(i)?" ("+itemCalcTxt(i)+")":""} = ${fmt(num(i[1]),0)} টাকা`));
   l.push("━━━━━━━━━━━━━━━",`সর্বমোট খরচ = ${fmt(c.total,0)} টাকা`,`মোট যাত্রী = ${bn(c.pax)} জন`,"","🧮 সিট হিসাব",`${fmt(c.total,0)} ÷ ${bn(c.pax)} = ${fmt(c.base,c.d)} টাকা/জন`);
   if(isCorp())l.push("",`🏢 কর্পোরেট প্যাকেজ: মোট ৳${fmt(num(S.corpPkg),0)} ÷ ${bn(Math.round(num(S.corpPax)))} জন = জনপ্রতি ৳${fmt(corpPerPerson(S),2)}`);
   if(c.L>0&&c.disc>0&&c.F>0)l.push("",`লাস্ট সিটের ${bn(c.L)} জনকে ${fmt(c.disc,0)} টাকা করে ছাড়: ${bn(c.L)} × ${fmt(c.disc,0)} = ${fmt(c.L*c.disc,0)} টাকা`,`${fmt(c.L*c.disc,0)} ÷ ${bn(c.F)} = ${fmt(c.L*c.disc/c.F,c.d)} টাকা/জন`);
@@ -2951,7 +3088,7 @@ function addDetailSheet(wb){
 function buildXlsxSeat(c){
   const d=c.d,n=S.items.length,wb=XLSX.utils.book_new();
   const aoa=[[(B("brand")?B("brand")+" · ":"")+S.title+" - হিসাব"],["তারিখ",dateTxt()],[B("contact")?"যোগাযোগ: "+B("contact"):""],["খরচের বিবরণ","টাকা"]];
-  S.items.forEach(i=>aoa.push([i[0],num(i[1])]));
+  S.items.forEach(i=>aoa.push([i[0]+(itemCalcTxt(i)?" ("+itemCalcTxt(i)+")":""),num(i[1])]));
   const tr=5+n;
   aoa.push(["সর্বমোট খরচ",c.total],["মোট যাত্রী (বসানো সিট)",c.pax],["মোট ছাড়",c.D],["ছাড়ের সিট সংখ্যা",c.K],["সমান ভাগে জনপ্রতি",c.base],["ছাড় ছাড়া সিটের ভাড়া",c.p0]);
   const ws=XLSX.utils.aoa_to_sheet(aoa);
@@ -2983,7 +3120,7 @@ function buildXlsx(){
   if(c.mode==="seat")return buildXlsxSeat(c);
   const d=c.d,n=S.items.length,wb=XLSX.utils.book_new();
   const aoa=[[(B("brand")?B("brand")+" · ":"")+S.title+" - হিসাব"],["তারিখ",dateTxt()],[B("contact")?"যোগাযোগ: "+B("contact"):""],["খরচের বিবরণ","টাকা"]];
-  S.items.forEach(i=>aoa.push([i[0],num(i[1])]));
+  S.items.forEach(i=>aoa.push([i[0]+(itemCalcTxt(i)?" ("+itemCalcTxt(i)+")":""),num(i[1])]));
   const tr=5+n;
   aoa.push(["সর্বমোট খরচ",c.total],["মোট যাত্রী",c.pax],["লাস্ট সিট যাত্রী",c.L],["লাস্ট সিটে ছাড় (জনপ্রতি)",c.disc],["সমান ভাগে জনপ্রতি",c.base],["ফাস্ট সিট জনপ্রতি",c.pf],["লাস্ট সিট জনপ্রতি",c.pl]);
   const ws=XLSX.utils.aoa_to_sheet(aoa);
@@ -3030,7 +3167,7 @@ function pdfHtml(c){
   const d=c.d,rows=personRows(c);
   const col=(THEMES[B("color")]||THEMES.green)[0];
   let h=`<div style="background:${col};color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:16px;display:flex;gap:16px;align-items:center">${logoSrc()?`<img src="${logoSrc()}" style="width:164px;height:auto;border-radius:10px;background:#fff;object-fit:contain;flex:none;padding:6px 10px">`:""}<div style="flex:1"><div style="font-size:15px;opacity:.9">${esc(B("brand")||"")}${B("brand")&&B("tag")?" · ":""}${esc(B("tag")||"")}</div><div style="font-size:30px;font-weight:700;line-height:1.3">${esc(S.title)}</div><div style="font-size:15px;opacity:.9">${S.date?"📅 "+esc(dateTxt())+" · ":""}মোট যাত্রী ${bn(c.pax)} জন</div>${busLine()?`<div style="font-size:15px;opacity:.9">🚌 ${esc(busLine())}</div>`:""}</div></div><h4>খরচের বিবরণ</h4><table>`;
-  S.items.forEach(i=>{h+=`<tr><td>${esc(i[0])}</td><td class="r">${fmt(num(i[1]),0)} টাকা</td></tr>`});
+  S.items.forEach(i=>{h+=`<tr><td>${esc(i[0])}${itemCalcTxt(i)?`<br><small>${esc(itemCalcTxt(i))}</small>`:""}</td><td class="r">${fmt(num(i[1]),0)} টাকা</td></tr>`});
   h+=`<tr class="t"><td>সর্বমোট খরচ</td><td class="r">${fmt(c.total,0)} টাকা</td></tr></table>`;
   if(c.mode==="seat"){h+=seatSummaryHtml(c)}else{
   h+=`<h4>সিট হিসাব</h4><table><tr><td>সমান ভাগে জনপ্রতি (${fmt(c.total,0)} ÷ ${bn(c.pax)})</td><td class="r">${fmt(c.base,d)} টাকা</td></tr>`;
@@ -3532,7 +3669,7 @@ function go(t){
   if(t==="contacts")renderContacts();
   if(t==="trips")renderDash();
   if(t==="more"){renderTrash();renderBkInfo()}
-  if(t==="summary")loadProfit(false);
+  if(t==="more")loadProfit(false);
   $("live").hidden=t!=="cost";
   window.scrollTo(0,0);
 }
@@ -3658,7 +3795,7 @@ function startTrips(){
   const timer=setTimeout(()=>{if(store.kind==="db")fallbackLocal("সার্ভারে পৌঁছানো যাচ্ছে না")},10000);
   if(unsubTrips){try{unsubTrips()}catch(e){}}
   unsubTrips=store.watchTrips(list=>{
-    clearTimeout(timer);TRIPS=list;listLoaded=true;renderTrips();if(location.hash==="#summary")loadProfit(false);
+    clearTimeout(timer);TRIPS=list;listLoaded=true;renderTrips();if(location.hash==="#more")loadProfit(false);
     if(!cur){
       if(list.length){let last=null;try{last=localStorage.getItem("trip-last")}catch(e){}openTrip((list.find(x=>x.id===last)||list[0]).id)}
     }
@@ -3900,55 +4037,116 @@ function renderAct(){
     d.append(sm);box.append(d);
   });
 }
-let profitLoaded=false;
+let profitLoaded=false,profitMode="week",profitOff=0,profitAll=null;
+function profitPeriod(){
+  const now=new Date();now.setHours(0,0,0,0);
+  if(profitMode==="month"){
+    const first=new Date(now.getFullYear(),now.getMonth()+profitOff,1);
+    const last=new Date(first.getFullYear(),first.getMonth()+1,0);
+    return{from:isoDate(first),to:isoDate(last),
+      label:first.toLocaleDateString("bn-BD",{month:"long",year:"numeric"})+(profitOff===0?" (এই মাস)":"")};
+  }
+  const dow=(now.getDay()+6)%7; /* সোমবার থেকে সপ্তাহ */
+  const mon=new Date(now);mon.setDate(now.getDate()-dow+profitOff*7);
+  const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+  const f=d=>d.toLocaleDateString("bn-BD",{day:"numeric",month:"short"});
+  return{from:isoDate(mon),to:isoDate(sun),
+    label:f(mon)+" – "+f(sun)+(profitOff===0?" (এই সপ্তাহ)":"")};
+}
+function renderProfit(){
+  const box=$("profitBox");if(!box)return;
+  $("profitWeekBtn").classList.toggle("on",profitMode==="week");
+  $("profitMonthBtn").classList.toggle("on",profitMode==="month");
+  const per=profitPeriod();$("profitRange").textContent=per.label;
+  if(!profitAll){box.innerHTML='<button class="btn o" id="profitBtn" type="button">লাভের হিসাব দেখুন</button>';
+    $("profitBtn").onclick=()=>loadProfit(true);return}
+  const sel=profitAll.filter(x=>x.T.date&&x.T.date>=per.from&&x.T.date<=per.to)
+    .sort((a,b)=>(a.T.date||"").localeCompare(b.T.date||""));
+  const income=sel.reduce((a,x)=>a+x.income,0),exp=sel.reduce((a,x)=>a+x.cost,0),profit=income-exp;
+  const paid=sel.reduce((a,x)=>a+x.paid,0),due=sel.reduce((a,x)=>a+x.due,0);
+  box.innerHTML="";
+  const grid=document.createElement("div");grid.className="moneyGrid";
+  const mk=(lbl,val,sub)=>{const d=document.createElement("div");d.className="moneyBox";
+    const sm=document.createElement("small");sm.textContent=lbl;const b=document.createElement("b");b.textContent=val;d.append(sm,b);
+    if(sub){const s2=document.createElement("span");s2.className="sub";s2.textContent=sub;d.append(s2)}return d};
+  grid.append(
+    mk("মোট আয় (পাওয়ার কথা)","৳"+fp(income,0),bn(sel.length)+"টি ট্রিপ"),
+    mk("মোট ব্যয় (খরচ+কমিশন)","৳"+fp(exp,0),""),
+    mk("হাতে এসেছে (জমা)","৳"+fp(paid,0),""),
+    mk("বাকি পাওনা","৳"+fp(due,0),""));
+  box.append(grid);
+  const pb=document.createElement("div");pb.className="moneyProfit"+(profit<0?" loss":"");
+  const pl=document.createElement("small");pl.textContent=(profitMode==="week"?"সাপ্তাহিক ":"মাসিক ")+(profit>=0?"লাভ (আয় − ব্যয়)":"ক্ষতি (ব্যয় আয়ের চেয়ে বেশি)");
+  const pv=document.createElement("b");pv.textContent=(profit<0?"−":"")+"৳"+fp(Math.abs(profit),0);
+  pb.append(pl,pv);box.append(pb);
+  if(!sel.length){const e=document.createElement("p");e.className="note";e.textContent="এই সময়ে তারিখসহ কোনো ট্রিপ নেই।";box.append(e)}
+  sel.forEach(x=>{
+    const row=document.createElement("div");row.className="xrow";
+    const l=document.createElement("div");l.className="xl";
+    const b=document.createElement("b");b.textContent=(x.T.title||"ট্রিপ")+" · "+fullDate(x.T.date);
+    const sm=document.createElement("small");sm.style.display="block";
+    sm.textContent="আয় ৳"+fp(x.income,0)+" · ব্যয় ৳"+fp(x.cost,0)+" · জমা ৳"+fp(x.paid,0)+" · বাকি ৳"+fp(x.due,0);
+    l.append(b,sm);
+    const v=document.createElement("b");const p=x.income-x.cost;
+    v.textContent=(p>=0?"+":"−")+"৳"+fp(Math.abs(p),0);
+    v.style.color=p>=0?"var(--tea)":"var(--red)";
+    row.append(l,v);box.append(row);
+  });
+  /* মাস অনুযায়ী ছবি + রুট অনুযায়ী (আগের হিসাব, নিচে) */
+  const months=new Map(),routes=new Map();
+  profitAll.forEach(x=>{
+    if(x.T.date){const mk2=x.T.date.slice(0,7);const m=months.get(mk2)||{inc:0,exp:0};m.inc+=x.income;m.exp+=x.cost;months.set(mk2,m)}
+    const rk=routeLabel(x.T)||"অন্যান্য";const r=routes.get(rk)||{inc:0,exp:0,n:0};r.inc+=x.income;r.exp+=x.cost;r.n++;routes.set(rk,r);
+  });
+  const mk3=[...months.keys()].sort().slice(-6);
+  if(mk3.length){
+    const hd=document.createElement("div");hd.className="dh";hd.textContent="মাস অনুযায়ী আয়–ব্যয়";box.append(hd);
+    const max=Math.max(1,...mk3.map(k=>Math.max(months.get(k).inc,months.get(k).exp)));
+    const bars=document.createElement("div");bars.className="mbars";
+    mk3.forEach(k=>{
+      const m=months.get(k),col=document.createElement("div");col.className="mbar";
+      const cols=document.createElement("div");cols.className="cols";
+      const a=document.createElement("div");a.className="col inc";a.style.height=Math.max(3,m.inc/max*92)+"px";a.title="আয় ৳"+fp(m.inc,0);
+      const b=document.createElement("div");b.className="col exp";b.style.height=Math.max(3,m.exp/max*92)+"px";b.title="খরচ ৳"+fp(m.exp,0);
+      cols.append(a,b);
+      const sm=document.createElement("small");
+      sm.textContent=new Date(k+"-01T00:00:00").toLocaleDateString("bn-BD",{month:"short"});
+      const pf=document.createElement("small");pf.style.fontWeight="700";pf.style.color=m.inc-m.exp>=0?"var(--tea)":"var(--red)";
+      pf.textContent=(m.inc-m.exp>=0?"+":"−")+"৳"+fp(Math.abs(m.inc-m.exp),0);
+      col.append(cols,sm,pf);bars.append(col);
+    });
+    const lg=document.createElement("div");lg.className="legend2";
+    lg.innerHTML='<span><i class="k" style="background:var(--tea);border-color:var(--tea)"></i>আয় (আদায়যোগ্য)</span><span><i class="k" style="background:var(--amber);border-color:var(--amber)"></i>খরচ</span><span>নিচে মাসের লাভ/ক্ষতি</span>';
+    box.append(bars,lg);
+  }
+  const hd2=document.createElement("div");hd2.className="dh";hd2.textContent="রুট অনুযায়ী লাভ";box.append(hd2);
+  [...routes.entries()].sort((a,b)=>(b[1].inc-b[1].exp)-(a[1].inc-a[1].exp)).forEach(([k,r])=>{
+    const row=document.createElement("div");row.className="xrow";
+    const l=document.createElement("div");l.className="xl";
+    const b=document.createElement("b");b.textContent=k;
+    const sm=document.createElement("small");sm.textContent=bn(r.n)+"টি ট্রিপ · আয় ৳"+fp(r.inc,0)+" · খরচ ৳"+fp(r.exp,0);
+    l.append(b,sm);
+    const v=document.createElement("b");v.textContent=(r.inc-r.exp>=0?"+":"−")+"৳"+fp(Math.abs(r.inc-r.exp),0);
+    v.style.color=r.inc-r.exp>=0?"var(--tea)":"var(--red)";
+    row.append(l,v);box.append(row);
+  });
+  const rb=document.createElement("button");rb.type="button";rb.className="btn o";rb.style.marginTop="10px";rb.textContent="আবার হিসাব করুন";
+  rb.onclick=()=>loadProfit(true);box.append(rb);
+}
 async function loadProfit(force){
   if(!can("report"))return;
-  const box=$("profitBox");if(!box||!store||!TRIPS.length)return;
-  if(profitLoaded&&!force)return;
+  const box=$("profitBox");if(!box||!store)return;
+  if(profitLoaded&&!force&&profitAll){renderProfit();return}
   profitLoaded=true;box.textContent="লোড হচ্ছে…";
   try{
     const all=await loadAllTrips();
-    const months=new Map(),routes=new Map();
-    all.forEach(T=>{
-      const st=tripStats(T),profit=st.income-st.cost;
-      if(T.date){const mk=T.date.slice(0,7);const m=months.get(mk)||{inc:0,exp:0};m.inc+=st.income;m.exp+=st.cost;months.set(mk,m)}
-      const rk=routeLabel(T)||"অন্যান্য";const r=routes.get(rk)||{inc:0,exp:0,n:0};r.inc+=st.income;r.exp+=st.cost;r.n++;routes.set(rk,r);
-    });
-    box.innerHTML="";
-    const mk=[...months.keys()].sort().slice(-6);
-    if(mk.length){
-      const max=Math.max(1,...mk.map(k=>Math.max(months.get(k).inc,months.get(k).exp)));
-      const bars=document.createElement("div");bars.className="mbars";
-      mk.forEach(k=>{
-        const m=months.get(k),col=document.createElement("div");col.className="mbar";
-        const cols=document.createElement("div");cols.className="cols";
-        const a=document.createElement("div");a.className="col inc";a.style.height=Math.max(3,m.inc/max*92)+"px";a.title="আয় ৳"+fp(m.inc,0);
-        const b=document.createElement("div");b.className="col exp";b.style.height=Math.max(3,m.exp/max*92)+"px";b.title="খরচ ৳"+fp(m.exp,0);
-        cols.append(a,b);
-        const sm=document.createElement("small");
-        sm.textContent=new Date(k+"-01T00:00:00").toLocaleDateString("bn-BD",{month:"short"});
-        const pf=document.createElement("small");pf.style.fontWeight="700";pf.style.color=m.inc-m.exp>=0?"var(--tea)":"var(--red)";
-        pf.textContent=(m.inc-m.exp>=0?"+":"−")+"৳"+fp(Math.abs(m.inc-m.exp),0);
-        col.append(cols,sm,pf);bars.append(col);
-      });
-      const lg=document.createElement("div");lg.className="legend2";
-      lg.innerHTML='<span><i class="k" style="background:var(--tea);border-color:var(--tea)"></i>আয় (আদায়যোগ্য)</span><span><i class="k" style="background:var(--amber);border-color:var(--amber)"></i>খরচ</span><span>নিচে মাসের লাভ/ক্ষতি</span>';
-      box.append(bars,lg);
-    }else box.innerHTML='<p class="note" style="margin:0">তারিখসহ ট্রিপ থাকলে মাসের হিসাব আসবে।</p>';
-    const hd=document.createElement("div");hd.className="dh";hd.textContent="রুট অনুযায়ী লাভ";box.append(hd);
-    [...routes.entries()].sort((a,b)=>(b[1].inc-b[1].exp)-(a[1].inc-a[1].exp)).forEach(([k,r])=>{
-      const row=document.createElement("div");row.className="xrow";
-      const l=document.createElement("div");l.className="xl";
-      const b=document.createElement("b");b.textContent=k;
-      const sm=document.createElement("small");sm.textContent=bn(r.n)+"টি ট্রিপ · আয় ৳"+fp(r.inc,0)+" · খরচ ৳"+fp(r.exp,0);
-      l.append(b,sm);
-      const v=document.createElement("b");v.textContent=(r.inc-r.exp>=0?"+":"−")+"৳"+fp(Math.abs(r.inc-r.exp),0);
-      v.style.color=r.inc-r.exp>=0?"var(--tea)":"var(--red)";
-      row.append(l,v);box.append(row);
-    });
-    const rb=document.createElement("button");rb.type="button";rb.className="btn o";rb.style.marginTop="10px";rb.textContent="আবার হিসাব করুন";
-    rb.onclick=()=>loadProfit(true);box.append(rb);
-  }catch(e){profitLoaded=false;box.textContent="লাভের হিসাব আনা যায়নি"}
+    profitAll=all.map(T=>tripStats(T));
+    renderProfit();
+  }catch(e){profitLoaded=false;profitAll=null;box.textContent="লাভের হিসাব আনা যায়নি"}
+}
+function openProfit(mode){
+  if(mode==="week"||mode==="month"){profitMode=mode;profitOff=0}
+  loadProfit(true);
 }
 function renderExtra(c){
   if(!S)return;
@@ -3968,6 +4166,10 @@ function initExtra(){
   $("gqBtn").onclick=searchPassengers;
   $("gq").addEventListener("keydown",e=>{if(e.key==="Enter")searchPassengers()});
   $("profitBtn").onclick=()=>loadProfit(true);
+  $("profitWeekBtn").onclick=()=>{profitMode="week";profitOff=0;loadProfit(false)};
+  $("profitMonthBtn").onclick=()=>{profitMode="month";profitOff=0;loadProfit(false)};
+  $("profitPrev").onclick=()=>{profitOff--;loadProfit(false)};
+  $("profitNext").onclick=()=>{profitOff++;loadProfit(false)};
   trashWrite(trashRead());
   renderBkInfo();renderDash();
 }
@@ -4402,6 +4604,7 @@ function applyPermissionVisibility(){
   if(moreSub)moreSub.style.display=moreVisible()?"":"none";
 
   /* Cost screen is expense-only; trip deletion is super-admin-only. */
+  show("costMoneyCard",can("expense"));
   show("expenseCard",can("expense"));
   show("fareCard",can("expense"));
   show("busInfoCard",can("expense"));
@@ -4427,6 +4630,7 @@ function applyPermissionVisibility(){
 
   /* Summary: operational lists stay; money/report/file options follow access. */
   show("summaryHero",finance);
+  show("tripMoneyCard",finance);
   show("summaryStats",payFinance);
   show("seatFareCard",finance);
   show("accountCard",finance);
@@ -5729,7 +5933,7 @@ function gsUrlWith(action){
   return gsCfg.url+sep+"action="+action+"&secret="+encodeURIComponent(gsCfg.secret);
 }
 let superProofPin="",ownProof=null,pendingProofPin="";
-const EXPECTED_SCRIPT_VERSION="2026-12-20-save-audit";
+const EXPECTED_SCRIPT_VERSION="2026-12-20-save-audit"; /* অ্যাপ সংস্করণ 2026-12-21-accounts-clear: শুধু অ্যাপের বদল, Sheet কোড একই */
 let gsScriptVersion="";
 function gsVersionNote(){
   gsVersionWarn=!!(gsScriptVersion&&gsScriptVersion!==EXPECTED_SCRIPT_VERSION);
@@ -6350,6 +6554,7 @@ $("menuBtn").onclick=openDrawer;
 $("drawerScrim").onclick=closeDrawer;
 document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{
   closeDrawer();go(b.dataset.dgo);
+  if(b.dataset.dmode&&typeof openProfit==="function")openProfit(b.dataset.dmode);
   const t=b.dataset.dtarget?$(b.dataset.dtarget):null;
   if(t&&t.tagName==="DETAILS")t.open=true;
   const sc=b.dataset.dscroll?$(b.dataset.dscroll):t;
@@ -6364,7 +6569,7 @@ $("qSearch").onclick=()=>{const c=$("searchCard");c.open=true;setTimeout(()=>{c.
     const h=document.createElement("div");h.className="grpTitle";h.id=gid;h.textContent=title;body.append(h);
     ids.forEach(id=>{const el=$(id);if(el)body.append(el)});
   };
-  grp("রিপোর্ট ও ফাইল",["repCard","pkgCard","wkCard","trashCard"],"moreReportTitle");
+  grp("রিপোর্ট ও ফাইল",["profitCard","repCard","pkgCard","wkCard","trashCard"],"moreReportTitle");
   grp("সেটিংস",["hostCard","profCard","settingsCard","helpLocal","helpShare"],"moreSettingsTitle");
   /* যাত্রী যোগ বাটন তালিকার ওপরে — এক ট্যাপে পাওয়া যাবে */
   const addP=$("addP"),people=$("people");
