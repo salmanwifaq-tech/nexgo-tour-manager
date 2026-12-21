@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#176b4d">
+<title>BEFAQ SAFAR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="config.js"></script>
+<style>
+:root{
+  --green:#176b4d; --green-dark:#11573d; --green-soft:#e3efe8;
+  --orange:#d97706; --orange-soft:#fbeedd;
+  --paper:#faf6ee; --card:#ffffff; --ink:#22302a; --muted:#6b7a72;
+  --border:#e2ddd0; --danger:#b3261e; --danger-soft:#fbe9e7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Hind Siliguri","Noto Sans Bengali","Baloo Da 2",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--paper); color:var(--ink); font-size:16px; line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+header{background:var(--green);color:#fff;padding:18px 20px 14px}
+header .app{font-size:13px;opacity:.88;letter-spacing:.02em}
+header h1{margin:2px 0 0;font-size:23px;line-height:1.3;font-weight:700}
+header .date{font-size:13px;opacity:.92;margin-top:3px}
+.syncbar{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13.5px;background:var(--green-soft);color:var(--green-dark);border-bottom:1px solid var(--border)}
+.syncbar.warn{background:var(--orange-soft);color:#8a4d03}
+.syncbar.err{background:var(--danger-soft);color:var(--danger)}
+.syncbar .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 9px}
+.syncbar.warn .dot{background:var(--orange)}
+.syncbar.err .dot{background:var(--danger)}
+.syncbar .grow{flex:1;line-height:1.4}
+.syncbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+main{flex:1;padding:16px 16px 24px}
+.screen{display:none}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px}
+.total{background:var(--green-soft);border-color:#c4dccf;text-align:center;padding:18px 14px}
+.total .label{font-size:14px;color:var(--muted)}
+.total .amount{font-size:40px;line-height:1.15;font-weight:800;color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px}
+.mini .label{font-size:13px;color:var(--muted)}
+.mini .value{font-size:22px;font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+button{font:inherit}
+.bigbtn{border:0;border-radius:16px;padding:15px 10px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%}
+.bigbtn:active{transform:translateY(1px)}
+.green{background:var(--green);color:#fff}
+.orange{background:var(--orange);color:#fff}
+.outline{background:var(--card);color:var(--ink);border:1px solid var(--border)}
+.dangerbtn{background:var(--card);color:var(--danger);border:1px solid #eec5c1}
+.section{font-size:16.5px;font-weight:800;margin:18px 2px 9px}
+.entry{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:9px;cursor:pointer;text-align:left;width:100%}
+.entry .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--green-soft);color:var(--green);font-size:18px}
+.entry .ico.food{background:var(--orange-soft);color:#b45309}
+.entry .main{flex:1;min-width:0}
+.entry .title{font-weight:700;line-height:1.35;word-break:break-word}
+.entry .sub{font-size:13px;color:var(--muted)}
+.entry .money{font-weight:800;white-space:nowrap}
+.entry .pend{font-size:11.5px;color:#8a4d03;background:var(--orange-soft);border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:700;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:22px 10px;background:var(--card);border:1px dashed var(--border);border-radius:16px}
+label{display:block;font-size:14.5px;font-weight:700;margin:15px 0 7px}
+label:first-child{margin-top:0}
+input,select{width:100%;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--ink);padding:13px 14px;font:inherit;font-size:16.5px;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,77,.15)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.chip.food.on{background:var(--orange);border-color:var(--orange)}
+.save{margin-top:20px}
+.msg{display:none;border-radius:13px;padding:11px 13px;margin-top:12px;font-size:14.5px;line-height:1.5;background:var(--danger-soft);color:var(--danger)}
+.msg.show{display:block}
+.msg.ok{background:var(--green-soft);color:var(--green-dark)}
+.welcome{text-align:center;padding:22px 8px 6px}
+.mark{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.welcome h2{font-size:25px;margin:0 0 6px}
+.welcome p{color:var(--muted);line-height:1.6;margin:0 0 18px}
+.suggest{position:relative}
+.suggest-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 28px rgba(34,48,42,.14);z-index:30;overflow:hidden;display:none;max-height:264px;overflow-y:auto}
+.suggest-list.show{display:block}
+.suggest-list button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px 14px;font-size:16px;cursor:pointer;border-bottom:1px solid #f0ece0}
+.suggest-list button:last-child{border-bottom:0}
+.suggest-list button:active{background:var(--green-soft)}
+.suggest-list .tag{font-size:12px;color:var(--muted);margin-left:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row .muted{color:var(--muted);font-size:13px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.dayhead b{font-size:16px}
+.dayhead span{font-weight:800;color:var(--green)}
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:transparent;color:var(--muted);padding:13px 4px;cursor:pointer;font-size:15px}
+nav button.on{color:var(--green);font-weight:800}
+.foot{font-size:12.5px;color:var(--muted);text-align:center;padding:14px 10px 4px;line-height:1.7}
+.foot button{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,nav,.toast{display:none !important}
+  #printArea{display:block;color:#000;font-size:14px;padding:8px}
+  #printArea h2{margin:0 0 2px;font-size:20px}
+  #printArea .sub{color:#444;margin-bottom:12px}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea th,#printArea td{border:1px solid #999;padding:6px 8px;text-align:left}
+  #printArea th{background:#eee}
+  #printArea .tot{margin-top:12px;font-weight:700}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="app">BEFAQ SAFAR</div>
+    <h1 id="headTitle">আসসালামু আলাইকুম</h1>
+    <div class="date" id="headDate"></div>
+  </header>
+  <div class="syncbar" id="syncBar">
+    <span class="dot"></span>
+    <span class="grow" id="syncText">হিসাব ফোনে সেভ আছে</span>
+    <button type="button" id="syncBtn">এখন পাঠান</button>
+  </div>
+
+  <main>
+    <!-- নাম -->
+    <section class="screen" data-screen="name">
+      <div class="welcome">
+        <div class="mark">য</div>
+        <h2>আপনার নাম লিখুন</h2>
+        <p>এই নামেই Google Sheet-এ আপনার হিসাব জমা হবে।<br>নাম একবার লিখলেই ফোনে সেভ থাকবে।</p>
+      </div>
+      <div class="card">
+        <label for="nameInput">নাম</label>
+        <div class="suggest">
+          <input id="nameInput" autocomplete="off" placeholder="যেমন: রহিম উদ্দিন">
+          <div class="suggest-list" id="nameSuggest"></div>
+        </div>
+        <div class="hint">আগে এই নামে হিসাব থাকলে লেখার সময় নামটা আসবে—সেটা বেছে নিন। তাহলে একই নামে দুটি শিট হবে না।</div>
+        <div id="knownNamesWrap" style="display:none">
+          <div class="section">আগের নাম</div>
+          <div class="chips" id="knownNames"></div>
+        </div>
+        <button type="button" class="bigbtn green save" id="startBtn">শুরু করুন</button>
+        <div class="msg" id="nameMsg"></div>
+      </div>
+    </section>
+
+    <!-- হোম -->
+    <section class="screen" data-screen="home">
+      <div class="card total">
+        <div class="label">আজকের সর্বমোট খরচ</div>
+        <div class="amount" id="grandTotal">৳০</div>
+      </div>
+      <div class="grid2">
+        <div class="mini"><div class="label">যাতায়াত</div><div class="value" id="travelTotal">৳০</div></div>
+        <div class="mini"><div class="label">খাবার</div><div class="value" id="foodTotal">৳০</div></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="bigbtn green" id="addTravelBtn">+ যাতায়াত যোগ</button>
+        <button type="button" class="bigbtn orange" id="addFoodBtn">+ খাবার যোগ</button>
+      </div>
+      <div class="section">আজকের হিসাব</div>
+      <div id="todayEntries"></div>
+      <div class="hint" id="lastPlaceHint" style="margin-top:10px"></div>
+      <div class="hint">কোনো হিসাব বদলাতে বা মুছতে সেটার ওপর চাপ দিন।</div>
+    </section>
+
+    <!-- যাতায়াত -->
+    <section class="screen" data-screen="travel">
+      <div class="card">
+        <div class="section" style="margin-top:0" id="travelFormTitle">যাতায়াত যোগ করুন</div>
+        <label for="fromInput">কোথা থেকে</label>
+        <div class="suggest">
+          <input id="fromInput" autocomplete="off" placeholder="শুরুর জায়গা">
+          <div class="suggest-list" id="fromSuggest"></div>
+        </div>
+        <div class="hint" id="fromHint">সর্বশেষ গন্তব্য নিজে থেকে আসবে। দরকার হলে বদলে নিন।</div>
+        <button type="button" class="bigbtn outline" id="gpsBtn" style="margin-top:10px">আমার অবস্থান নিন (GPS)</button>
+        <div class="hint">বোতাম চাপলেই শুধু একবার অবস্থান নেওয়া হবে, সবসময় নয়। GPS না থাকলেও নিজে নাম লিখলেই চলবে। এতে কোনো খরচ নেই।</div>
+        <div class="msg" id="gpsMsg"></div>
+        <label for="toInput">কোথায় যাচ্ছেন</label>
+        <div class="suggest">
+          <input id="toInput" autocomplete="off" placeholder="জায়গার নাম লিখুন">
+          <div class="suggest-list" id="toSuggest"></div>
+        </div>
+        <div class="hint">কয়েক অক্ষর লিখলেই জায়গার নাম আসবে। তালিকায় না থাকলে নিজে লিখলেও চলবে।</div>
+        <label>যানবাহন</label>
+        <div class="chips" id="vehicleChips"></div>
+        <div id="otherVehicleWrap" style="display:none">
+          <label for="otherVehicle">কোন যানবাহন</label>
+          <input id="otherVehicle" autocomplete="off" placeholder="যেমন: নৌকা, ভ্যান, পাঠাও">
+        </div>
+        <label for="fareInput">ভাড়া (টাকা)</label>
+        <input id="fareInput" inputmode="numeric" autocomplete="off" placeholder="নিজে ভাড়া লিখুন">
+        <label for="travelDate">তারিখ</label>
+        <input id="travelDate" type="date">
+        <button type="button" class="bigbtn green save" id="saveTravelBtn">সেভ করুন</button>
+        <button type="button" class="bigbtn outline" id="cancelTravelBtn" style="margin-top:10px">ফিরে যান</button>
+        <button type="button" class="bigbtn dangerbtn" id="deleteTravelBtn" style="margin-top:10px;display:none">এই হিসাব মুছে ফেলুন</button>
+        <div class="msg" id="travelMsg"></div>
+      </div>
+    </section>
+
+    <!-- খাবার -->
+    <section class="screen" data-screen="food">
+      <div class="card">
+        <div class="section" style="margin-top:0" id="foodFormTitle">খাবার যোগ করুন</div>
+        <label>কোন খাবার</label>
+        <div class="chips" id="foodChips"></div>
+        <label for="foodAmount">খরচ (টাকা)</label>
+        <input id="foodAmount" inputmode="numeric" autocomplete="off" placeholder="খাবারের খরচ লিখুন">
+        <label for="foodNote">নোট (ইচ্ছা হলে)</label>
+        <input id="foodNote" autocomplete="off" placeholder="যেমন: কুমিল্লায় দুপুরের খাবার">
+        <label for="foodDate">তারিখ</label>
+        <input id="foodDate" type="date">
+        <button type="button" class="bigbtn orange save" id="saveFoodBtn">সেভ করুন</button>
+        <button type="button" class="bigbtn outline" id="cancelFoodBtn" style="margin-top:10px">ফিরে যান</button>
+        <button type="button" class="bigbtn dangerbtn" id="deleteFoodBtn" style="margin-top:10px;display:none">এই হিসাব মুছে ফেলুন</button>
+        <div class="msg" id="foodMsg"></div>
+      </div>
+    </section>
+
+    <!-- রিপোর্ট -->
+    <section class="screen" data-screen="report">
+      <div class="card total">
+        <div class="label" id="monthLabel">এই মাসের মোট খরচ</div>
+        <div class="amount" id="monthTotal">৳০</div>
+        <div class="hint" id="monthBreak"></div>
+      </div>
+      <div class="card">
+        <div class="section" style="margin-top:0">রিপোর্ট বের করুন</div>
+        <label for="reportName">কার রিপোর্ট</label>
+        <div class="suggest">
+          <input id="reportName" autocomplete="off">
+          <div class="suggest-list" id="reportNameSuggest"></div>
+        </div>
+        <div class="grid2">
+          <div><label for="reportFrom">শুরুর তারিখ</label><input id="reportFrom" type="date"></div>
+          <div><label for="reportTo">শেষ তারিখ</label><input id="reportTo" type="date"></div>
+        </div>
+        <button type="button" class="bigbtn green save" id="showReportBtn">রিপোর্ট দেখুন</button>
+        <div class="actions" style="margin-bottom:0">
+          <button type="button" class="bigbtn outline" id="excelBtn">Excel রিপোর্ট</button>
+          <button type="button" class="bigbtn outline" id="pdfBtn">PDF / প্রিন্ট</button>
+        </div>
+        <div class="msg" id="reportMsg"></div>
+        <div class="hint" id="reportSource"></div>
+      </div>
+      <div id="reportResult"></div>
+    </section>
+
+    <!-- মালিকের সেটআপ -->
+    <section class="screen" data-screen="setup">
+      <div class="card">
+        <div class="section" style="margin-top:0">মালিকের সেটআপ (একবার)</div>
+        <p class="hint" style="margin-top:0">এটা শুধু মালিকের জন্য। Google Sheet-এর Web App URL আর সিঙ্ক কোড এখানে বসালে এই ফোন থেকে হিসাব Sheet-এ যাবে। এখানে একবার পরীক্ষা সফল হলে কর্মীদের লিংক তৈরি হবে; কর্মীদের URL বা কোড লিখতে হবে না—তারা শুধু নাম লিখবে।</p>
+        <label for="setupUrl">Web App URL</label>
+        <input id="setupUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+        <label for="setupCode">সিঙ্ক কোড</label>
+        <input id="setupCode" type="password" autocomplete="off" placeholder="Sheet-এর কোডে বসানো একই কোড">
+        <button type="button" class="bigbtn green save" id="setupSaveBtn">সেভ করে পরীক্ষা করুন</button>
+        <div id="workerLinkBox" style="display:none;margin-top:18px">
+          <div class="section" style="margin-top:0">কর্মীদের লিংক</div>
+          <p class="hint" style="margin-top:0">এই একটা লিংক কর্মীদের পাঠান। তাদের URL বা সিঙ্ক কোড লিখতে হবে না—শুধু নিজের নাম লিখবে। <b>এই লিংক শুধু কর্মীদের দিন, বাইরে ছড়াবেন না।</b></p>
+          <label for="workerLink">কর্মীদের লিংক</label>
+          <input id="workerLink" readonly autocomplete="off">
+          <button type="button" class="bigbtn green save" id="copyWorkerLinkBtn">কর্মীদের লিংক তৈরি/কপি করুন</button>
+        </div>
+        <button type="button" class="bigbtn outline" id="setupBackBtn" style="margin-top:10px">ফিরে যান</button>
+        <div class="msg" id="setupMsg"></div>
+        <div class="hint" id="versionInfo"></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span id="footVersion"></span><br>
+      <button type="button" id="setupLink">মালিকের সেটআপ</button>
+    </div>
+  </main>
+
+  <nav id="bottomNav">
+    <button type="button" data-nav="home" class="on">হোম</button>
+    <button type="button" data-nav="report">রিপোর্ট</button>
+    <button type="button" data-nav="name">নাম বদল</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script>
+(function(){
+'use strict';
+var APP_VERSION = '2026-12-21-cte-3';
+var SHEET_EXPECTED_VERSION = '2026-12-21-cte-2';
+var LS_KEY = 'cte_v1_state';
+var VEHICLES = ['বাস','সিএনজি','রিকশা','ট্রেন','লঞ্চ','মোটরসাইকেল','অন্যান্য'];
+var FOOD_TYPES = ['সকালের নাস্তা','দুপুরের খাবার','রাতের খাবার','অন্যান্য'];
+var PLACES = [
+ // ঢাকার পরিচিত জায়গা ও টার্মিনাল
+ 'ঢাকা অফিস','সায়েদাবাদ','গাবতলী','মহাখালী','কমলাপুর রেলস্টেশন','সদরঘাট','গুলিস্তান','মিরপুর','উত্তরা','এয়ারপোর্ট','ফার্মগেট','মতিঝিল','যাত্রাবাড়ী','কেরানীগঞ্জ','সাভার','আশুলিয়া','টঙ্গী','গাজীপুর','চৌরাস্তা','কাঁচপুর','নারায়ণগঞ্জ','ডেমরা','মাওয়া','আরিচা','পাটুরিয়া',
+ // বিভাগীয় শহর ও বড় টার্মিনাল
+ 'চট্টগ্রাম','আগ্রাবাদ','অক্সিজেন','কুমিল্লা','পদুয়ার বাজার','ফেনী','নোয়াখালী','মাইজদী','লক্ষ্মীপুর','চাঁদপুর','ব্রাহ্মণবাড়িয়া','কক্সবাজার','রাঙ্গামাটি','খাগড়াছড়ি','বান্দরবান',
+ 'খুলনা','সোনাডাঙ্গা','যশোর','কুষ্টিয়া','ঝিনাইদহ','মাগুরা','নড়াইল','সাতক্ষীরা','বাগেরহাট','চুয়াডাঙ্গা','মেহেরপুর',
+ 'রাজশাহী','বগুড়া','পাবনা','সিরাজগঞ্জ','নাটোর','নওগাঁ','চাঁপাইনবাবগঞ্জ','জয়পুরহাট','ঈশ্বরদী','সান্তাহার',
+ 'রংপুর','দিনাজপুর','কুড়িগ্রাম','গাইবান্ধা','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও','সৈয়দপুর',
+ 'সিলেট','কদমতলী','মৌলভীবাজার','হবিগঞ্জ','সুনামগঞ্জ','শ্রীমঙ্গল',
+ 'বরিশাল','নথুল্লাবাদ','পটুয়াখালী','ভোলা','পিরোজপুর','ঝালকাঠি','বরগুনা','কুয়াকাটা',
+ 'ময়মনসিংহ','জামালপুর','শেরপুর','নেত্রকোণা','কিশোরগঞ্জ','ভৈরব',
+ // বাকি জেলা
+ 'টাঙ্গাইল','মানিকগঞ্জ','মুন্সীগঞ্জ','নরসিংদী','রাজবাড়ী','ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','শরীয়তপুর','দাউদকান্দি','মেঘনা','ভাঙ্গা','যমুনা সেতু','এলেঙ্গা','হাটিকুমরুল','বনপাড়া','লালপুর','গোয়ালন্দ','দৌলতদিয়া','শিমুলিয়া','কাঠালবাড়ী','মংলা','বেনাপোল','হিলি','বুড়িমারী','তামাবিল','আখাউড়া','লাকসাম','চৌমুহনী','টেকনাফ','সীতাকুণ্ড','মিরসরাই','হাটহাজারী','পটিয়া','দোহাজারী'
+];
+var ALIASES = {'dhaka':'ঢাকা অফিস','sayedabad':'সায়েদাবাদ','gabtoli':'গাবতলী','mohakhali':'মহাখালী','kamalapur':'কমলাপুর রেলস্টেশন','sadarghat':'সদরঘাট','gulistan':'গুলিস্তান','mirpur':'মিরপুর','uttara':'উত্তরা','airport':'এয়ারপোর্ট','gazipur':'গাজীপুর','narayanganj':'নারায়ণগঞ্জ','savar':'সাভার','chattogram':'চট্টগ্রাম','chittagong':'চট্টগ্রাম','cumilla':'কুমিল্লা','comilla':'কুমিল্লা','feni':'ফেনী','noakhali':'নোয়াখালী','chandpur':'চাঁদপুর','coxsbazar':'কক্সবাজার','khulna':'খুলনা','jashore':'যশোর','jessore':'যশোর','kushtia':'কুষ্টিয়া','rajshahi':'রাজশাহী','bogura':'বগুড়া','bogra':'বগুড়া','pabna':'পাবনা','sirajganj':'সিরাজগঞ্জ','rangpur':'রংপুর','dinajpur':'দিনাজপুর','sylhet':'সিলেট','barishal':'বরিশাল','barisal':'বরিশাল','mymensingh':'ময়মনসিংহ','tangail':'টাঙ্গাইল','faridpur':'ফরিদপুর','kishoreganj':'কিশোরগঞ্জ','jamalpur':'জামালপুর','satkhira':'সাতক্ষীরা','benapole':'বেনাপোল','mawa':'মাওয়া','bhairab':'ভৈরব'};
+
+// পরিচিত জায়গার আনুমানিক অবস্থান (GPS-এ কাছের জায়গা বুঝতে; কোনো API/খরচ নেই)
+var PLACE_COORDS = {
+ 'সায়েদাবাদ':[23.7156,90.4244],'গাবতলী':[23.7836,90.3444],'মহাখালী':[23.7777,90.3996],
+ 'কমলাপুর রেলস্টেশন':[23.7319,90.4255],'সদরঘাট':[23.7055,90.4131],'গুলিস্তান':[23.7259,90.4086],
+ 'মিরপুর':[23.8223,90.3654],'উত্তরা':[23.8759,90.3795],'এয়ারপোর্ট':[23.8516,90.4005],
+ 'ফার্মগেট':[23.7576,90.3896],'মতিঝিল':[23.7330,90.4172],'যাত্রাবাড়ী':[23.7104,90.4344],
+ 'সাভার':[23.8583,90.2667],'টঙ্গী':[23.8918,90.4117],'গাজীপুর':[23.9999,90.4203],
+ 'কাঁচপুর':[23.7119,90.5247],'নারায়ণগঞ্জ':[23.6238,90.5000],'ডেমরা':[23.7222,90.4958],
+ 'মাওয়া':[23.4750,90.2583],'আরিচা':[23.8500,89.7833],'মানিকগঞ্জ':[23.8644,90.0047],
+ 'মুন্সীগঞ্জ':[23.5422,90.5305],'নরসিংদী':[23.9322,90.7150],'টাঙ্গাইল':[24.2513,89.9167],
+ 'ফরিদপুর':[23.6070,89.8429],'রাজবাড়ী':[23.7574,89.6445],'গোপালগঞ্জ':[23.0051,89.8266],
+ 'মাদারীপুর':[23.1641,90.1897],'শরীয়তপুর':[23.2423,90.4348],'কিশোরগঞ্জ':[24.4449,90.7766],
+ 'চট্টগ্রাম':[22.3569,91.7832],'কুমিল্লা':[23.4607,91.1809],'ফেনী':[23.0159,91.3976],
+ 'নোয়াখালী':[22.8696,91.0995],'মাইজদী':[22.8696,91.0995],'লক্ষ্মীপুর':[22.9447,90.8282],
+ 'চাঁদপুর':[23.2333,90.7000],'ব্রাহ্মণবাড়িয়া':[23.9608,91.1115],'কক্সবাজার':[21.4272,92.0058],
+ 'রাঙ্গামাটি':[22.6533,92.1756],'খাগড়াছড়ি':[23.1193,91.9847],'বান্দরবান':[22.1953,92.2184],
+ 'খুলনা':[22.8456,89.5403],'যশোর':[23.1697,89.2137],'কুষ্টিয়া':[23.9013,89.1206],
+ 'ঝিনাইদহ':[23.5450,89.1726],'মাগুরা':[23.4873,89.4198],'সাতক্ষীরা':[22.7185,89.0705],
+ 'বাগেরহাট':[22.6602,89.7895],'চুয়াডাঙ্গা':[23.6402,88.8418],'মেহেরপুর':[23.7622,88.6318],
+ 'নড়াইল':[23.1725,89.5126],'বেনাপোল':[23.0400,88.8900],'মংলা':[22.4833,89.6000],
+ 'রাজশাহী':[24.3745,88.6042],'বগুড়া':[24.8465,89.3776],'পাবনা':[24.0064,89.2372],
+ 'সিরাজগঞ্জ':[24.4533,89.7007],'নাটোর':[24.4206,88.9853],'নওগাঁ':[24.9132,88.7563],
+ 'চাঁপাইনবাবগঞ্জ':[24.5965,88.2775],'জয়পুরহাট':[25.0968,89.0227],'ঈশ্বরদী':[24.1297,89.0648],
+ 'রংপুর':[25.7439,89.2752],'দিনাজপুর':[25.6279,88.6332],'কুড়িগ্রাম':[25.8072,89.6362],
+ 'গাইবান্ধা':[25.3288,89.5281],'লালমনিরহাট':[25.9167,89.4500],'নীলফামারী':[25.9318,88.8560],
+ 'পঞ্চগড়':[26.3411,88.5542],'ঠাকুরগাঁও':[26.0337,88.4667],'সৈয়দপুর':[25.7817,88.8931],
+ 'সিলেট':[24.9045,91.8699],'মৌলভীবাজার':[24.4829,91.7774],'হবিগঞ্জ':[24.3745,91.4155],
+ 'সুনামগঞ্জ':[25.0658,91.3950],'শ্রীমঙ্গল':[24.3065,91.7296],
+ 'বরিশাল':[22.7010,90.3535],'পটুয়াখালী':[22.3596,90.3296],'ভোলা':[22.6859,90.6482],
+ 'পিরোজপুর':[22.5791,90.0000],'ঝালকাঠি':[22.6406,90.1987],'বরগুনা':[22.1594,90.1121],
+ 'কুয়াকাটা':[21.8167,90.1167],
+ 'ময়মনসিংহ':[24.7471,90.4203],'জামালপুর':[24.9375,89.9371],'শেরপুর':[25.0205,90.0153],
+ 'নেত্রকোণা':[24.8831,90.7279],'ভৈরব':[24.0517,90.9764],'লাকসাম':[23.2389,91.1211],
+ 'টেকনাফ':[20.8683,92.2983],'সীতাকুণ্ড':[22.6167,91.6667],'হাটিকুমরুল':[24.3833,89.5500],
+ 'যমুনা সেতু':[24.4000,89.7667],'ভাঙ্গা':[23.3833,89.9833],'দাউদকান্দি':[23.5333,90.7167]
+};
+
+// ---------- state ----------
+function defaultState(){
+  return { name:'', knownNames:[], entries:[], settings:{endpointUrl:'',syncCode:''},
+           sheetVersion:'', lastSyncAt:'', lastSyncError:'', pendingRegister:false };
+}
+var state = defaultState();
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  if(raw){ var parsed = JSON.parse(raw); if(parsed && typeof parsed==='object'){ state = Object.assign(defaultState(), parsed); } }
+}catch(e){}
+if(!Array.isArray(state.entries)) state.entries = [];
+if(!Array.isArray(state.knownNames)) state.knownNames = [];
+if(!state.settings) state.settings = {endpointUrl:'',syncCode:''};
+
+function persist(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+// Worker link: #k=<base64url code>. Save once, then remove it from address bar.
+function encodeWorkerCode(code){
+  var bytes = new TextEncoder().encode(String(code||''));
+  var bin = '';
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeWorkerCode(value){
+  var b64 = String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length % 4) b64 += '=';
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+(function takeWorkerCodeFromLink(){
+  try{
+    var hash = String(window.location.hash || '');
+    var match = hash.match(/(?:^#|&)k=([^&]+)/);
+    if(!match) return;
+    var code = decodeWorkerCode(decodeURIComponent(match[1])).trim();
+    if(code){
+      state.settings.syncCode = code;
+      var embedded = (window.APP_CONFIG || {});
+      if(!state.settings.endpointUrl && embedded.endpointUrl) state.settings.endpointUrl = String(embedded.endpointUrl).trim();
+      persist();
+    }
+    if(window.history && history.replaceState){
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    } else {
+      window.location.hash = '';
+    }
+  }catch(e){
+    try{ if(window.history && history.replaceState) history.replaceState(null, document.title, window.location.pathname + window.location.search); }catch(_e){}
+  }
+})();
+window.addEventListener('storage', function(ev){
+  if(ev.key===LS_KEY && ev.newValue){
+    try{ var p = JSON.parse(ev.newValue); if(p && Array.isArray(p.entries)){ state = Object.assign(defaultState(), p); renderAll(); } }catch(e){}
+  }
+});
+
+function config(){
+  var embedded = (window.APP_CONFIG || {});
+  return {
+    endpointUrl: (state.settings.endpointUrl || embedded.endpointUrl || '').trim(),
+    syncCode: (state.settings.syncCode || embedded.syncCode || '').trim(),
+    embedded: !!embedded.endpointUrl
+  };
+}
+function isConfigured(){ var c = config(); return !!(c.endpointUrl && c.syncCode); }
+
+// ---------- utils ----------
+function $(s){ return document.querySelector(s); }
+function $$(s, root){ return Array.prototype.slice.call((root||document).querySelectorAll(s)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+function bn(n){ return String(n).replace(/\d/g, function(d){ return BN_DIGITS[+d]; }); }
+function money(n){ return '৳' + bn(Number(n||0).toLocaleString('en-IN')); }
+function toEnDigits(s){ return String(s||'').replace(/[০-৯]/g, function(d){ return String(BN_DIGITS.indexOf(d)); }); }
+function parseAmount(s){
+  var v = toEnDigits(s).replace(/[^\d.]/g,'');
+  var n = Math.round(parseFloat(v));
+  return isFinite(n) ? n : 0;
+}
+function pad(n){ return (n<10?'0':'')+n; }
+function todayStr(d){ d = d || new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function nowTimeStr(d){ d = d || new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+var BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var BN_DAYS = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+function fmtDate(ds){
+  if(!ds) return '';
+  var p = ds.split('-'); if(p.length!==3) return bn(ds);
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return BN_DAYS[d.getDay()] + ', ' + bn(+p[2]) + ' ' + BN_MONTHS[+p[1]-1] + ' ' + bn(p[0]);
+}
+function fmtDateShort(ds){
+  var p = String(ds||'').split('-'); if(p.length!==3) return bn(ds||'');
+  return bn(+p[2]) + ' ' + BN_MONTHS[+p[1]-1] + ' ' + bn(p[0]);
+}
+function fmtTime(ts){
+  var p = String(ts||'').split(':'); if(p.length<2) return '';
+  var h = +p[0], m = p[1];
+  var ap = h < 12 ? 'সকাল' : (h < 16 ? 'দুপুর' : (h < 19 ? 'বিকাল' : 'রাত'));
+  var h12 = h % 12; if(h12===0) h12 = 12;
+  return ap + ' ' + bn(h12) + ':' + bn(m);
+}
+function uid(){
+  return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+}
+var toastTimer = null;
+function toast(text){
+  var t = $('#toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function showMsg(id, text, ok){
+  var m = $(id); if(!m) return;
+  if(!text){ m.className = 'msg'; m.textContent=''; return; }
+  m.className = 'msg show' + (ok ? ' ok' : ''); m.textContent = text;
+}
+
+// ---------- entries helpers ----------
+function myEntries(name){
+  return state.entries.filter(function(e){ return e.name===name && !e.deleted; });
+}
+function pendingEntries(){
+  return state.entries.filter(function(e){ return e.syncState!=='synced'; });
+}
+function lastPlace(name){
+  var travels = myEntries(name).filter(function(e){ return e.type==='travel' && e.to; });
+  if(!travels.length) return '';
+  travels.sort(function(a,b){ return (a.date+a.time+a.createdAt) < (b.date+b.time+b.createdAt) ? -1 : 1; });
+  return travels[travels.length-1].to;
+}
+function totalsFor(list){
+  var t = {travel:0, food:0, grand:0};
+  list.forEach(function(e){
+    if(e.type==='travel') t.travel += +e.amount||0; else t.food += +e.amount||0;
+  });
+  t.grand = t.travel + t.food;
+  return t;
+}
+function entryTitle(e){
+  return e.type==='travel' ? (e.from + ' → ' + e.to) : e.foodType;
+}
+function entrySub(e){
+  var bits = [];
+  if(e.type==='travel') bits.push(e.vehicle);
+  else if(e.note) bits.push(e.note);
+  if(e.lat) bits.push('GPS আছে');
+  bits.push(fmtTime(e.time));
+  return bits.filter(Boolean).join(' • ');
+}
+function entryHtml(e, clickable){
+  var pend = e.syncState!=='synced' ? '<span class="pend">পাঠানো বাকি</span>' : '';
+  var inner = '<span class="ico'+(e.type==='food'?' food':'')+'">'+(e.type==='food'?'খ':'য')+'</span>'
+    + '<span class="main"><span class="title">'+esc(entryTitle(e))+pend+'</span>'
+    + '<div class="sub">'+esc(entrySub(e))+'</div></span>'
+    + '<span class="money">'+money(e.amount)+'</span>';
+  if(clickable) return '<button type="button" class="entry" data-entry="'+esc(e.id)+'">'+inner+'</button>';
+  return '<div class="entry" style="cursor:default">'+inner+'</div>';
+}
+
+// ---------- navigation ----------
+var currentScreen = 'home';
+function go(screen){
+  currentScreen = screen;
+  $$('.screen').forEach(function(el){ el.classList.toggle('on', el.dataset.screen===screen); });
+  $$('#bottomNav button').forEach(function(el){
+    el.classList.toggle('on', el.dataset.nav===screen || (screen==='travel'||screen==='food'||screen==='setup') && el.dataset.nav==='home');
+  });
+  window.scrollTo(0,0);
+}
+$$('#bottomNav button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var target = btn.dataset.nav;
+    if(target!=='name' && !state.name){ go('name'); return; }
+    if(target==='name'){ $('#nameInput').value = state.name || ''; renderKnownNames(); }
+    if(target==='report') renderReportHead();
+    go(target);
+  });
+});
+
+// ---------- header / sync bar ----------
+function renderHeader(){
+  $('#headTitle').textContent = state.name ? ('আসসালামু আলাইকুম, ' + state.name) : 'আসসালামু আলাইকুম';
+  $('#headDate').textContent = fmtDate(todayStr());
+  $('#footVersion').textContent = 'অ্যাপ সংস্করণ: ' + bn(APP_VERSION)
+    + (state.sheetVersion ? ' • Sheet কোড সংস্করণ: ' + bn(state.sheetVersion) + (state.sheetVersion===SHEET_EXPECTED_VERSION ? ' ✓' : ' (মিলছে না)') : '');
+}
+function renderSyncBar(){
+  var bar = $('#syncBar'), text = $('#syncText'), btn = $('#syncBtn');
+  var pending = pendingEntries().length + (state.pendingRegister ? 1 : 0);
+  bar.className = 'syncbar';
+  if(!isConfigured()){
+    bar.classList.add('warn');
+    text.textContent = 'Google Sheet এখনো যুক্ত হয়নি — হিসাব ফোনেই সেভ আছে' + (pending ? ' ('+bn(pending)+'টি পাঠানো বাকি)' : '');
+    btn.textContent = 'সেটআপ';
+  } else if(syncing){
+    text.textContent = 'Google Sheet-এ পাঠানো হচ্ছে…';
+    btn.textContent = 'অপেক্ষা করুন';
+  } else if(pending){
+    bar.classList.add(state.lastSyncError ? 'err' : 'warn');
+    text.textContent = bn(pending) + 'টি হিসাব পাঠানো বাকি'
+      + (state.lastSyncError ? ' — ' + state.lastSyncError : ' — ইন্টারনেট এলে নিজে থেকে যাবে');
+    btn.textContent = 'এখন পাঠান';
+  } else {
+    text.textContent = 'সব হিসাব Google Sheet-এ পাঠানো হয়েছে'
+      + (state.lastSyncAt ? ' • শেষ পাঠানো: ' + state.lastSyncAt : '');
+    btn.textContent = 'আবার দেখুন';
+  }
+}
+$('#syncBtn').addEventListener('click', function(){
+  if(!isConfigured()){ openSetup(); return; }
+  syncNow(true);
+});
+$('#setupLink').addEventListener('click', openSetup);
+
+// ---------- home ----------
+function renderHome(){
+  var today = todayStr();
+  var list = myEntries(state.name).filter(function(e){ return e.date===today; })
+    .sort(function(a,b){ return (a.time+a.createdAt) < (b.time+b.createdAt) ? -1 : 1; });
+  var t = totalsFor(list);
+  $('#grandTotal').textContent = money(t.grand);
+  $('#travelTotal').textContent = money(t.travel);
+  $('#foodTotal').textContent = money(t.food);
+  $('#todayEntries').innerHTML = list.length
+    ? list.map(function(e){ return entryHtml(e, true); }).join('')
+    : '<div class="empty">আজ এখনো কোনো হিসাব যোগ হয়নি।<br>ওপরের বোতাম চেপে শুরু করুন।</div>';
+  var lp = lastPlace(state.name);
+  $('#lastPlaceHint').innerHTML = lp
+    ? 'সর্বশেষ জায়গা: <b>'+esc(lp)+'</b> — পরের যাতায়াতে এটাই শুরুর জায়গা আসবে।'
+    : 'প্রথম যাতায়াত যোগ করলে সর্বশেষ জায়গা এখানে দেখা যাবে।';
+  $$('#todayEntries [data-entry]').forEach(function(el){
+    el.addEventListener('click', function(){ openEdit(el.dataset.entry); });
+  });
+}
+
+
+// ---------- suggestions ----------
+function norm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,''); }
+function recentPlaces(){
+  var seen = {}, out = [];
+  state.entries.slice().sort(function(a,b){ return a.createdAt < b.createdAt ? 1 : -1; }).forEach(function(e){
+    [e.to, e.from].forEach(function(p){
+      if(p && !seen[p]){ seen[p]=1; out.push(p); }
+    });
+  });
+  return out;
+}
+function placeMatches(query){
+  var q = norm(query);
+  var recent = recentPlaces();
+  var pool = recent.concat(PLACES.filter(function(p){ return recent.indexOf(p)<0; }));
+  if(!q) return pool.slice(0,8).map(function(p){ return {name:p, tag: recent.indexOf(p)>=0 ? 'আগে গেছেন' : ''}; });
+  var aliasHit = ALIASES[q.replace(/[^a-z]/g,'')];
+  var starts = [], contains = [];
+  pool.forEach(function(p){
+    var np = norm(p);
+    if(np.indexOf(q)===0) starts.push(p);
+    else if(np.indexOf(q)>0) contains.push(p);
+  });
+  var out = starts.concat(contains);
+  if(aliasHit && out.indexOf(aliasHit)<0) out.unshift(aliasHit);
+  return out.slice(0,8).map(function(p){ return {name:p, tag: recent.indexOf(p)>=0 ? 'আগে গেছেন' : ''}; });
+}
+function attachSuggest(input, listEl, getItems){
+  function render(){
+    var items = getItems(input.value);
+    if(!items.length){ listEl.classList.remove('show'); listEl.innerHTML=''; return; }
+    listEl.innerHTML = items.map(function(it){
+      return '<button type="button" data-val="'+esc(it.name)+'">'+esc(it.name)
+        + (it.tag ? '<span class="tag">'+esc(it.tag)+'</span>' : '') + '</button>';
+    }).join('');
+    listEl.classList.add('show');
+    $$('button', listEl).forEach(function(b){
+      b.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+      b.addEventListener('click', function(){
+        if(b.dataset.val) input.value = b.dataset.val;
+        listEl.classList.remove('show');
+        input.dispatchEvent(new Event('change'));
+      });
+    });
+  }
+  input.addEventListener('focus', render);
+  input.addEventListener('input', render);
+  input.addEventListener('blur', function(){ setTimeout(function(){ listEl.classList.remove('show'); }, 180); });
+}
+function nameMatches(query){
+  var q = norm(query);
+  return state.knownNames
+    .filter(function(n){ return !q || norm(n).indexOf(q)>=0; })
+    .slice(0,8)
+    .map(function(n){ return {name:n, tag:'আগের নাম'}; });
+}
+attachSuggest($('#fromInput'), $('#fromSuggest'), placeMatches);
+attachSuggest($('#toInput'), $('#toSuggest'), placeMatches);
+attachSuggest($('#nameInput'), $('#nameSuggest'), nameMatches);
+attachSuggest($('#reportName'), $('#reportNameSuggest'), nameMatches);
+
+// ---------- name screen ----------
+function renderKnownNames(){
+  var wrap = $('#knownNamesWrap');
+  if(!state.knownNames.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  $('#knownNames').innerHTML = state.knownNames.map(function(n){
+    return '<button type="button" class="chip'+(n===state.name?' on':'')+'" data-name="'+esc(n)+'">'+esc(n)+'</button>';
+  }).join('');
+  $$('#knownNames .chip').forEach(function(ch){
+    ch.addEventListener('click', function(){ $('#nameInput').value = ch.dataset.name; });
+  });
+}
+$('#startBtn').addEventListener('click', function(){
+  var name = $('#nameInput').value.trim().replace(/\s+/g,' ');
+  if(!name){ showMsg('#nameMsg','আপনার নাম লিখুন।'); return; }
+  if(name.length > 60){ showMsg('#nameMsg','নামটা অনেক বড় হয়ে গেছে। ছোট করে লিখুন।'); return; }
+  showMsg('#nameMsg','');
+  var isNew = state.knownNames.indexOf(name) < 0;
+  state.name = name;
+  if(isNew) state.knownNames.push(name);
+  state.pendingRegister = true;
+  persist();
+  renderAll();
+  go('home');
+  toast('স্বাগতম, ' + name);
+  syncNow(false);
+});
+
+// ---------- travel / food forms ----------
+var editingId = null;
+var selectedVehicle = 'বাস';
+var selectedFood = 'দুপুরের খাবার';
+
+function renderChips(el, items, selected, food){
+  el.innerHTML = items.map(function(it){
+    return '<button type="button" class="chip'+(food?' food':'')+(it===selected?' on':'')+'" data-val="'+esc(it)+'">'+esc(it)+'</button>';
+  }).join('');
+}
+function bindChips(el, onPick){
+  el.addEventListener('click', function(ev){
+    var b = ev.target.closest('.chip'); if(!b) return;
+    onPick(b.dataset.val);
+  });
+}
+bindChips($('#vehicleChips'), function(v){
+  selectedVehicle = v;
+  renderChips($('#vehicleChips'), VEHICLES, selectedVehicle, false);
+  $('#otherVehicleWrap').style.display = v==='অন্যান্য' ? 'block' : 'none';
+});
+bindChips($('#foodChips'), function(v){
+  selectedFood = v;
+  renderChips($('#foodChips'), FOOD_TYPES, selectedFood, true);
+});
+
+var gpsFix = null; // {lat,lng,accuracy} — only when worker taps the GPS button
+function nearestPlace(lat, lng){
+  var best = null, bestKm = Infinity;
+  Object.keys(PLACE_COORDS).forEach(function(name){
+    var c = PLACE_COORDS[name];
+    var dLat = (c[0]-lat) * Math.PI/180, dLng = (c[1]-lng) * Math.PI/180;
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2)
+      + Math.cos(lat*Math.PI/180)*Math.cos(c[0]*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    var km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    if(km < bestKm){ bestKm = km; best = name; }
+  });
+  return { name: best, km: bestKm };
+}
+$('#gpsBtn').addEventListener('click', function(){
+  var btn = $('#gpsBtn');
+  if(!navigator.geolocation){
+    showMsg('#gpsMsg','এই ফোনে বা ব্রাউজারে GPS পাওয়া যাচ্ছে না। নিজে জায়গার নাম লিখলেই হবে।');
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'অবস্থান নেওয়া হচ্ছে…';
+  showMsg('#gpsMsg','');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    btn.disabled = false; btn.textContent = 'আমার অবস্থান নিন (GPS)';
+    gpsFix = {
+      lat: Math.round(pos.coords.latitude * 1e6) / 1e6,
+      lng: Math.round(pos.coords.longitude * 1e6) / 1e6,
+      accuracy: pos.coords.accuracy ? Math.round(pos.coords.accuracy) : ''
+    };
+    var near = nearestPlace(gpsFix.lat, gpsFix.lng);
+    if(near.name && near.km <= 30){
+      $('#fromInput').value = near.name;
+      showMsg('#gpsMsg','অবস্থান পাওয়া গেছে ✓ সবচেয়ে কাছের পরিচিত জায়গা: ' + near.name
+        + ' (প্রায় ' + bn(Math.max(1, Math.round(near.km))) + ' কিমি)। ঠিক না হলে নামটা বদলে নিন।', true);
+    } else {
+      showMsg('#gpsMsg','অবস্থান পাওয়া গেছে ✓ কাছের পরিচিত জায়গা পাওয়া যায়নি, তাই জায়গার নামটা নিজে লিখুন। অবস্থানটা হিসাবের সঙ্গে সেভ হবে।', true);
+    }
+  }, function(err){
+    btn.disabled = false; btn.textContent = 'আমার অবস্থান নিন (GPS)';
+    var text = 'GPS থেকে অবস্থান পাওয়া যায়নি। নিজে জায়গার নাম লিখলেই হবে।';
+    if(err && err.code === 1) text = 'অবস্থান নেওয়ার অনুমতি দেওয়া হয়নি। নিজে জায়গার নাম লিখলেই হবে। চাইলে ফোনের সেটিংস থেকে এই সাইটের জন্য Location অনুমতি চালু করা যায়।';
+    else if(err && err.code === 3) text = 'GPS অবস্থান পেতে দেরি হচ্ছে। খোলা জায়গায় গিয়ে আবার চেষ্টা করুন, অথবা নিজে জায়গার নাম লিখুন।';
+    else if(err && err.code === 2) text = 'ফোনের GPS/Location বন্ধ আছে বা অবস্থান পাওয়া যাচ্ছে না। নিজে জায়গার নাম লিখলেই হবে।';
+    showMsg('#gpsMsg', text);
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+});
+function openTravel(entry){
+  editingId = entry ? entry.id : null;
+  $('#travelFormTitle').textContent = entry ? 'যাতায়াতের হিসাব বদলান' : 'যাতায়াত যোগ করুন';
+  $('#fromInput').value = entry ? entry.from : (lastPlace(state.name) || '');
+  $('#toInput').value = entry ? entry.to : '';
+  var veh = entry ? entry.vehicle : 'বাস';
+  if(VEHICLES.indexOf(veh) >= 0 && veh !== 'অন্যান্য'){
+    selectedVehicle = veh; $('#otherVehicle').value = '';
+    $('#otherVehicleWrap').style.display = 'none';
+  } else {
+    selectedVehicle = 'অন্যান্য';
+    $('#otherVehicle').value = veh === 'অন্যান্য' ? '' : veh;
+    $('#otherVehicleWrap').style.display = 'block';
+  }
+  renderChips($('#vehicleChips'), VEHICLES, selectedVehicle, false);
+  $('#fareInput').value = entry ? bn(entry.amount) : '';
+  $('#travelDate').value = entry ? entry.date : todayStr();
+  $('#deleteTravelBtn').style.display = entry ? 'block' : 'none';
+  gpsFix = (entry && entry.lat) ? {lat:entry.lat, lng:entry.lng, accuracy:entry.accuracy||''} : null;
+  showMsg('#gpsMsg', gpsFix ? 'এই হিসাবের সঙ্গে আগের GPS অবস্থান সেভ আছে।' : '', true);
+  showMsg('#travelMsg','');
+  go('travel');
+}
+function openFood(entry){
+  editingId = entry ? entry.id : null;
+  $('#foodFormTitle').textContent = entry ? 'খাবারের হিসাব বদলান' : 'খাবার যোগ করুন';
+  selectedFood = entry && FOOD_TYPES.indexOf(entry.foodType)>=0 ? entry.foodType : 'দুপুরের খাবার';
+  renderChips($('#foodChips'), FOOD_TYPES, selectedFood, true);
+  $('#foodAmount').value = entry ? bn(entry.amount) : '';
+  $('#foodNote').value = entry ? (entry.note||'') : '';
+  $('#foodDate').value = entry ? entry.date : todayStr();
+  $('#deleteFoodBtn').style.display = entry ? 'block' : 'none';
+  showMsg('#foodMsg','');
+  go('food');
+}
+function openEdit(id){
+  var e = state.entries.filter(function(x){ return x.id===id; })[0];
+  if(!e) return;
+  if(e.type==='travel') openTravel(e); else openFood(e);
+}
+$('#addTravelBtn').addEventListener('click', function(){ openTravel(null); });
+$('#addFoodBtn').addEventListener('click', function(){ openFood(null); });
+$('#cancelTravelBtn').addEventListener('click', function(){ editingId=null; go('home'); });
+$('#cancelFoodBtn').addEventListener('click', function(){ editingId=null; go('home'); });
+
+function upsertLocal(entry){
+  var i = state.entries.findIndex(function(x){ return x.id===entry.id; });
+  if(i>=0) state.entries[i] = entry; else state.entries.push(entry);
+  persist();
+}
+$('#saveTravelBtn').addEventListener('click', function(){
+  var from = $('#fromInput').value.trim().replace(/\s+/g,' ');
+  var to = $('#toInput').value.trim().replace(/\s+/g,' ');
+  var vehicle = selectedVehicle==='অন্যান্য' ? $('#otherVehicle').value.trim() : selectedVehicle;
+  var fare = parseAmount($('#fareInput').value);
+  var date = $('#travelDate').value || todayStr();
+  if(!from){ showMsg('#travelMsg','কোথা থেকে যাচ্ছেন, সেটা লিখুন।'); return; }
+  if(!to){ showMsg('#travelMsg','কোথায় যাচ্ছেন, সেটা লিখুন।'); return; }
+  if(!vehicle){ showMsg('#travelMsg','যানবাহনের নাম লিখুন।'); return; }
+  if(!fare || fare<=0){ showMsg('#travelMsg','ভাড়া লিখুন। ভাড়া ছাড়া সেভ হবে না।'); $('#fareInput').focus(); return; }
+  showMsg('#travelMsg','');
+  var old = editingId ? state.entries.filter(function(x){ return x.id===editingId; })[0] : null;
+  var entry = {
+    id: old ? old.id : uid(), name: state.name, type:'travel',
+    date: date, time: old ? old.time : nowTimeStr(),
+    from: from, to: to, vehicle: vehicle, foodType:'', amount: fare, note:'',
+    lat: gpsFix ? gpsFix.lat : '', lng: gpsFix ? gpsFix.lng : '',
+    accuracy: gpsFix ? gpsFix.accuracy : '',
+    mapLink: gpsFix ? ('https://www.google.com/maps?q=' + gpsFix.lat + ',' + gpsFix.lng) : '',
+    createdAt: old ? old.createdAt : new Date().toISOString(),
+    updatedAt: new Date().toISOString(), syncState:'pending', deleted:false
+  };
+  upsertLocal(entry);
+  editingId = null;
+  renderAll(); go('home');
+  toast(old ? 'হিসাব বদলানো হয়েছে' : 'যাতায়াত যোগ হয়েছে');
+  syncNow(false);
+});
+$('#saveFoodBtn').addEventListener('click', function(){
+  var amount = parseAmount($('#foodAmount').value);
+  var date = $('#foodDate').value || todayStr();
+  if(!amount || amount<=0){ showMsg('#foodMsg','খাবারের খরচ লিখুন।'); $('#foodAmount').focus(); return; }
+  showMsg('#foodMsg','');
+  var old = editingId ? state.entries.filter(function(x){ return x.id===editingId; })[0] : null;
+  var entry = {
+    id: old ? old.id : uid(), name: state.name, type:'food',
+    date: date, time: old ? old.time : nowTimeStr(),
+    from:'', to:'', vehicle:'', foodType: selectedFood, amount: amount,
+    lat:'', lng:'', accuracy:'', mapLink:'',
+    note: $('#foodNote').value.trim(),
+    createdAt: old ? old.createdAt : new Date().toISOString(),
+    updatedAt: new Date().toISOString(), syncState:'pending', deleted:false
+  };
+  upsertLocal(entry);
+  editingId = null;
+  renderAll(); go('home');
+  toast(old ? 'হিসাব বদলানো হয়েছে' : 'খাবার যোগ হয়েছে');
+  syncNow(false);
+});
+function deleteEntry(id){
+  var e = state.entries.filter(function(x){ return x.id===id; })[0];
+  if(!e) return;
+  if(!window.confirm('এই হিসাবটা মুছে ফেলবেন?\n' + entryTitle(e) + ' — ' + money(e.amount))) return;
+  if(e.syncState==='pending' && !e.everSynced){
+    // Never reached the Sheet: removing locally is enough.
+    state.entries = state.entries.filter(function(x){ return x.id!==id; });
+  } else {
+    e.deleted = true; e.syncState = 'pending'; e.updatedAt = new Date().toISOString();
+  }
+  persist();
+  editingId = null;
+  renderAll(); go('home');
+  toast('হিসাব মুছে ফেলা হয়েছে');
+  syncNow(false);
+}
+$('#deleteTravelBtn').addEventListener('click', function(){ if(editingId) deleteEntry(editingId); });
+$('#deleteFoodBtn').addEventListener('click', function(){ if(editingId) deleteEntry(editingId); });
+
+
+// ---------- Google Sheet sync ----------
+var syncing = false;
+function friendlyError(code, fallback){
+  var map = {
+    bad_code: 'সিঙ্ক কোড মিলছে না — মালিকের সেটআপে কোডটা দেখুন',
+    code_not_set: 'Sheet-এর কোডে এখনো সিঙ্ক কোড বসানো হয়নি',
+    code_too_short: 'সিঙ্ক কোড অন্তত ১৬ অক্ষরের হতে হবে',
+    bad_request: 'পাঠানো তথ্যে ভুল আছে',
+    server_error: 'Sheet-এর ভেতরে সমস্যা হয়েছে — একটু পরে আবার চেষ্টা হবে'
+  };
+  return map[code] || fallback || 'পাঠানো যায়নি — আবার চেষ্টা হবে';
+}
+function postToSheet(payload){
+  var c = config();
+  payload.code = c.syncCode;
+  payload.clientVersion = APP_VERSION;
+  if(!navigator.onLine) return Promise.reject({reason:'ইন্টারনেট নেই — হিসাব ফোনে সেভ আছে, নেট এলে যাবে'});
+  return fetch(c.endpointUrl, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload),
+    redirect:'follow'
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = JSON.parse(text); }catch(e){}
+      if(!data){
+        throw {reason:'Sheet থেকে ঠিক উত্তর আসেনি — Web App URL ঠিক আছে কি না, আর Deploy-এ “Anyone” দেওয়া আছে কি না দেখুন'};
+      }
+      if(data.version) state.sheetVersion = data.version;
+      if(Array.isArray(data.names)){
+        data.names.forEach(function(n){ if(n && state.knownNames.indexOf(n)<0) state.knownNames.push(n); });
+      }
+      if(!data.ok) throw {reason: friendlyError(data.error, data.message)};
+      return data;
+    });
+  }).catch(function(err){
+    if(err && err.reason) throw err;
+    throw {reason:'সার্ভারে পৌঁছানো যায়নি — ইন্টারনেট বা Web App URL দেখুন। হিসাব ফোনে সেভ আছে'};
+  });
+}
+function syncNow(manual){
+  if(syncing) return Promise.resolve(false);
+  if(!isConfigured()){ renderSyncBar(); return Promise.resolve(false); }
+  var pending = pendingEntries();
+  if(!pending.length && !state.pendingRegister){
+    if(manual){
+      syncing = true; renderSyncBar();
+      return postToSheet({action:'ping'}).then(function(){
+        state.lastSyncError = '';
+        state.lastSyncAt = fmtTime(nowTimeStr());
+        persist(); renderAll();
+        toast('Google Sheet-এর সঙ্গে যোগাযোগ ঠিক আছে');
+        return true;
+      }).catch(function(err){
+        state.lastSyncError = err.reason || 'যোগাযোগ হয়নি';
+        persist(); renderAll();
+        toast(state.lastSyncError);
+        return false;
+      }).then(function(r){ syncing=false; renderSyncBar(); return r; });
+    }
+    renderSyncBar();
+    return Promise.resolve(true);
+  }
+  syncing = true; renderSyncBar();
+  var payload = {
+    action:'sync',
+    registerName: state.pendingRegister ? state.name : '',
+    entries: pending.map(function(e){
+      return { id:e.id, name:e.name, op: e.deleted ? 'delete' : 'upsert',
+        date:e.date, time:e.time, type:e.type, from:e.from, to:e.to,
+        vehicle:e.vehicle, foodType:e.foodType, amount:e.amount, note:e.note,
+        lat:e.lat||'', lng:e.lng||'', accuracy:e.accuracy||'', mapLink:e.mapLink||'',
+        updatedAt:e.updatedAt };
+    })
+  };
+  return postToSheet(payload).then(function(data){
+    var acked = {};
+    (data.acked || []).forEach(function(id){ acked[id]=1; });
+    var failed = {};
+    (data.failed || []).forEach(function(f){ failed[f.id] = f.message || 'এই হিসাবটা Sheet নেয়নি'; });
+    state.entries = state.entries.filter(function(e){
+      if(acked[e.id] && e.deleted) return false; // tombstone done
+      return true;
+    });
+    state.entries.forEach(function(e){
+      if(acked[e.id]){ e.syncState='synced'; e.everSynced=true; e.lastError=''; }
+      else if(failed[e.id]){ e.syncState='error'; e.lastError=failed[e.id]; }
+    });
+    if(data.registered) state.pendingRegister = false;
+    var failCount = Object.keys(failed).length;
+    state.lastSyncError = failCount ? (bn(failCount)+'টি হিসাব Sheet নেয়নি — হিসাবটা খুলে ঠিক করুন') : '';
+    state.lastSyncAt = fmtTime(nowTimeStr());
+    persist(); renderAll();
+    if(manual && !failCount) toast('সব হিসাব Google Sheet-এ পাঠানো হয়েছে');
+    return !failCount;
+  }).catch(function(err){
+    // Pending entries stay exactly as they are — nothing is lost.
+    state.lastSyncError = err.reason || 'পাঠানো যায়নি';
+    persist(); renderAll();
+    if(manual) toast(state.lastSyncError);
+    return false;
+  }).then(function(r){ syncing=false; renderSyncBar(); return r; });
+}
+window.addEventListener('online', function(){ syncNow(false); });
+setInterval(function(){ if(pendingEntries().length || state.pendingRegister) syncNow(false); }, 60000);
+
+// ---------- owner setup ----------
+function workerLink(){
+  var c = config();
+  if(!c.syncCode) return '';
+  var base = window.location.href.split('#')[0];
+  return base + '#k=' + encodeWorkerCode(c.syncCode);
+}
+function refreshWorkerLink(){
+  var link = workerLink();
+  $('#workerLinkBox').style.display = link ? '' : 'none';
+  if(link) $('#workerLink').value = link;
+  return link;
+}
+function openSetup(){
+  var c = config();
+  $('#setupUrl').value = c.endpointUrl || '';
+  $('#setupCode').value = state.settings.syncCode || c.syncCode || '';
+  refreshWorkerLink();
+  showMsg('#setupMsg', c.embedded
+    ? 'Google Sheet-এর URL আগেই বসানো আছে। শুধু আপনার সিঙ্ক কোডটা এখানে একবার বসিয়ে পরীক্ষা করুন; কোডটা চ্যাটে কাউকে পাঠাবেন না।'
+    : '', true);
+  $('#versionInfo').textContent = 'অ্যাপ সংস্করণ: ' + APP_VERSION
+    + (state.sheetVersion ? ' • Sheet কোড সংস্করণ: ' + state.sheetVersion + (state.sheetVersion===SHEET_EXPECTED_VERSION ? ' ✓' : ' — মিলছে না, Sheet-এর কোড আপডেট করুন') : '');
+  go('setup');
+}
+$('#setupBackBtn').addEventListener('click', function(){ go(state.name ? 'home' : 'name'); });
+$('#setupSaveBtn').addEventListener('click', function(){
+  var url = $('#setupUrl').value.trim() || config().endpointUrl;
+  var code = $('#setupCode').value.trim();
+  if(url && url.indexOf('https://script.google.com/')!==0){
+    showMsg('#setupMsg','URL-টা ঠিক মনে হচ্ছে না। Apps Script থেকে পাওয়া Web App URL বসান (https://script.google.com/... দিয়ে শুরু)।');
+    return;
+  }
+  if(code && code.length < 16){
+    showMsg('#setupMsg','সিঙ্ক কোড অন্তত ১৬ অক্ষরের হতে হবে। Sheet-এর কোডেও একই কোড বসাতে হবে।');
+    return;
+  }
+  state.settings.endpointUrl = url;
+  state.settings.syncCode = code;
+  persist(); renderSyncBar();
+  refreshWorkerLink();
+  if(!url || !code){ showMsg('#setupMsg','সেটআপ খালি রাখা হয়েছে। হিসাব এখন ফোনেই সেভ থাকবে।', true); return; }
+  showMsg('#setupMsg','পরীক্ষা করা হচ্ছে…', true);
+  postToSheet({action:'ping'}).then(function(data){
+    state.lastSyncError = '';
+    persist(); renderAll(); openSetup();
+    showMsg('#setupMsg','হয়ে গেছে ✓ Google Sheet-এর সঙ্গে যোগাযোগ ঠিক আছে। Sheet কোড সংস্করণ: ' + (data.version||'') + (data.version===SHEET_EXPECTED_VERSION ? ' ✓' : ' — অ্যাপের সংস্করণের সঙ্গে মিলছে না'), true);
+    syncNow(false);
+  }).catch(function(err){
+    showMsg('#setupMsg','যোগাযোগ হয়নি: ' + (err.reason||'অজানা সমস্যা'));
+  });
+});
+
+
+$('#copyWorkerLinkBtn').addEventListener('click', function(){
+  var link = refreshWorkerLink();
+  if(!link){ showMsg('#setupMsg','আগে সিঙ্ক কোড বসিয়ে সেভ করে পরীক্ষা করুন।'); return; }
+  var input = $('#workerLink');
+  input.focus(); input.select();
+  function done(){ showMsg('#setupMsg','কর্মীদের লিংক কপি হয়েছে ✓ এই লিংক শুধু কর্মীদের দিন, বাইরে ছড়াবেন না।', true); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done).catch(function(){
+      try{ document.execCommand('copy'); }catch(e){}
+      done();
+    });
+  } else {
+    try{ document.execCommand('copy'); }catch(e){}
+    done();
+  }
+});
+
+// ---------- report ----------
+var reportData = null;
+function renderReportHead(){
+  var now = new Date();
+  var monthPrefix = now.getFullYear() + '-' + pad(now.getMonth()+1);
+  var list = myEntries(state.name).filter(function(e){ return e.date.indexOf(monthPrefix)===0; });
+  var t = totalsFor(list);
+  $('#monthLabel').textContent = BN_MONTHS[now.getMonth()] + ' মাসের মোট খরচ (' + state.name + ')';
+  $('#monthTotal').textContent = money(t.grand);
+  $('#monthBreak').textContent = 'যাতায়াত ' + money(t.travel) + ' • খাবার ' + money(t.food);
+  if(!$('#reportName').value) $('#reportName').value = state.name;
+  if(!$('#reportFrom').value) $('#reportFrom').value = monthPrefix + '-01';
+  if(!$('#reportTo').value) $('#reportTo').value = todayStr();
+}
+function localReportEntries(name, from, to){
+  return myEntries(name).filter(function(e){ return e.date>=from && e.date<=to; });
+}
+function sortEntries(list){
+  return list.slice().sort(function(a,b){
+    return (a.date+a.time+(a.createdAt||'')) < (b.date+b.time+(b.createdAt||'')) ? -1 : 1;
+  });
+}
+function renderReport(){
+  var box = $('#reportResult');
+  if(!reportData){ box.innerHTML=''; return; }
+  var list = sortEntries(reportData.entries);
+  var t = totalsFor(list);
+  $('#reportSource').textContent = reportData.source
+    + ' • ' + reportData.name + ' • ' + fmtDateShort(reportData.from) + ' থেকে ' + fmtDateShort(reportData.to);
+  if(!list.length){
+    box.innerHTML = '<div class="empty">এই সময়ে কোনো হিসাব পাওয়া যায়নি।</div>';
+    return;
+  }
+  var byDate = {};
+  list.forEach(function(e){ (byDate[e.date] = byDate[e.date] || []).push(e); });
+  var dates = Object.keys(byDate).sort().reverse();
+  var html = '<div class="card"><div class="row"><div><b>সর্বমোট</b><div class="muted">যাতায়াত '
+    + money(t.travel) + ' • খাবার ' + money(t.food) + '</div></div><b>' + money(t.grand) + '</b></div></div>';
+  dates.forEach(function(d){
+    var dayList = byDate[d];
+    html += '<div class="dayhead"><b>' + esc(fmtDate(d)) + '</b><span>' + money(totalsFor(dayList).grand) + '</span></div>';
+    html += dayList.map(function(e){
+      return entryHtml(e, e.name===state.name && state.entries.some(function(x){ return x.id===e.id; }));
+    }).join('');
+  });
+  box.innerHTML = html;
+  $$('#reportResult [data-entry]').forEach(function(el){
+    el.addEventListener('click', function(){ openEdit(el.dataset.entry); });
+  });
+}
+function showReport(){
+  var name = $('#reportName').value.trim().replace(/\s+/g,' ');
+  var from = $('#reportFrom').value, to = $('#reportTo').value;
+  if(!name){ showMsg('#reportMsg','কার রিপোর্ট, নামটা লিখুন।'); return Promise.resolve(false); }
+  if(!from || !to || from > to){ showMsg('#reportMsg','তারিখ ঠিক করে দিন। শুরুর তারিখ শেষ তারিখের আগে হতে হবে।'); return Promise.resolve(false); }
+  showMsg('#reportMsg','');
+  var local = localReportEntries(name, from, to);
+  if(!isConfigured()){
+    reportData = {name:name, from:from, to:to, entries:local, source:'এই ফোনের হিসাব থেকে (Sheet যুক্ত হয়নি)'};
+    renderReport();
+    return Promise.resolve(true);
+  }
+  showMsg('#reportMsg','Google Sheet থেকে রিপোর্ট আনা হচ্ছে…', true);
+  return postToSheet({action:'fetchEntries', name:name, fromDate:from, toDate:to}).then(function(data){
+    var server = (data.entries||[]).map(function(e){
+      return { id:e.id, name:name, type:e.type, date:e.date, time:e.time, from:e.from, to:e.to,
+               vehicle:e.vehicle, foodType:e.foodType, amount:+e.amount||0, note:e.note||'',
+               lat:e.lat||'', lng:e.lng||'', accuracy:e.accuracy||'', mapLink:e.mapLink||'',
+               createdAt:e.updatedAt||'', syncState:'synced' };
+    });
+    var serverIds = {};
+    server.forEach(function(e){ serverIds[e.id]=1; });
+    var pendingLocal = local.filter(function(e){ return !serverIds[e.id]; });
+    reportData = {name:name, from:from, to:to, entries:server.concat(pendingLocal),
+                  source:'Google Sheet থেকে' + (pendingLocal.length ? ' (+ ফোনে পাঠানো বাকি '+bn(pendingLocal.length)+'টি)' : '')};
+    showMsg('#reportMsg','');
+    renderReport();
+    return true;
+  }).catch(function(err){
+    reportData = {name:name, from:from, to:to, entries:local, source:'এই ফোনের হিসাব থেকে'};
+    showMsg('#reportMsg','Sheet থেকে আনা যায়নি ('+(err.reason||'যোগাযোগ হয়নি')+')। এই ফোনের হিসাব দেখানো হচ্ছে।');
+    renderReport();
+    return false;
+  });
+}
+$('#showReportBtn').addEventListener('click', showReport);
+
+// ----- Excel (.xlsx) generation, no library -----
+var CRC_TABLE = null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE = [];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); CRC_TABLE[n]=c>>>0; }
+  }
+  var crc = 0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc>>>8);
+  return (crc ^ 0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc = new TextEncoder();
+  var chunks = [], central = [], offset = 0;
+  function u16(v){ return [v&255,(v>>8)&255]; }
+  function u32(v){ return [v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255]; }
+  files.forEach(function(f){
+    var nameBytes = enc.encode(f.name);
+    var data = enc.encode(f.data);
+    var crc = crc32(data);
+    var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+      u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0));
+    chunks.push(new Uint8Array(local), nameBytes, data);
+    var cen = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+      u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0),
+      u32(0), u32(offset));
+    central.push(new Uint8Array(cen), nameBytes);
+    offset += local.length + nameBytes.length + data.length;
+  });
+  var centralSize = central.reduce(function(s,c){ return s+c.length; },0);
+  var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+    u32(centralSize), u32(offset), u16(0)));
+  return new Blob(chunks.concat(central, [end]),
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xmlEsc(s){ return esc(s); }
+function colName(i){ return String.fromCharCode(65+i); }
+function buildXlsx(name, from, to, entries){
+  var rows = [['নাম','তারিখ','সময়','ধরন','কোথা থেকে','কোথায়','যানবাহন/খাবারের ধরন','টাকা','নোট','অক্ষাংশ','দ্রাঘিমাংশ','ম্যাপ লিংক']];
+  sortEntries(entries).forEach(function(e){
+    rows.push([name, e.date, e.time, e.type==='travel'?'যাতায়াত':'খাবার',
+      e.type==='travel'?e.from:'', e.type==='travel'?e.to:'',
+      e.type==='travel'?e.vehicle:e.foodType, +e.amount||0, e.note||'',
+      e.lat||'', e.lng||'', e.mapLink||'']);
+  });
+  var t = totalsFor(entries);
+  rows.push(['','','','সর্বমোট (যাতায়াত '+t.travel+' + খাবার '+t.food+')','','','',t.grand,'','','','']);
+  var sheetRows = rows.map(function(r, ri){
+    var cells = r.map(function(v, ci){
+      var ref = colName(ci)+(ri+1);
+      if(typeof v==='number') return '<c r="'+ref+'"><v>'+v+'</v></c>';
+      return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';
+    }).join('');
+    return '<row r="'+(ri+1)+'">'+cells+'</row>';
+  }).join('');
+  var files = [
+    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="হিসাব" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+    {name:'xl/worksheets/sheet1.xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+sheetRows+'</sheetData></worksheet>'}
+  ];
+  return zipStore(files);
+}
+function downloadBlob(blob, filename){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function ensureReport(){
+  if(reportData && reportData.name===$('#reportName').value.trim()
+     && reportData.from===$('#reportFrom').value && reportData.to===$('#reportTo').value){
+    return Promise.resolve(true);
+  }
+  return showReport();
+}
+$('#excelBtn').addEventListener('click', function(){
+  ensureReport().then(function(){
+    if(!reportData) return;
+    var blob = buildXlsx(reportData.name, reportData.from, reportData.to, reportData.entries);
+    downloadBlob(blob, 'যাতায়াত-হিসাব-' + reportData.name + '-' + reportData.from + '-' + reportData.to + '.xlsx');
+    toast('Excel রিপোর্ট তৈরি হয়েছে');
+  });
+});
+$('#pdfBtn').addEventListener('click', function(){
+  ensureReport().then(function(){
+    if(!reportData) return;
+    var list = sortEntries(reportData.entries);
+    var t = totalsFor(list);
+    var rows = list.map(function(e){
+      return '<tr><td>'+esc(fmtDateShort(e.date))+'</td><td>'+esc(fmtTime(e.time))+'</td><td>'
+        + (e.type==='travel'?'যাতায়াত':'খাবার') + '</td><td>' + esc(entryTitle(e)) + '</td><td>'
+        + esc(e.type==='travel'?e.vehicle:e.foodType) + '</td><td>' + money(e.amount) + '</td><td>'
+        + esc(e.note||'') + '</td><td>' + (e.mapLink ? '<a href="'+esc(e.mapLink)+'">ম্যাপ</a>' : '') + '</td></tr>';
+    }).join('');
+    $('#printArea').innerHTML = '<h2>BEFAQ SAFAR — ' + esc(reportData.name) + '</h2>'
+      + '<div class="sub">' + esc(fmtDateShort(reportData.from)) + ' থেকে ' + esc(fmtDateShort(reportData.to)) + '</div>'
+      + '<table><thead><tr><th>তারিখ</th><th>সময়</th><th>ধরন</th><th>বিবরণ</th><th>যানবাহন/খাবার</th><th>টাকা</th><th>নোট</th><th>ম্যাপ</th></tr></thead>'
+      + '<tbody>' + (rows || '<tr><td colspan="8">কোনো হিসাব নেই</td></tr>') + '</tbody></table>'
+      + '<div class="tot">যাতায়াত: ' + money(t.travel) + ' &nbsp;•&nbsp; খাবার: ' + money(t.food)
+      + ' &nbsp;•&nbsp; সর্বমোট: ' + money(t.grand) + '</div>';
+    window.print();
+  });
+});
+
+// ---------- init ----------
+function renderAll(){
+  renderHeader();
+  renderSyncBar();
+  renderHome();
+  renderKnownNames();
+  if(currentScreen==='report') renderReportHead();
+}
+renderChips($('#vehicleChips'), VEHICLES, selectedVehicle, false);
+renderChips($('#foodChips'), FOOD_TYPES, selectedFood, true);
+renderAll();
+if(state.name){
+  go('home');
+} else {
+  $('#nameInput').value = '';
+  go('name');
+}
+if(isConfigured()){
+  if(pendingEntries().length || state.pendingRegister) syncNow(false);
+  else postToSheet({action:'ping'}).then(function(){ persist(); renderAll(); }).catch(function(){});
+}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+window.__cte = { version: APP_VERSION, getState:function(){ return state; }, syncNow:syncNow, showReport:showReport };
+})();
+</script>
+</body>
+</html>
